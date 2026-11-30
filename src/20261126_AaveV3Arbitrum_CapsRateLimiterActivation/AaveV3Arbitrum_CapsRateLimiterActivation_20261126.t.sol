@@ -28,8 +28,6 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
   AaveV3Arbitrum_CapsRateLimiterActivation_20261126 internal proposal;
 
-  address internal constant RISK_COUNCIL = 0x3Be327F22eB4BD8042e6944073b8826dCf357Aa2;
-
   IAgentHub internal constant HUB = IAgentHub(MiscArbitrum.AGENT_HUB);
   address internal constant ROUTER = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
 
@@ -107,7 +105,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertGt(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE.code.length, 0, 'no reducer');
     assertEq(IRvm(rvm).AGENT_HUB(), MiscArbitrum.AGENT_HUB);
     assertEq(IRvm(rvm).POOL(), address(AaveV3Arbitrum.POOL));
-    assertEq(IRvm(rvm).riskCouncil(), RISK_COUNCIL);
+    assertEq(IRvm(rvm).riskCouncil(), AaveV3Arbitrum.RISK_COUNCIL);
     assertEq(IOwnable(rvm).owner(), GovernanceV3Arbitrum.EXECUTOR_LVL_1);
     assertGt(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER.code.length, 0, 'no forwarder');
     assertEq(
