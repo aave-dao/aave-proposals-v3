@@ -11,9 +11,11 @@ import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 import {Errors} from 'aave-v3-origin/contracts/protocol/libraries/helpers/Errors.sol';
+import {PercentageMath} from 'aave-v3-origin/contracts/protocol/libraries/math/PercentageMath.sol';
+import {WadRayMath} from 'aave-v3-origin/contracts/protocol/libraries/math/WadRayMath.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022} from './AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022.sol';
 import {IPendlePriceCapAdapter} from '../interfaces/IPendlePriceCapAdapter.sol';
 
@@ -35,6 +37,45 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
   // https://plasmascan.to/address/0x3b098f5b2208f6d4e6599fc36669621b7a347512
   string internal constant NEW_EMODE_LABEL = 'sUSDe_PT_sUSDe_28JAN2027__Stablecoins';
   address internal constant EMODE_25_BORROWER = 0x3B098f5b2208f6d4E6599Fc36669621B7A347512;
+
+  // Expected values below come from the AIP md (built from forum post 25902 and the LlamaRisk recommendation, post 2).
+  // AIP md, PT token row
+  address internal constant EXPECTED_PT = 0x257561233419039BeC3a28be717d14B4f490883D;
+  // AIP md, Oracle table
+  address internal constant EXPECTED_PRICE_FEED = 0x94b31Cd097c4Ec98F9CaD1c82be2cdA3215b527f;
+  // AIP md, Oracle table: initialDiscountRatePerYear 4.399%
+  uint256 internal constant EXPECTED_DISCOUNT_RATE = 0.04399e18;
+  // AIP md, Oracle table: maxDiscountRatePerYear 9.047%
+  uint256 internal constant EXPECTED_MAX_DISCOUNT_RATE = 0.09047e18;
+  // AIP md, Maturity row: 28 January 2027 (00:00 UTC)
+  uint256 internal constant EXPECTED_MATURITY = 1801094400;
+  // AIP md, Seed section
+  uint256 internal constant EXPECTED_SEED = 100e18;
+  // AIP md, Reserve Parameters table: Decimals row
+  uint8 internal constant EXPECTED_DECIMALS = 18;
+  // AIP md, Reserve Parameters table: Liquidation Protocol Fee 10%
+  uint256 internal constant EXPECTED_LIQ_PROTOCOL_FEE = 10_00;
+  // AIP md, Reserve Parameters table: Reserve Factor 45%
+  uint256 internal constant EXPECTED_RESERVE_FACTOR = 45_00;
+  // AIP md, Reserve Parameters table: Supply Cap 25,000,000
+  uint256 internal constant EXPECTED_SUPPLY_CAP = 25_000_000;
+  // AIP md, Reserve Parameters table: Borrow Cap 1
+  uint256 internal constant EXPECTED_BORROW_CAP = 1;
+  // AIP md, Reserve Parameters table: Optimal Utilization 45%
+  uint256 internal constant EXPECTED_OPTIMAL_USAGE = 45_00;
+  // AIP md, Reserve Parameters table: Variable Rate Slope 1 10%
+  uint256 internal constant EXPECTED_SLOPE_1 = 10_00;
+  // AIP md, Reserve Parameters table: Variable Rate Slope 2 300%
+  uint256 internal constant EXPECTED_SLOPE_2 = 300_00;
+  // AIP md, eMode table: LTV 90%
+  uint256 internal constant EXPECTED_EMODE_LTV = 90_00;
+  // AIP md, eMode table: LT 92%
+  uint256 internal constant EXPECTED_EMODE_LT = 92_00;
+  // AIP md, eMode table: Liq. Bonus 4.95%
+  uint256 internal constant EXPECTED_EMODE_LB = 4_95;
+  uint256 internal constant BPS_TO_RAY = WadRayMath.RAY / PercentageMath.PERCENTAGE_FACTOR;
+  // sanity floor for the PT price, as a share of par
+  uint256 internal constant MIN_PRICE_OF_PAR_BPS = 97_00;
 
   AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022 internal proposal;
 
@@ -78,7 +119,7 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
       AaveV3Plasma.AAVE_PROTOCOL_DATA_PROVIDER.getLiquidationProtocolFee(
         proposal.PT_sUSDE_28JAN2027()
       ),
-      10_00
+      EXPECTED_LIQ_PROTOCOL_FEE
     );
   }
 
@@ -90,10 +131,10 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
       AaveV3Plasma.POOL.getReserveData(asset).interestRateStrategyAddress,
       AaveV3Plasma.POOL.RESERVE_INTEREST_RATE_STRATEGY(),
       IDefaultInterestRateStrategyV2.InterestRateDataRay({
-        optimalUsageRatio: 0.45e27,
+        optimalUsageRatio: EXPECTED_OPTIMAL_USAGE * BPS_TO_RAY,
         baseVariableBorrowRate: 0,
-        variableRateSlope1: 0.1e27,
-        variableRateSlope2: 3e27
+        variableRateSlope1: EXPECTED_SLOPE_1 * BPS_TO_RAY,
+        variableRateSlope2: EXPECTED_SLOPE_2 * BPS_TO_RAY
       })
     );
   }
@@ -103,33 +144,37 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
     address aTokenAddress = AaveV3Plasma.POOL.getReserveAToken(proposal.PT_sUSDE_28JAN2027());
     assertEq(
       IERC20(aTokenAddress).balanceOf(address(AaveV3Plasma.DUST_BIN)),
-      100e18,
+      EXPECTED_SEED,
       'DustBin should hold exactly the seed amount'
     );
   }
 
   function test_priceFeedWiring() public {
+    assertEq(
+      proposal.PT_sUSDE_28JAN2027_PRICE_FEED(),
+      EXPECTED_PRICE_FEED,
+      'payload price feed constant should match the AIP'
+    );
     GovV3Helpers.executePayload(vm, address(proposal));
     assertEq(
       AaveV3Plasma.ORACLE.getSourceOfAsset(proposal.PT_sUSDE_28JAN2027()),
-      proposal.PT_sUSDE_28JAN2027_PRICE_FEED(),
-      'PT-sUSDe should be priced by the configured linear discount oracle'
+      EXPECTED_PRICE_FEED,
+      'PT-sUSDe should be priced by the linear discount oracle from the AIP'
     );
     uint256 price = AaveV3Plasma.ORACLE.getAssetPrice(proposal.PT_sUSDE_28JAN2027());
-    assertGt(price, 0.97e8, 'PT-sUSDe price should be within a sane discount band');
-    assertLt(price, 1e8, 'PT-sUSDe should price below par (1 USD) before maturity');
+    uint256 par = AaveV3Plasma.ORACLE.BASE_CURRENCY_UNIT();
+    assertGt(
+      price,
+      PercentageMath.percentMul(par, MIN_PRICE_OF_PAR_BPS),
+      'PT-sUSDe price should be within a sane discount band'
+    );
+    assertLt(price, par, 'PT-sUSDe should price below par (1 USD) before maturity');
 
-    IPendlePriceCapAdapter adapter = IPendlePriceCapAdapter(
-      proposal.PT_sUSDE_28JAN2027_PRICE_FEED()
-    );
-    assertEq(adapter.discountRatePerYear(), 0.04399e18, 'initial discount rate');
-    assertEq(adapter.MAX_DISCOUNT_RATE_PER_YEAR(), 0.09047e18, 'max discount rate');
-    assertEq(adapter.MATURITY(), 1801094400, 'maturity should be 28 January 2027 UTC');
-    assertEq(
-      adapter.PENDLE_PRINCIPAL_TOKEN(),
-      proposal.PT_sUSDE_28JAN2027(),
-      'oracle should price the listed PT'
-    );
+    IPendlePriceCapAdapter adapter = IPendlePriceCapAdapter(EXPECTED_PRICE_FEED);
+    assertEq(adapter.discountRatePerYear(), EXPECTED_DISCOUNT_RATE, 'initial discount rate');
+    assertEq(adapter.MAX_DISCOUNT_RATE_PER_YEAR(), EXPECTED_MAX_DISCOUNT_RATE, 'max discount rate');
+    assertEq(adapter.MATURITY(), EXPECTED_MATURITY, 'maturity should be 28 January 2027 UTC');
+    assertEq(adapter.PENDLE_PRINCIPAL_TOKEN(), EXPECTED_PT, 'oracle should price the listed PT');
     assertEq(
       adapter.ASSET_TO_USD_AGGREGATOR(),
       AaveV3PlasmaAssets.USDT0_ORACLE,
@@ -142,26 +187,26 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
 
     listings[0] = ExpectedListing({
       listing: IAaveV3ConfigEngine.Listing({
-        asset: 0x257561233419039BeC3a28be717d14B4f490883D,
+        asset: EXPECTED_PT,
         assetSymbol: 'PT-sUSDE-28JAN2027',
-        priceFeed: 0x94b31Cd097c4Ec98F9CaD1c82be2cdA3215b527f,
+        priceFeed: EXPECTED_PRICE_FEED,
         enabledToBorrow: EngineFlags.DISABLED,
         flashloanable: EngineFlags.DISABLED,
         ltv: 0,
         liqThreshold: 0,
         liqBonus: 0,
-        reserveFactor: 45_00,
-        supplyCap: 25_000_000,
-        borrowCap: 1,
-        liqProtocolFee: 10_00,
+        reserveFactor: EXPECTED_RESERVE_FACTOR,
+        supplyCap: EXPECTED_SUPPLY_CAP,
+        borrowCap: EXPECTED_BORROW_CAP,
+        liqProtocolFee: EXPECTED_LIQ_PROTOCOL_FEE,
         rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
-          optimalUsageRatio: 45_00,
+          optimalUsageRatio: EXPECTED_OPTIMAL_USAGE,
           baseVariableBorrowRate: 0,
-          variableRateSlope1: 10_00,
-          variableRateSlope2: 300_00
+          variableRateSlope1: EXPECTED_SLOPE_1,
+          variableRateSlope2: EXPECTED_SLOPE_2
         })
       }),
-      decimals: 18
+      decimals: EXPECTED_DECIMALS
     });
   }
 
@@ -173,9 +218,9 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
     assertEq(id, before_.length + 1, 'new eMode id is the next free id');
     _assertEModeCollateralConfig({
       id: id,
-      ltv: 90_00,
-      liquidationThreshold: 92_00,
-      liquidationBonus: 100_00 + 4_95,
+      ltv: EXPECTED_EMODE_LTV,
+      liquidationThreshold: EXPECTED_EMODE_LT,
+      liquidationBonus: PercentageMath.PERCENTAGE_FACTOR + EXPECTED_EMODE_LB,
       isolated: false
     });
 
@@ -241,30 +286,15 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
 
   function test_eMode_PT_sUSDe_22OCT2026_canBorrow() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-
-    address asset = AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING;
-    address usdt0 = AaveV3PlasmaAssets.USDT0_UNDERLYING;
     vm.prank(AaveV3Plasma.ACL_ADMIN);
-    AaveV3Plasma.POOL_CONFIGURATOR.setSupplyCap(asset, 0);
-
-    address user = makeAddr('maturedPtEModeUser');
-    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(asset).decimals();
-    uint256 borrowAmount = 10 * 10 ** IERC20Metadata(usdt0).decimals();
-    deal(asset, user, supplyAmount);
-
-    vm.startPrank(user);
-
-    AaveV3Plasma.POOL.setUserEMode(_findEModeCategoryId(NEW_EMODE_LABEL));
-    IERC20(asset).approve(address(AaveV3Plasma.POOL), supplyAmount);
-    AaveV3Plasma.POOL.supply(asset, supplyAmount, user, 0);
-    AaveV3Plasma.POOL.borrow(usdt0, borrowAmount, 2, 0, user);
-
-    vm.stopPrank();
-
-    assertApproxEqAbs(
-      IERC20(AaveV3Plasma.POOL.getReserveVariableDebtToken(usdt0)).balanceOf(user),
-      borrowAmount,
-      1
+    AaveV3Plasma.POOL_CONFIGURATOR.setSupplyCap(
+      AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING,
+      0
+    );
+    _supplyAndBorrowInEMode(
+      NEW_EMODE_LABEL,
+      AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING,
+      AaveV3PlasmaAssets.USDT0_UNDERLYING
     );
   }
 

@@ -14,7 +14,9 @@ import {AgentHubConfigs} from '../helpers/agent-hub/Configs.sol';
 import {IAgentConfigurator} from '../interfaces/IAgentConfigurator.sol';
 import {IAgentHub} from '../interfaces/IAgentHub.sol';
 import {IPendlePriceCapAdapter} from '../interfaces/IPendlePriceCapAdapter.sol';
+import {IRangeValidationModule} from '../interfaces/IRangeValidationModule.sol';
 import {IRiskOracle} from '../interfaces/IRiskOracle.sol';
+import {PercentageMath} from 'aave-v3-origin/contracts/protocol/libraries/math/PercentageMath.sol';
 
 /**
  * @dev Test for AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022, executed after the listing payload
@@ -22,17 +24,23 @@ import {IRiskOracle} from '../interfaces/IRiskOracle.sol';
  */
 contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is ProtocolV3TestBase {
   uint8 internal constant EXPECTED_EMODE_ID = 27;
+  // AIP md, PT token row
+  address internal constant EXPECTED_PT = 0x257561233419039BeC3a28be717d14B4f490883D;
+  // AIP md, PT Risk Oracle section: 100 bps per discount rate injection, 2 day minimum delay
+  uint120 internal constant EXPECTED_DISCOUNT_RANGE = 1e16;
+  uint256 internal constant EXPECTED_DISCOUNT_MIN_DELAY = 2 days;
+  // AIP md, PT Risk Oracle section: 50 bps per eMode LTV, LT and LB injection, 3 day minimum delay
+  uint120 internal constant EXPECTED_EMODE_RANGE_BPS = 50;
+  uint256 internal constant EXPECTED_EMODE_MIN_DELAY = 3 days;
 
   AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022 internal listing;
   AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022 internal proposal;
   IAgentHub internal hub = IAgentHub(MiscPlasma.AGENT_HUB);
-  address internal pt;
 
   function setUp() public {
     vm.createSelectFork(vm.rpcUrl('plasma'), 37634563);
     listing = new AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022();
     proposal = new AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022();
-    pt = proposal.PT_sUSDE_28JAN2027();
   }
 
   /// forge-config: default.isolate = true
@@ -46,7 +54,8 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
   }
 
   function test_constantsMatchTheListing() public view {
-    assertEq(proposal.PT_sUSDE_28JAN2027(), listing.PT_sUSDE_28JAN2027());
+    assertEq(proposal.PT_sUSDE_28JAN2027(), EXPECTED_PT, 'risk oracle payload market');
+    assertEq(listing.PT_sUSDE_28JAN2027(), EXPECTED_PT, 'listing payload market');
     assertEq(proposal.EMODE_LABEL(), listing.EMODE_LABEL());
   }
 
@@ -68,7 +77,7 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
 
     address[] memory discountAfter = hub.getAllowedMarkets(proposal.DISCOUNT_RATE_AGENT_ID());
     assertEq(discountAfter.length, discountBefore.length + 1, 'discount markets');
-    assertEq(discountAfter[discountAfter.length - 1], pt);
+    assertEq(discountAfter[discountAfter.length - 1], EXPECTED_PT);
     assertEq(discountAfter[0], AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING);
 
     address[] memory eModeAfter = hub.getAllowedMarkets(proposal.EMODE_AGENT_ID());
@@ -97,13 +106,22 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
     assertEq(hub.getRiskOracle(proposal.EMODE_AGENT_ID()), MiscPlasma.LLAMARISK_RISK_ORACLE);
     assertTrue(AaveV3Plasma.ACL_MANAGER.isRiskAdmin(MiscPlasma.LLAMARISK_PT_DISCOUNT_RATE_AGENT));
     assertTrue(AaveV3Plasma.ACL_MANAGER.isRiskAdmin(MiscPlasma.LLAMARISK_PT_EMODE_AGENT));
+
+    uint256 discountId = proposal.DISCOUNT_RATE_AGENT_ID();
+    uint256 eModeAgentId = proposal.EMODE_AGENT_ID();
+    assertEq(hub.getMinimumDelay(discountId), EXPECTED_DISCOUNT_MIN_DELAY);
+    assertEq(hub.getMinimumDelay(eModeAgentId), EXPECTED_EMODE_MIN_DELAY);
+    _assertAbsoluteRange(discountId, AgentHubConfigs.DISCOUNT_UPDATE_TYPE, EXPECTED_DISCOUNT_RANGE);
+    _assertAbsoluteRange(eModeAgentId, 'EModeLTV', EXPECTED_EMODE_RANGE_BPS);
+    _assertAbsoluteRange(eModeAgentId, 'EModeLiquidationThreshold', EXPECTED_EMODE_RANGE_BPS);
+    _assertAbsoluteRange(eModeAgentId, 'EModeLiquidationBonus', EXPECTED_EMODE_RANGE_BPS);
   }
 
   function test_e2eAgentsInjectForTheNewMarkets() public {
     _executeBoth();
 
     IPendlePriceCapAdapter adapter = IPendlePriceCapAdapter(
-      AaveV3Plasma.ORACLE.getSourceOfAsset(pt)
+      AaveV3Plasma.ORACLE.getSourceOfAsset(EXPECTED_PT)
     );
     uint256 newDiscountRate = adapter.discountRatePerYear() +
       AgentHubConfigs.DISCOUNT_RANGE_ABS /
@@ -115,9 +133,9 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
     );
     uint256 newLtv = before.ltv - 10;
     uint256 newLt = before.liquidationThreshold - 10;
-    uint256 newLb = before.liquidationBonus - 100_00 - 10;
+    uint256 newLb = before.liquidationBonus - PercentageMath.PERCENTAGE_FACTOR - 10;
 
-    _publish(AgentHubConfigs.DISCOUNT_UPDATE_TYPE, pt, abi.encodePacked(newDiscountRate));
+    _publish(AgentHubConfigs.DISCOUNT_UPDATE_TYPE, EXPECTED_PT, abi.encodePacked(newDiscountRate));
     _publish(AgentHubConfigs.EMODE_UPDATE_TYPE, eModeMarket, abi.encode(newLtv, newLt, newLb));
 
     uint256[] memory agentIds = new uint256[](2);
@@ -126,7 +144,7 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
     (bool shouldExecute, IAgentHub.ActionData[] memory actions) = hub.check(agentIds);
     assertTrue(shouldExecute);
     assertEq(actions.length, 2);
-    assertEq(actions[0].markets[0], pt);
+    assertEq(actions[0].markets[0], EXPECTED_PT);
     assertEq(actions[1].markets[0], eModeMarket);
 
     hub.execute(actions);
@@ -137,18 +155,18 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
       .getEModeCategoryCollateralConfig(EXPECTED_EMODE_ID);
     assertEq(afterConfig.ltv, newLtv, 'ltv');
     assertEq(afterConfig.liquidationThreshold, newLt, 'lt');
-    assertEq(afterConfig.liquidationBonus, newLb + 100_00, 'lb');
+    assertEq(afterConfig.liquidationBonus, newLb + PercentageMath.PERCENTAGE_FACTOR, 'lb');
   }
 
   function test_outOfRangeDiscountUpdateIsNotInjected() public {
     _executeBoth();
 
     IPendlePriceCapAdapter adapter = IPendlePriceCapAdapter(
-      AaveV3Plasma.ORACLE.getSourceOfAsset(pt)
+      AaveV3Plasma.ORACLE.getSourceOfAsset(EXPECTED_PT)
     );
     _publish(
       AgentHubConfigs.DISCOUNT_UPDATE_TYPE,
-      pt,
+      EXPECTED_PT,
       abi.encodePacked(adapter.discountRatePerYear() + AgentHubConfigs.DISCOUNT_RANGE_ABS + 1)
     );
 
@@ -181,6 +199,23 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
   function _executeBoth() internal {
     GovV3Helpers.executePayload(vm, address(listing));
     GovV3Helpers.executePayload(vm, address(proposal));
+  }
+
+  function _assertAbsoluteRange(
+    uint256 agentId,
+    string memory updateType,
+    uint120 expected
+  ) internal view {
+    IRangeValidationModule.RangeConfig memory config = IRangeValidationModule(
+      MiscPlasma.RANGE_VALIDATION_MODULE
+    ).getDefaultRangeConfig(MiscPlasma.AGENT_HUB, agentId, updateType);
+
+    assertEq(config.maxIncrease, expected, 'unexpected maxIncrease');
+    assertEq(config.maxDecrease, expected, 'unexpected maxDecrease');
+    // Absolute, because a relative cap is measured against a previous injection that a fresh id
+    // does not have, which would leave the first one unbounded.
+    assertFalse(config.isIncreaseRelative, 'increase should be absolute');
+    assertFalse(config.isDecreaseRelative, 'decrease should be absolute');
   }
 
   function _publish(string memory updateType, address market, bytes memory newValue) internal {
