@@ -88,6 +88,15 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
   uint64 public constant AAVE_MAX_CAP = 1;
   uint64 public constant AAVE_MAX_HEADROOM = 160_844;
 
+  /// @dev USDG is not listed yet; aave-dao/aave-proposals-v3#1230 lists it with a 27,000,000 borrow cap and either
+  ///      AIP can execute first. Not in the address book yet.
+  address public constant USDG = 0x004B506865409877C9fA29bfb1ebA929984B9bbC;
+  uint64 public constant USDG_MAX_CAP = 27_000_000;
+  /// @dev $15M at $1.00002, the capped USDG/USD feed of the listing.
+  uint64 public constant USDG_MAX_HEADROOM = 14_999_692;
+  /// @dev Cuts wait this long after a listing, while the cap stays at most the listing cap.
+  uint40 public constant USDG_ONBOARDING_PERIOD = 21 days;
+
   function execute() external {
     _grantRiskAdmin();
     _registerAgents();
@@ -181,6 +190,23 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
     _list(rvm, AaveV3ArbitrumAssets.rsETH_UNDERLYING, RSETH_MAX_HEADROOM);
     _list(rvm, AaveV3ArbitrumAssets.tBTC_UNDERLYING, TBTC_MAX_HEADROOM);
     _setEntry(rvm, AaveV3ArbitrumAssets.AAVE_UNDERLYING, AAVE_MAX_CAP, AAVE_MAX_HEADROOM);
+    _configureUsdg(rvm);
+  }
+
+  /// @dev The entry is set whether or not USDG is listed: before the listing it has no effect. If USDG is already
+  ///      listed, the hard maximum is its live borrow cap and onboarding starts, so the first cut does not bring
+  ///      the listing cap down. Onboarding has to follow the listing because it records the live cap.
+  function _configureUsdg(IRvm rvm) internal {
+    bool listed = AaveV3Arbitrum.POOL.getReserveAToken(USDG) != address(0);
+    uint256 liveCap = listed ? AaveV3Arbitrum.POOL.getConfiguration(USDG).getBorrowCap() : 0;
+    _setEntry(rvm, USDG, liveCap != 0 ? uint64(liveCap) : USDG_MAX_CAP, USDG_MAX_HEADROOM);
+    if (listed) {
+      rvm.setOnboarding(
+        USDG,
+        IRvm.CapKind.BORROW,
+        uint40(block.timestamp) + USDG_ONBOARDING_PERIOD
+      );
+    }
   }
 
   /// @dev The hard maximum is the borrow cap at execution, so it stays the value the Risk Stewards set.

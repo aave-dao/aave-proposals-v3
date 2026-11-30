@@ -79,6 +79,8 @@ interface ICapsRangeValidationModule {
     RateLimitConfig calldata rateLimitConfig
   ) external;
 
+  function setOnboarding(address asset, CapKind kind, uint40 until) external;
+
   function getAgent(uint256 agentId) external view returns (AgentConfig memory);
 
   function getKeyState(address asset, CapKind kind) external view returns (KeyState memory);
