@@ -150,8 +150,8 @@ To the maximum extent permitted by law, this document and the materials and outp
 
 ## References
 
-- Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/4d2c2ed43b05213babeb2e31e8b9e82cb31d2527/src/20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol)
-- Tests: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/4d2c2ed43b05213babeb2e31e8b9e82cb31d2527/src/20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.t.sol)
+- Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/df605a0c357788f581a353a039aa93733a1b9580/src/20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol)
+- Tests: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/df605a0c357788f581a353a039aa93733a1b9580/src/20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.t.sol)
 - [Snapshot](https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d)
 - [Discussion](https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219)
 
