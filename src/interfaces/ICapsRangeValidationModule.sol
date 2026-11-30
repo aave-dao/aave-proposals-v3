@@ -43,6 +43,19 @@ interface ICapsRangeValidationModule {
     uint64 listingCap;
   }
 
+  struct ReserveState {
+    uint256 cap; // current cap, whole tokens. 0 means no cap
+    uint256 usage; // whole tokens
+    uint256 supplyBound; // whole tokens
+    uint256 headroomTarget; // whole tokens
+    uint256 raiseCap; // highest accepted raise
+    uint256 cutFloor; // lowest accepted cut
+    uint256 cutTrigger; // a cut needs cap > cutTrigger
+    uint40 holdUntil; // end of the hold or of onboarding, unix seconds. 0 or past means no hold
+    bool raiseBlocked; // reserve frozen or paused
+    uint256 maxCap; // the maxCap the rule uses, at most the largest cap Aave stores
+  }
+
   struct Bounds {
     uint16 alphaBpsLimit; // max alphaBps the Risk Council can set
     uint16 cutBandBpsLimit; // max cutBandBps the Risk Council can set
@@ -71,4 +84,6 @@ interface ICapsRangeValidationModule {
   function getKeyState(address asset, CapKind kind) external view returns (KeyState memory);
 
   function getBounds(CapKind kind) external view returns (Bounds memory);
+
+  function getReserveState(address asset, CapKind kind) external view returns (ReserveState memory);
 }

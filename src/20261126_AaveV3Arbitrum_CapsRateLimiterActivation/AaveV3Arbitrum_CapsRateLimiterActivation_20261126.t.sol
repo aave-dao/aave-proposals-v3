@@ -36,6 +36,11 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   /// @dev The forwarder's launch limits, as described in the AIP.
   uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 12;
   uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 36 hours;
+
+  /// @dev Test borrower: USDC collateral and a WETH borrow well inside one buffer.
+  uint256 internal constant COLLATERAL_AMOUNT = 20_000_000e6;
+  uint256 internal constant BORROW_AMOUNT = 1_000 ether;
+  uint256 internal constant VARIABLE_RATE_MODE = 2;
   address internal constant ROUTER = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
 
   struct Entry {
@@ -299,26 +304,73 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     }
   }
 
-  /// @dev A raise above debt plus one buffer is refused by the module, so the hub has nothing to run.
+  /// @dev After a cut and a borrow, a raise one token above debt plus one buffer is refused and a raise to exactly
+  ///      debt plus one buffer goes through. Both stay under maxCap, so only the buffer rule decides.
   function test_raiseAboveTheRuleIsRefused() public {
     executePayload(vm, address(proposal));
+    _executeDueCuts();
 
     address weth = AaveV3ArbitrumAssets.WETH_UNDERLYING;
-    bytes memory newCap = abi.encode(_borrowCap(weth) + 1);
+    address borrower = _fundBorrower();
+    vm.prank(borrower);
+    AaveV3Arbitrum.POOL.borrow(weth, BORROW_AMOUNT, VARIABLE_RATE_MODE, 0, borrower);
+
+    IRvm.ReserveState memory state = IRvm(
+      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE
+    ).getReserveState(weth, IRvm.CapKind.BORROW);
+    assertGt(state.raiseCap, state.cap, 'no raise due after the borrow');
+    assertLt(state.raiseCap, state.maxCap, 'raise limited by maxCap, not by the buffer rule');
+
+    uint256[] memory ids = new uint256[](1);
+    ids[0] = raiseAgentId;
+
+    _publishRaise(weth, state.raiseCap + 1);
+    (bool shouldExecute, ) = HUB.check(ids);
+    assertFalse(shouldExecute, 'raise above debt plus one buffer accepted');
+
+    _publishRaise(weth, state.raiseCap);
+    IAgentHub.ActionData[] memory actions;
+    (shouldExecute, actions) = HUB.check(ids);
+    assertTrue(shouldExecute, 'raise to debt plus one buffer refused');
+    vm.prank(ROUTER);
+    HUB.execute(actions);
+    assertEq(_borrowCap(weth), state.raiseCap, 'cap not raised to debt plus one buffer');
+  }
+
+  /// @dev Runs the cuts that are due right after execution, through the Router.
+  function _executeDueCuts() internal {
+    uint256[] memory ids = new uint256[](1);
+    ids[0] = cutAgentId;
+    (bool shouldExecute, IAgentHub.ActionData[] memory actions) = HUB.check(ids);
+    assertTrue(shouldExecute, 'no cut due after execution');
+    vm.prank(ROUTER);
+    HUB.execute(actions);
+  }
+
+  /// @dev Publishes a raise for `asset` to `newCap` on the RiskOracle, as a routed CRE report would.
+  function _publishRaise(address asset, uint256 newCap) internal {
     string memory updateType = proposal.UPDATE_TYPE();
     vm.prank(ROUTER);
     IRiskOracle(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE).publishRiskParameterUpdate(
       'e2e-test',
-      newCap,
+      abi.encode(newCap),
       updateType,
-      weth,
+      asset,
       bytes('')
     );
+  }
 
-    uint256[] memory ids = new uint256[](1);
-    ids[0] = raiseAgentId;
-    (bool shouldExecute, ) = HUB.check(ids);
-    assertFalse(shouldExecute, 'raise above the rule accepted');
+  /// @dev A borrower with USDC collateral. The USDC supply cap is lifted in the fork so the deposit fits.
+  function _fundBorrower() internal returns (address borrower) {
+    borrower = makeAddr('borrower');
+    address usdc = AaveV3ArbitrumAssets.USDCn_UNDERLYING;
+    vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
+    AaveV3Arbitrum.POOL_CONFIGURATOR.setSupplyCap(usdc, 0);
+    deal(usdc, borrower, COLLATERAL_AMOUNT);
+    vm.startPrank(borrower);
+    IERC20Metadata(usdc).approve(address(AaveV3Arbitrum.POOL), COLLATERAL_AMOUNT);
+    AaveV3Arbitrum.POOL.supply(usdc, COLLATERAL_AMOUNT, borrower, 0);
+    vm.stopPrank();
   }
 
   function _assertAgent(
