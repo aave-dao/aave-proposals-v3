@@ -18,6 +18,8 @@ import {IBaseAaveAgent} from '../interfaces/IBaseAaveAgent.sol';
 import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 import {IRiskOracle} from '../interfaces/IRiskOracle.sol';
 import {IOwnable2Step} from '../interfaces/IOwnable2Step.sol';
+import {ICapsBorrowForwarder} from '../interfaces/ICapsBorrowForwarder.sol';
+import {ICapsReducerOracle} from '../interfaces/ICapsReducerOracle.sol';
 
 /**
  * @dev Test for AaveV3Arbitrum_CapsRateLimiterActivation_20261126
@@ -29,6 +31,11 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   AaveV3Arbitrum_CapsRateLimiterActivation_20261126 internal proposal;
 
   IAgentHub internal constant HUB = IAgentHub(MiscArbitrum.AGENT_HUB);
+  ICapsBorrowForwarder internal constant FORWARDER =
+    ICapsBorrowForwarder(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
+  /// @dev The forwarder's launch limits, as described in the AIP.
+  uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 12;
+  uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 36 hours;
   address internal constant ROUTER = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
 
   struct Entry {
@@ -103,6 +110,11 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     }
 
     assertGt(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE.code.length, 0, 'no reducer');
+    assertEq(
+      ICapsReducerOracle(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE).RVM(),
+      rvm,
+      'reducer RVM'
+    );
     assertEq(IRvm(rvm).AGENT_HUB(), MiscArbitrum.AGENT_HUB);
     assertEq(IRvm(rvm).POOL(), address(AaveV3Arbitrum.POOL));
     assertEq(IRvm(rvm).riskCouncil(), AaveV3Arbitrum.RISK_COUNCIL);
@@ -112,6 +124,12 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
       IOwnable(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER).owner(),
       GovernanceV3Arbitrum.EXECUTOR_LVL_1
     );
+    assertEq(FORWARDER.POOL(), address(AaveV3Arbitrum.POOL), 'forwarder POOL');
+    assertEq(FORWARDER.RVM(), rvm, 'forwarder RVM');
+    assertEq(FORWARDER.CONFIG_ENGINE(), AaveV3Arbitrum.CONFIG_ENGINE, 'forwarder CONFIG_ENGINE');
+    assertTrue(FORWARDER.isCaller(AaveV3Arbitrum.RISK_COUNCIL), 'Risk Council is not a forwarder caller');
+    assertEq(FORWARDER.maxRaiseBuffers(), FORWARDER_MAX_RAISE_BUFFERS, 'forwarder maxRaiseBuffers');
+    assertEq(FORWARDER.minRaiseDelay(), FORWARDER_MIN_RAISE_DELAY, 'forwarder minRaiseDelay');
 
     address admin = ArbitrumLlamaGuardCaps.LLAMARISK_RISK_ORACLE_ADMIN_SAFE;
     // Two-step: the admin Safe accepts before the AIP executes; until then it is the pending owner.
