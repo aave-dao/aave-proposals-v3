@@ -33,9 +33,9 @@ contract AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022_Test is 
     uint128 ltvzeroBitmap;
   }
 
+  string internal constant NEW_EMODE_LABEL = 'sUSDe_PT_sUSDe_28JAN2027__Stablecoins';
   // eMode 25 (sUSDe_PT_sUSDE_22OCT2026__USDT0_USDe_GHO) borrower at the fork block: only PT-sUSDe-22OCT2026 collateral, USDT0 debt
   // https://plasmascan.to/address/0x3b098f5b2208f6d4e6599fc36669621b7a347512
-  string internal constant NEW_EMODE_LABEL = 'sUSDe_PT_sUSDe_28JAN2027__Stablecoins';
   address internal constant EMODE_25_BORROWER = 0x3B098f5b2208f6d4E6599Fc36669621B7A347512;
 
   // Expected values below come from the AIP md (built from forum post 25902 and the LlamaRisk recommendation, post 2).

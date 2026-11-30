@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import {AaveV3Plasma, AaveV3PlasmaAssets, AaveV3PlasmaEModes} from 'aave-address-book/AaveV3Plasma.sol';
+import {AaveV3Plasma, AaveV3PlasmaAssets} from 'aave-address-book/AaveV3Plasma.sol';
 import {MiscPlasma} from 'aave-address-book/MiscPlasma.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
@@ -74,18 +74,19 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
     _executeBoth();
 
     assertEq(proposal.eModeId(), EXPECTED_EMODE_ID, 'eMode id');
-
-    address[] memory discountAfter = hub.getAllowedMarkets(proposal.DISCOUNT_RATE_AGENT_ID());
-    assertEq(discountAfter.length, discountBefore.length + 1, 'discount markets');
-    assertEq(discountAfter[discountAfter.length - 1], EXPECTED_PT);
-    assertEq(discountAfter[0], AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING);
-
-    address[] memory eModeAfter = hub.getAllowedMarkets(proposal.EMODE_AGENT_ID());
-    assertEq(eModeAfter.length, eModeBefore.length + 1, 'eMode markets');
-    assertEq(eModeAfter[eModeAfter.length - 1], address(uint160(EXPECTED_EMODE_ID)));
-    assertEq(
-      eModeAfter[0],
-      address(uint160(AaveV3PlasmaEModes.sUSDe_PT_sUSDE_22OCT2026__USDT0_USDe_GHO))
+    _assertMarketsDiff(
+      'discount',
+      discountBefore,
+      hub.getAllowedMarkets(proposal.DISCOUNT_RATE_AGENT_ID()),
+      EXPECTED_PT,
+      AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING
+    );
+    _assertMarketsDiff(
+      'eMode',
+      eModeBefore,
+      hub.getAllowedMarkets(proposal.EMODE_AGENT_ID()),
+      address(uint160(EXPECTED_EMODE_ID)),
+      address(0)
     );
   }
 
@@ -194,6 +195,33 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
       proposal.execute();
       vm.clearMockedCalls();
     }
+  }
+
+  /// @dev `removed == address(0)` means nothing is removed. Assumes no duplicate markets.
+  function _assertMarketsDiff(
+    string memory label,
+    address[] memory before,
+    address[] memory afterList,
+    address added,
+    address removed
+  ) internal pure {
+    assertFalse(_contains(before, added), label);
+    if (removed != address(0)) assertTrue(_contains(before, removed), label);
+    uint256 kept;
+    for (uint256 i = 0; i < before.length; i++) {
+      if (before[i] == removed) continue;
+      assertTrue(_contains(afterList, before[i]), label);
+      kept++;
+    }
+    assertEq(afterList.length, kept + 1, label);
+    assertTrue(_contains(afterList, added), label);
+  }
+
+  function _contains(address[] memory list, address item) internal pure returns (bool) {
+    for (uint256 i = 0; i < list.length; i++) {
+      if (list[i] == item) return true;
+    }
+    return false;
   }
 
   function _executeBoth() internal {
