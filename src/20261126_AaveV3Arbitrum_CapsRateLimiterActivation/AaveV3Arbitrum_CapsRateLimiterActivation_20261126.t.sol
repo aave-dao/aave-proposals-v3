@@ -12,7 +12,7 @@ import {ReserveConfiguration} from 'aave-v3-origin/contracts/protocol/libraries/
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 import {IPool} from 'aave-v3-origin/contracts/interfaces/IPool.sol';
-import {AaveV3Arbitrum_CapsRateLimiterActivation_20261126, ArbitrumLlamaGuardCaps} from './AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol';
+import {AaveV3Arbitrum_CapsRateLimiterActivation_20261126} from './AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol';
 import {IOwnable} from 'aave-address-book/common/IOwnable.sol';
 import {IAgentHub, IAgentConfigurator} from '../interfaces/chaos-agents/IAgentHub.sol';
 import {IBaseAaveAgent} from '../interfaces/IBaseAaveAgent.sol';
@@ -34,7 +34,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
   IAgentHub internal constant HUB = IAgentHub(MiscArbitrum.AGENT_HUB);
   ICapsBorrowForwarder internal constant FORWARDER =
-    ICapsBorrowForwarder(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
+    ICapsBorrowForwarder(MiscArbitrum.LLAMARISK_CAPS_BORROW_FORWARDER);
   /// @dev The forwarder's launch limits, as described in the AIP.
   uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 12;
   uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 36 hours;
@@ -43,7 +43,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   uint256 internal constant COLLATERAL_AMOUNT = 200e8;
   uint256 internal constant BORROW_AMOUNT = 1_000 ether;
   uint256 internal constant VARIABLE_RATE_MODE = 2;
-  address internal constant ROUTER = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
+  address internal constant ROUTER = MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
 
   struct Entry {
     address asset;
@@ -102,10 +102,10 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
   /// @dev Bytecode and immutable wiring of the predeployed contracts, and their owners.
   function test_contractsPredeployedAndWired() public view {
-    address rvm = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE;
+    address rvm = MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE;
     address[2] memory agents = [
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT
+      MiscArbitrum.LLAMARISK_CAPS_RAISE_AGENT,
+      MiscArbitrum.LLAMARISK_CAPS_CUT_AGENT
     ];
     for (uint256 i; i < agents.length; ++i) {
       IBaseAaveAgent agent = IBaseAaveAgent(agents[i]);
@@ -116,9 +116,9 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
       assertEq(agent.getUpdateType(), proposal.UPDATE_TYPE());
     }
 
-    assertGt(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE.code.length, 0, 'no reducer');
+    assertGt(MiscArbitrum.LLAMARISK_CAPS_REDUCER_ORACLE.code.length, 0, 'no reducer');
     assertEq(
-      ICapsReducerOracle(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE).RVM(),
+      ICapsReducerOracle(MiscArbitrum.LLAMARISK_CAPS_REDUCER_ORACLE).RVM(),
       rvm,
       'reducer RVM'
     );
@@ -126,9 +126,9 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertEq(IRvm(rvm).POOL(), address(AaveV3Arbitrum.POOL));
     assertEq(IRvm(rvm).riskCouncil(), AaveV3Arbitrum.RISK_COUNCIL);
     assertEq(IOwnable(rvm).owner(), GovernanceV3Arbitrum.EXECUTOR_LVL_1);
-    assertGt(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER.code.length, 0, 'no forwarder');
+    assertGt(MiscArbitrum.LLAMARISK_CAPS_BORROW_FORWARDER.code.length, 0, 'no forwarder');
     assertEq(
-      IOwnable(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER).owner(),
+      IOwnable(MiscArbitrum.LLAMARISK_CAPS_BORROW_FORWARDER).owner(),
       GovernanceV3Arbitrum.EXECUTOR_LVL_1
     );
     assertEq(FORWARDER.POOL(), address(AaveV3Arbitrum.POOL), 'forwarder POOL');
@@ -141,12 +141,12 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertEq(FORWARDER.maxRaiseBuffers(), FORWARDER_MAX_RAISE_BUFFERS, 'forwarder maxRaiseBuffers');
     assertEq(FORWARDER.minRaiseDelay(), FORWARDER_MIN_RAISE_DELAY, 'forwarder minRaiseDelay');
 
-    address admin = ArbitrumLlamaGuardCaps.LLAMARISK_RISK_ORACLE_ADMIN_SAFE;
+    address admin = MiscArbitrum.LLAMARISK_RISK_ORACLE_ADMIN_SAFE;
     assertEq(IOwnable2Step(ROUTER).owner(), admin, 'Router owner');
     assertEq(IOwnable2Step(ROUTER).pendingOwner(), address(0), 'Router pending owner');
-    assertEq(IOwnable(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE).owner(), admin);
+    assertEq(IOwnable(MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE).owner(), admin);
     assertEq(
-      IOwnable(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_PARAMETER_REGISTRY).owner(),
+      IOwnable(MiscArbitrum.LLAMARISK_CAPS_PARAMETER_REGISTRY).owner(),
       GovernanceV3Arbitrum.EXECUTOR_LVL_1
     );
   }
@@ -159,21 +159,19 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertEq(HUB.getAgentCount(), countBefore + 2, 'expected exactly two new agents');
     // The forwarder raises caps through the config engine too.
     assertTrue(
-      AaveV3Arbitrum.ACL_MANAGER.isRiskAdmin(
-        ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER
-      ),
+      AaveV3Arbitrum.ACL_MANAGER.isRiskAdmin(MiscArbitrum.LLAMARISK_CAPS_BORROW_FORWARDER),
       'forwarder is not a risk admin'
     );
     _assertAgent(
       raiseAgentId,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE,
+      MiscArbitrum.LLAMARISK_CAPS_RAISE_AGENT,
+      MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE,
       proposal.RAISE_DELAY()
     );
     _assertAgent(
       cutAgentId,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE,
+      MiscArbitrum.LLAMARISK_CAPS_CUT_AGENT,
+      MiscArbitrum.LLAMARISK_CAPS_REDUCER_ORACLE,
       0
     );
   }
@@ -209,7 +207,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
     executePayload(vm, address(proposal));
 
-    IRvm rvm = IRvm(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
 
     IRvm.AgentConfig memory agent = rvm.getAgent(raiseAgentId);
     assertEq(uint8(agent.direction), uint8(IRvm.Direction.RAISE), 'raise agent direction');
@@ -284,7 +282,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
     executePayload(vm, address(proposal));
 
-    IRvm.KeyState memory key = IRvm(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
+    IRvm.KeyState memory key = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
       .getKeyState(usdg, IRvm.CapKind.BORROW);
     assertEq(key.maxCap, listedCap, 'USDG maxCap is not the live borrow cap');
     assertEq(key.listingCap, listedCap, 'USDG listing cap');
@@ -304,11 +302,11 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     HUB.registerAgent(
       IAgentConfigurator.AgentRegistrationInput({
         admin: MiscArbitrum.PROTOCOL_GUARDIAN,
-        riskOracle: ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE,
+        riskOracle: MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE,
         isAgentEnabled: false,
         isAgentPermissioned: false,
         isMarketsFromAgentEnabled: false,
-        agentAddress: ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
+        agentAddress: MiscArbitrum.LLAMARISK_CAPS_RAISE_AGENT,
         expirationPeriod: 1,
         minimumDelay: 0,
         updateType: updateType,
@@ -366,9 +364,8 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     vm.prank(borrower);
     AaveV3Arbitrum.POOL.borrow(weth, BORROW_AMOUNT, VARIABLE_RATE_MODE, 0, borrower);
 
-    IRvm.ReserveState memory state = IRvm(
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE
-    ).getReserveState(weth, IRvm.CapKind.BORROW);
+    IRvm.ReserveState memory state = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
+      .getReserveState(weth, IRvm.CapKind.BORROW);
     assertGt(state.raiseCap, state.cap, 'no raise due after the borrow');
     assertLt(state.raiseCap, state.maxCap, 'raise limited by maxCap, not by the buffer rule');
 
@@ -423,7 +420,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
     uint256 capAfter = _borrowCap(weth);
     assertGt(capAfter, capBefore, 'cap not raised');
-    IRvm.KeyState memory key = IRvm(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
+    IRvm.KeyState memory key = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
       .getKeyState(weth, IRvm.CapKind.BORROW);
     assertLe(capAfter, key.maxCap, 'cap above the hard maximum');
   }
@@ -442,7 +439,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   function _publishRaise(address asset, uint256 newCap) internal {
     string memory updateType = proposal.UPDATE_TYPE();
     vm.prank(ROUTER);
-    IRiskOracle(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE).publishRiskParameterUpdate(
+    IRiskOracle(MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE).publishRiskParameterUpdate(
       'e2e-test',
       abi.encode(newCap),
       updateType,

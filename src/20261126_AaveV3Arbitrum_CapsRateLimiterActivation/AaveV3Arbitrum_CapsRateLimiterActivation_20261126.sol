@@ -10,28 +10,6 @@ import {IAgentHub, IAgentConfigurator} from '../interfaces/chaos-agents/IAgentHu
 import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 
 /**
- * @dev LlamaGuard Caps contracts on Arbitrum, under the address book key names they move to once listed.
- *      Deployed from the LlamaRisk prod EOA and verified on Arbiscan.
- */
-library ArbitrumLlamaGuardCaps {
-  address internal constant LLAMARISK_RISK_ORACLE_ADMIN_SAFE =
-    0x1a0267E9E5929a5914Ae9DbBf23Bc07B14365471;
-  address internal constant LLAMARISK_CAPS_RISK_ORACLE = 0x556c75E6bbf0672bf3510b839Ad229450C474f23;
-  address internal constant LLAMARISK_CAPS_RISK_ORACLE_ROUTER =
-    0x74d8dd6CfCC3BeED9C4Db3fd6c4e471aD721d9F0;
-  address internal constant LLAMARISK_CAPS_PARAMETER_REGISTRY =
-    0x2662d3A9d07589DCAbAA10ea85F66572b51c260d;
-  address internal constant LLAMARISK_CAPS_RANGE_VALIDATION_MODULE =
-    0x039C0E59F728bA984dFAA96dFF977B977aA82Beb;
-  address internal constant LLAMARISK_CAPS_REDUCER_ORACLE =
-    0xC8D89bd6894C315Fb13bBD057357D1380771C181;
-  address internal constant LLAMARISK_CAPS_RAISE_AGENT = 0x996126C29374EbBA1A3AC91c2564C29D0E634765;
-  address internal constant LLAMARISK_CAPS_CUT_AGENT = 0x3Fe54E476007CB315B23284BC1064cCC01a1f666;
-  address internal constant LLAMARISK_CAPS_BORROW_FORWARDER =
-    0x6bDBAF2B3aCdA83391D1C30b58dD137C5767eAdd;
-}
-
-/**
  * @title Caps Rate Limiter Activation
  * @author LlamaRisk
  * - Snapshot: https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d
@@ -106,22 +84,22 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
   /// @dev Both agents and the forwarder write through the config engine by delegatecall, so the PoolConfigurator
   ///      sees them.
   function _grantRiskAdmin() internal {
-    AaveV3Arbitrum.ACL_MANAGER.addRiskAdmin(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT);
-    AaveV3Arbitrum.ACL_MANAGER.addRiskAdmin(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT);
+    AaveV3Arbitrum.ACL_MANAGER.addRiskAdmin(MiscArbitrum.LLAMARISK_CAPS_RAISE_AGENT);
+    AaveV3Arbitrum.ACL_MANAGER.addRiskAdmin(MiscArbitrum.LLAMARISK_CAPS_CUT_AGENT);
     // The forwarder raises a cap through the config engine too, for a Risk Council batch borrow.
-    AaveV3Arbitrum.ACL_MANAGER.addRiskAdmin(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
+    AaveV3Arbitrum.ACL_MANAGER.addRiskAdmin(MiscArbitrum.LLAMARISK_CAPS_BORROW_FORWARDER);
   }
 
   function _registerAgents() internal {
     _register(
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE,
+      MiscArbitrum.LLAMARISK_CAPS_RAISE_AGENT,
+      MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE,
       RAISE_DELAY,
       RAISE_AGENT_ID
     );
     _register(
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT,
-      ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE,
+      MiscArbitrum.LLAMARISK_CAPS_CUT_AGENT,
+      MiscArbitrum.LLAMARISK_CAPS_REDUCER_ORACLE,
       0,
       CUT_AGENT_ID
     );
@@ -135,7 +113,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
     uint256 expectedId
   ) internal {
     address[] memory senders = new address[](1);
-    senders[0] = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
+    senders[0] = MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
     uint256 id = IAgentHub(MiscArbitrum.AGENT_HUB).registerAgent(
       IAgentConfigurator.AgentRegistrationInput({
         admin: MiscArbitrum.PROTOCOL_GUARDIAN,
@@ -157,7 +135,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
   }
 
   function _configureRvm() internal {
-    IRvm rvm = IRvm(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     rvm.setAgent(RAISE_AGENT_ID, IRvm.Direction.RAISE);
     rvm.setAgent(CUT_AGENT_ID, IRvm.Direction.CUT);
     rvm.setBounds(
