@@ -134,6 +134,16 @@ Existing Aave contracts referenced, all from the address book:
 
 The agents are stock `AaveBorrowCapAgent` deployments from [aave-dao/aave-risk-agents](https://github.com/aave-dao/aave-risk-agents). The range validation module, reducer oracle and parameter registry are from [llama-risk/llamaguard-contracts](https://github.com/llama-risk/llamaguard-contracts) at [`7ea2f2e`](https://github.com/llama-risk/llamaguard-contracts/commit/7ea2f2ec38acda9fc913800d57a5a6bd77a6658a), audited by Certora. The tests check that every contract has bytecode and that its immutable AgentHub, module and Pool wiring matches what this payload registers.
 
+## Disclaimer
+
+This proposal was independently prepared by LlamaRisk. LlamaRisk develops and operates LlamaGuard, the product family this proposal would deploy on Aave. LlamaRisk received no compensation from Aave or from any protocol named in it for preparing this document. LlamaRisk is a DeFi risk-advisory and risk-infrastructure provider. It is not a custodian, broker, dealer, exchange, investment manager, or auditor. The information provided should not be construed as an endorsement of the proposal or of LlamaRisk by Aave Governance, the Risk Stewards, Chainlink Labs, or Chainlink.
+
+Nothing here is legal, financial, tax, regulatory, or investment advice. Nothing is a recommendation for any reader to supply to, borrow from, use, or avoid Aave or any other protocol or asset. The analysis addresses protocol design in general; it is not tailored to any reader's circumstances. Readers should conduct their own research and consult qualified advisers before acting.
+
+A rate limit reduces how quickly liquidity can leave a protocol. It does not prevent, detect, or fully contain an exploit, a drain, an oracle failure, or a governance attack. No configuration of borrow caps removes smart-contract, oracle, liquidity, depeg, or total-loss risk. References to audited code describe audits completed at a point in time against the versions reviewed. Audits reduce but do not eliminate risk.
+
+To the maximum extent permitted by law, this document and the materials and outputs it describes are provided "AS IS" and "AS AVAILABLE", without warranties of any kind, express or implied, including as to accuracy, completeness, timeliness, availability, security, or fitness for a particular purpose. No LlamaRisk party is liable, to the maximum extent permitted by law, for any loss or damage, direct or consequential, arising from use of or reliance on this document, any implementation of it, or any LlamaGuard output. LlamaRisk's public LlamaGuard disclaimer at [https://www.llamarisk.com/llamaguard](https://www.llamarisk.com/llamaguard) governs the position of parties outside any signed services agreement. It prevails over anything inconsistent here.
+
 ## References
 
 - Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/b637bc15edef383f38ec779aea01be5aca7577b0/src/20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol)
