@@ -7,7 +7,7 @@ snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f52510813
 
 ## Simple Summary
 
-Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Arbitrum. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Arbitrum reserve except GHO in the caps range validation module.
+Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Arbitrum. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Arbitrum reserve except GHO in the caps range validation module, plus USDG ahead of its listing.
 
 ## Motivation
 
@@ -34,7 +34,7 @@ Both agents are permissioned, with `LLAMARISK_CAPS_RISK_ORACLE_ROUTER` as their 
 
 The AgentHub holds agents 0 to 2, so these registrations take ids 3 and 4. The workflow configs name these ids. If another registration lands first, the payload reverts instead of wiring the module to the wrong agents.
 
-**3. Configure the range validation module.** `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE` is owned by `GovernanceV3Arbitrum.EXECUTOR_LVL_1`. The payload calls `setAgent` for agent 3 (raise) and agent 4 (cut), `setBounds` for the Risk Council limits, and `setRateLimitConfig` once per reserve. `setAgent` checks that each agent points to this AgentHub, this module and the Arbitrum Pool.
+**3. Configure the range validation module.** `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE` is owned by `GovernanceV3Arbitrum.EXECUTOR_LVL_1`. The payload calls `setAgent` for agent 3 (raise) and agent 4 (cut), `setBounds` for the Risk Council limits, and `setRateLimitConfig` once per reserve, plus `setOnboarding` for USDG if it is already listed. `setAgent` checks that each agent points to this AgentHub, this module and the Arbitrum Pool.
 
 | Reserve | Buffer      | Buffer ceiling | Buffer floor | Cut band | Hard maximum            |
 | ------- | ----------- | -------------- | ------------ | -------- | ----------------------- |
@@ -75,6 +75,8 @@ A raise sets the cap to debt plus one buffer, at most once every 30 minutes per 
 | Cooldown between two such raises                                               | 1 day |
 
 The Risk Council can lower any parameter, retire a reserve and hold off cuts for up to 24 hours. Only governance can list a reserve or change these limits.
+
+**USDG.** USDG is not listed yet. [#1230](https://github.com/aave-dao/aave-proposals-v3/pull/1230) lists it with a borrow cap of 27,000,000, and either AIP can execute first, so this payload adds a USDG entry either way. Its hard maximum is 27,000,000, or the live borrow cap if USDG is already listed, and its buffer ceiling is 14,999,692 ($15M at $1.00002 on the capped USDG/USD feed of the listing), with the same buffer share and cut band. The entry has no effect until USDG is listed. If USDG is already listed when this payload executes, the payload also starts a 21-day onboarding period, during which cuts wait while the cap stays at most the listing cap. If USDG is listed after this payload, there is no onboarding period, and the first cut brings its cap to debt plus one buffer.
 
 wstETH has borrowing disabled but can be borrowed in eModes 3 and 5. GHO is not listed: its caps stay with the Risk Stewards. Supply caps are unchanged.
 
