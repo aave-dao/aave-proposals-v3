@@ -98,8 +98,8 @@ TokenLogic and associated entities have no undisclosed material conflicts of int
 
 ## References
 
-- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261124_AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core/AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core_20261124.sol)
-- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261124_AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core/AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core_20261124.t.sol)
+- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/f888dcbc7f8a38122e5b7b391760ab02dbb694d3/src/20261124_AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core/AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core_20261124.sol)
+- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/f888dcbc7f8a38122e5b7b391760ab02dbb694d3/src/20261124_AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core/AaveV3Ethereum_UmbrellaRewardRenewalAndParameterUpdateOnAaveV3Core_20261124.t.sol)
 - [Discussion](https://governance.aave.com/t/direct-to-aip-umbrella-reward-renewal-and-parameter-update-on-aave-v3-core/26462)
 
 ## Copyright
