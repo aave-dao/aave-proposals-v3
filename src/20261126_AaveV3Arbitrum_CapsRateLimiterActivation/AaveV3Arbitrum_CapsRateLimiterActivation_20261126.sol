@@ -84,7 +84,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
   uint64 public constant EZETH_MAX_HEADROOM = 8_173;
   uint64 public constant RSETH_MAX_HEADROOM = 8_209;
   uint64 public constant TBTC_MAX_HEADROOM = 248;
-  /// @dev AAVE has no borrow cap (0), which the module reads as a retired entry, so its hard maximum is 1.
+  /// @dev AAVE has no borrow cap (0), and a `maxCap` of 0 retires the entry, so its hard maximum is 1.
   uint64 public constant AAVE_MAX_CAP = 1;
   uint64 public constant AAVE_MAX_HEADROOM = 160_844;
 
