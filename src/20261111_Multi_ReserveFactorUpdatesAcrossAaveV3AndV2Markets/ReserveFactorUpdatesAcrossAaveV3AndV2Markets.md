@@ -6,7 +6,7 @@ discussions: "https://governance.aave.com/t/direct-to-aip-reserve-factor-updates
 
 ## Simple Summary
 
-This AIP updates the Reserve Factor (RF) of 60 reserves across 12 Aave V3 instances and the Aave V2 Ethereum and Avalanche markets. At balances and rates as of 9 November 2026, the changes add about $3.5M of annualised revenue to the DAO and raise the blended RF from 12.0% to 12.7%.
+This AIP updates the Reserve Factor (RF) of 57 reserves across 12 Aave V3 instances and the Aave V2 Ethereum and Avalanche markets. At balances and rates as of 9 November 2026, the changes add about $3.5M of annualised revenue to the DAO and raise the blended RF from 12.0% to 12.7%.
 
 ## Motivation
 
@@ -32,15 +32,12 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 | Asset  | Underlying                                 | Current Reserve Factor | Proposed Reserve Factor |
 | ------ | ------------------------------------------ | ---------------------- | ----------------------- |
 | DAI    | 0x6B175474E89094C44Da98b954EedeAC495271d0F | 25%                    | 30%                     |
-| WBTC   | 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599 | 50%                    | 100%                    |
-| cbBTC  | 0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf | 50%                    | 100%                    |
+| WBTC   | 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599 | 50%                    | 75%                     |
+| cbBTC  | 0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf | 50%                    | 75%                     |
 | wstETH | 0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0 | 35%                    | 100%                    |
 | LINK   | 0x514910771AF9Ca656af840dff83E8264EcF986CA | 20%                    | 50%                     |
 | weETH  | 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee | 45%                    | 100%                    |
-| tBTC   | 0x18084fbA666a33d37592fA2633fD49a74DD93a88 | 50%                    | 100%                    |
-| FBTC   | 0xC96dE26018A54D51c097160568752c4E3BD6C364 | 75%                    | 100%                    |
 | cbETH  | 0xBe9895146f7AF43049ca1c1AE358B0541Ea49704 | 15%                    | 100%                    |
-| rETH   | 0xae78736Cd615f374D3085123A210448E74Fc6393 | 15%                    | 100%                    |
 
 ### Ethereum Prime (Aave V3)
 
@@ -60,7 +57,7 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 
 | Asset  | Underlying                                 | Current Reserve Factor | Proposed Reserve Factor |
 | ------ | ------------------------------------------ | ---------------------- | ----------------------- |
-| cbBTC  | 0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf | 50%                    | 100%                    |
+| cbBTC  | 0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf | 50%                    | 75%                     |
 | cbETH  | 0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22 | 15%                    | 100%                    |
 | wstETH | 0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452 | 5%                     | 100%                    |
 | weETH  | 0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A | 45%                    | 100%                    |
@@ -69,7 +66,7 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 
 | Asset | Underlying                                 | Current Reserve Factor | Proposed Reserve Factor |
 | ----- | ------------------------------------------ | ---------------------- | ----------------------- |
-| WBTC  | 0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f | 50%                    | 100%                    |
+| WBTC  | 0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f | 50%                    | 75%                     |
 | ARB   | 0x912CE59144191C1204E64559FE8253a0e49E6548 | 20%                    | 50%                     |
 | LINK  | 0xf97f4df75117a78c1A5a0DBb814Af92458539FB4 | 20%                    | 50%                     |
 | weETH | 0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe | 45%                    | 100%                    |
@@ -83,8 +80,8 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 | USDt   | 0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7 | 10%                    | 25%                     |
 | DAI.e  | 0xd586E7F844cEa2F87f50152665BCbc2C279D8d70 | 25%                    | 90%                     |
 | WETH.e | 0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB | 15%                    | 50%                     |
-| BTC.b  | 0x152b9d0FdC40C096757F570A51E494bd4b943E50 | 50%                    | 100%                    |
-| WBTC.e | 0x50b7545627a5162F82A992c33b87aDc75187B218 | 50%                    | 100%                    |
+| BTC.b  | 0x152b9d0FdC40C096757F570A51E494bd4b943E50 | 50%                    | 75%                     |
+| WBTC.e | 0x50b7545627a5162F82A992c33b87aDc75187B218 | 50%                    | 75%                     |
 
 ### Polygon (Aave V3)
 
@@ -95,7 +92,7 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 | DAI    | 0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063 | 25%                    | 70%                     |
 | WETH   | 0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619 | 15%                    | 25%                     |
 | WPOL   | 0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270 | 20%                    | 50%                     |
-| WBTC   | 0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6 | 50%                    | 100%                    |
+| WBTC   | 0x1BFD67037B42Cf73acF2047067bd4F2C47D9BfD6 | 50%                    | 75%                     |
 | wstETH | 0x03b54A6e9a984069379fae1a4fC4dBAE93B3bCCD | 5%                     | 100%                    |
 
 ### BNB Chain (Aave V3)
@@ -103,13 +100,13 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 | Asset | Underlying                                 | Current Reserve Factor | Proposed Reserve Factor |
 | ----- | ------------------------------------------ | ---------------------- | ----------------------- |
 | ETH   | 0x2170Ed0880ac9A755fd29B2688956BD959F933F8 | 15%                    | 25%                     |
-| BTCB  | 0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c | 20%                    | 100%                    |
+| BTCB  | 0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c | 20%                    | 75%                     |
 
 ### X Layer (Aave V3)
 
 | Asset | Underlying                                 | Current Reserve Factor | Proposed Reserve Factor |
 | ----- | ------------------------------------------ | ---------------------- | ----------------------- |
-| xBTC  | 0xb7C00000bcDEeF966b20B3D884B98E64d2b06b4f | 10%                    | 100%                    |
+| xBTC  | 0xb7C00000bcDEeF966b20B3D884B98E64d2b06b4f | 10%                    | 75%                     |
 
 ### Optimism (Aave V3)
 
@@ -118,7 +115,7 @@ The following Reserve Factor updates are implemented. All other reserve paramete
 | USDC   | 0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85 | 10%                    | 15%                     |
 | WETH   | 0x4200000000000000000000000000000000000006 | 15%                    | 20%                     |
 | USDT   | 0x94b008aA00579c1307B0EF2c499aD98a8ce58e58 | 10%                    | 15%                     |
-| WBTC   | 0x68f180fcCe6836688e9084f035309E29Bf0A2095 | 50%                    | 100%                    |
+| WBTC   | 0x68f180fcCe6836688e9084f035309E29Bf0A2095 | 50%                    | 75%                     |
 | wstETH | 0x1F32b1c2345538c0c6f582fCB022739c4A194Ebb | 5%                     | 100%                    |
 
 ### Gnosis (Aave V3)

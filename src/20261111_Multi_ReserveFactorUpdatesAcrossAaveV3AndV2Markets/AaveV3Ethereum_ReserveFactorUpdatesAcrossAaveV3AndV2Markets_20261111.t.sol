@@ -17,15 +17,12 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
   ProtocolV3TestBase
 {
   uint256 internal constant DAI_RF = 30_00;
-  uint256 internal constant WBTC_RF = 100_00;
-  uint256 internal constant cbBTC_RF = 100_00;
+  uint256 internal constant WBTC_RF = 75_00;
+  uint256 internal constant cbBTC_RF = 75_00;
   uint256 internal constant wstETH_RF = 100_00;
   uint256 internal constant LINK_RF = 50_00;
   uint256 internal constant weETH_RF = 100_00;
-  uint256 internal constant tBTC_RF = 100_00;
-  uint256 internal constant FBTC_RF = 100_00;
   uint256 internal constant cbETH_RF = 100_00;
-  uint256 internal constant rETH_RF = 100_00;
 
   AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
@@ -50,17 +47,14 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
    * @dev checks whether reserve configurations changed or stayed unchanged as expected
    */
   function test_reserveConfigChanges() public {
-    address[] memory updatedAssets = new address[](10);
+    address[] memory updatedAssets = new address[](7);
     updatedAssets[0] = AaveV3EthereumAssets.DAI_UNDERLYING;
     updatedAssets[1] = AaveV3EthereumAssets.WBTC_UNDERLYING;
     updatedAssets[2] = AaveV3EthereumAssets.cbBTC_UNDERLYING;
     updatedAssets[3] = AaveV3EthereumAssets.wstETH_UNDERLYING;
     updatedAssets[4] = AaveV3EthereumAssets.LINK_UNDERLYING;
     updatedAssets[5] = AaveV3EthereumAssets.weETH_UNDERLYING;
-    updatedAssets[6] = AaveV3EthereumAssets.tBTC_UNDERLYING;
-    updatedAssets[7] = AaveV3EthereumAssets.FBTC_UNDERLYING;
-    updatedAssets[8] = AaveV3EthereumAssets.cbETH_UNDERLYING;
-    updatedAssets[9] = AaveV3EthereumAssets.rETH_UNDERLYING;
+    updatedAssets[6] = AaveV3EthereumAssets.cbETH_UNDERLYING;
     reserveConfigChangesTest(AaveV3Ethereum.POOL, address(proposal), updatedAssets);
   }
 
@@ -71,7 +65,7 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
     returns (IAaveV3ConfigEngine.BorrowUpdate[] memory)
   {
     IAaveV3ConfigEngine.BorrowUpdate[] memory borrowUpdates;
-    borrowUpdates = new IAaveV3ConfigEngine.BorrowUpdate[](10);
+    borrowUpdates = new IAaveV3ConfigEngine.BorrowUpdate[](7);
 
     borrowUpdates[0] = IAaveV3ConfigEngine.BorrowUpdate({
       asset: AaveV3EthereumAssets.DAI_UNDERLYING,
@@ -110,28 +104,10 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
       reserveFactor: weETH_RF
     });
     borrowUpdates[6] = IAaveV3ConfigEngine.BorrowUpdate({
-      asset: AaveV3EthereumAssets.tBTC_UNDERLYING,
-      enabledToBorrow: EngineFlags.KEEP_CURRENT,
-      flashloanable: EngineFlags.KEEP_CURRENT,
-      reserveFactor: tBTC_RF
-    });
-    borrowUpdates[7] = IAaveV3ConfigEngine.BorrowUpdate({
-      asset: AaveV3EthereumAssets.FBTC_UNDERLYING,
-      enabledToBorrow: EngineFlags.KEEP_CURRENT,
-      flashloanable: EngineFlags.KEEP_CURRENT,
-      reserveFactor: FBTC_RF
-    });
-    borrowUpdates[8] = IAaveV3ConfigEngine.BorrowUpdate({
       asset: AaveV3EthereumAssets.cbETH_UNDERLYING,
       enabledToBorrow: EngineFlags.KEEP_CURRENT,
       flashloanable: EngineFlags.KEEP_CURRENT,
       reserveFactor: cbETH_RF
-    });
-    borrowUpdates[9] = IAaveV3ConfigEngine.BorrowUpdate({
-      asset: AaveV3EthereumAssets.rETH_UNDERLYING,
-      enabledToBorrow: EngineFlags.KEEP_CURRENT,
-      flashloanable: EngineFlags.KEEP_CURRENT,
-      reserveFactor: rETH_RF
     });
     return borrowUpdates;
   }

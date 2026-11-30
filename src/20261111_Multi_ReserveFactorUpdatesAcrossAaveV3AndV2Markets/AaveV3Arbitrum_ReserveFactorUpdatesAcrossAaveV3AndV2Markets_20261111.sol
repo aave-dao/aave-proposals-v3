@@ -15,7 +15,7 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
 contract AaveV3Arbitrum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is
   AaveV3PayloadArbitrum
 {
-  uint256 public constant WBTC_RF = 100_00;
+  uint256 public constant WBTC_RF = 75_00;
   uint256 public constant ARB_RF = 50_00;
   uint256 public constant LINK_RF = 50_00;
   uint256 public constant weETH_RF = 100_00;

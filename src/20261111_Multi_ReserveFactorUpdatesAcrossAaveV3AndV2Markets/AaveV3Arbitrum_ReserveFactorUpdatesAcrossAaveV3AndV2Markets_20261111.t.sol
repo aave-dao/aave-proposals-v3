@@ -16,7 +16,7 @@ import {AaveV3Arbitrum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111} fr
 contract AaveV3Arbitrum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test is
   ProtocolV3TestBase
 {
-  uint256 internal constant WBTC_RF = 100_00;
+  uint256 internal constant WBTC_RF = 75_00;
   uint256 internal constant ARB_RF = 50_00;
   uint256 internal constant LINK_RF = 50_00;
   uint256 internal constant weETH_RF = 100_00;
