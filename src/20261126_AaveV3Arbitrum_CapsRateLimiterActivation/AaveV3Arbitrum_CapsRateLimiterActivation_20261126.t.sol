@@ -11,6 +11,7 @@ import {GovV3Helpers, IPayloadsControllerCore} from 'aave-helpers/src/GovV3Helpe
 import {ReserveConfiguration} from 'aave-v3-origin/contracts/protocol/libraries/configuration/ReserveConfiguration.sol';
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
+import {IPool} from 'aave-v3-origin/contracts/interfaces/IPool.sol';
 import {AaveV3Arbitrum_CapsRateLimiterActivation_20261126, ArbitrumLlamaGuardCaps} from './AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol';
 import {IOwnable} from 'aave-address-book/common/IOwnable.sol';
 import {IAgentHub, IAgentConfigurator} from '../interfaces/chaos-agents/IAgentHub.sol';
@@ -239,6 +240,15 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
       assertEq(key.onboardingUntil, 0, string.concat(symbol, ' onboarding'));
     }
 
+    // USDG is not listed at the fork block: its entry waits for the listing, without onboarding.
+    assertEq(AaveV3Arbitrum.POOL.getReserveAToken(p.USDG()), address(0), 'USDG already listed');
+    IRvm.KeyState memory usdg = rvm.getKeyState(p.USDG(), IRvm.CapKind.BORROW);
+    assertEq(usdg.maxCap, p.USDG_MAX_CAP(), 'USDG maxCap');
+    assertEq(usdg.maxHeadroom, p.USDG_MAX_HEADROOM(), 'USDG maxHeadroom');
+    assertEq(usdg.alphaBps, p.ALPHA_BPS(), 'USDG buffer share');
+    assertEq(usdg.cutBandBps, p.CUT_BAND_BPS(), 'USDG cut band');
+    assertEq(usdg.onboardingUntil, 0, 'USDG onboarding before its listing');
+
     // Every reserve but GHO is listed; GHO stays with the Risk Stewards.
     assertEq(AaveV3Arbitrum.POOL.getReservesList().length, entries.length + 1, 'reserve count');
     IRvm.KeyState memory gho = rvm.getKeyState(
@@ -246,6 +256,46 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
       IRvm.CapKind.BORROW
     );
     assertEq(gho.maxCap, 0, 'GHO listed');
+  }
+
+  /// @dev If USDG is listed before this payload executes, its hard maximum is the live borrow cap and onboarding
+  ///      starts. The listing is mocked on the Pool, for the reads the payload and the module make.
+  function test_usdgOnboardingWhenAlreadyListed() public {
+    address usdg = proposal.USDG();
+    // Differs from USDG_MAX_CAP, to show the live borrow cap is used.
+    uint256 listedCap = 25_000_000;
+
+    DataTypes.ReserveConfigurationMap memory config;
+    config.setActive(true);
+    config.setDecimals(6);
+    config.setBorrowCap(listedCap);
+    DataTypes.ReserveDataLegacy memory data;
+    data.configuration = config;
+    data.aTokenAddress = makeAddr('aUSDG');
+    // Any debt token works here: the module only reads its total supply.
+    data.variableDebtTokenAddress = AaveV3Arbitrum.POOL.getReserveVariableDebtToken(
+      AaveV3ArbitrumAssets.USDCn_UNDERLYING
+    );
+    address pool = address(AaveV3Arbitrum.POOL);
+    vm.mockCall(
+      pool,
+      abi.encodeCall(IPool.getReserveAToken, (usdg)),
+      abi.encode(data.aTokenAddress)
+    );
+    vm.mockCall(pool, abi.encodeCall(IPool.getConfiguration, (usdg)), abi.encode(config));
+    vm.mockCall(pool, abi.encodeCall(IPool.getReserveData, (usdg)), abi.encode(data));
+
+    executePayload(vm, address(proposal));
+
+    IRvm.KeyState memory key = IRvm(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
+      .getKeyState(usdg, IRvm.CapKind.BORROW);
+    assertEq(key.maxCap, listedCap, 'USDG maxCap is not the live borrow cap');
+    assertEq(key.listingCap, listedCap, 'USDG listing cap');
+    assertEq(
+      key.onboardingUntil,
+      block.timestamp + proposal.USDG_ONBOARDING_PERIOD(),
+      'USDG onboarding'
+    );
   }
 
   /// @dev If another registration takes id 3 first, the payload must fail rather than wire the
