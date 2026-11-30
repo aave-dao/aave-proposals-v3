@@ -39,8 +39,8 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 12;
   uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 36 hours;
 
-  /// @dev Test borrower: USDC collateral and a WETH borrow well inside one buffer.
-  uint256 internal constant COLLATERAL_AMOUNT = 20_000_000e6;
+  /// @dev Test borrower: WBTC collateral and a WETH borrow well inside one buffer.
+  uint256 internal constant COLLATERAL_AMOUNT = 200e8;
   uint256 internal constant BORROW_AMOUNT = 1_000 ether;
   uint256 internal constant VARIABLE_RATE_MODE = 2;
   address internal constant ROUTER = ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE_ROUTER;
@@ -454,16 +454,17 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     );
   }
 
-  /// @dev A borrower with USDC collateral. The USDC supply cap is lifted in the fork so the deposit fits.
+  /// @dev A borrower with WBTC collateral (USDC and USD₮0 have LTV 0 on Arbitrum). The WBTC supply cap is lifted in
+  ///      the fork so the deposit fits.
   function _fundBorrower() internal returns (address borrower) {
     borrower = makeAddr('borrower');
-    address usdc = AaveV3ArbitrumAssets.USDCn_UNDERLYING;
+    address wbtc = AaveV3ArbitrumAssets.WBTC_UNDERLYING;
     vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
-    AaveV3Arbitrum.POOL_CONFIGURATOR.setSupplyCap(usdc, 0);
-    deal(usdc, borrower, COLLATERAL_AMOUNT);
+    AaveV3Arbitrum.POOL_CONFIGURATOR.setSupplyCap(wbtc, 0);
+    deal(wbtc, borrower, COLLATERAL_AMOUNT);
     vm.startPrank(borrower);
-    IERC20Metadata(usdc).approve(address(AaveV3Arbitrum.POOL), COLLATERAL_AMOUNT);
-    AaveV3Arbitrum.POOL.supply(usdc, COLLATERAL_AMOUNT, borrower, 0);
+    IERC20Metadata(wbtc).approve(address(AaveV3Arbitrum.POOL), COLLATERAL_AMOUNT);
+    AaveV3Arbitrum.POOL.supply(wbtc, COLLATERAL_AMOUNT, borrower, 0);
     vm.stopPrank();
   }
 
