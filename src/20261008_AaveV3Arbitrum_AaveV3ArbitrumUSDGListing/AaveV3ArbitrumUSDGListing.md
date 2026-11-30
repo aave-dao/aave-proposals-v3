@@ -6,13 +6,13 @@ discussions: "https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arb
 
 ## Simple Summary
 
-This publication proposes to onboard USDG as a supported asset on the Aave V3 Arbitrum Instance.
+This proposal onboards USDG as a supported asset on the Aave V3 Arbitrum Instance.
 
-USDG would join the instance as a borrowable stablecoin, giving Arbitrum users another option to supply and borrow.
+USDG joins the instance as a borrowable stablecoin, giving Arbitrum users another option to supply and borrow.
 
 ## Motivation
 
-USDG is a stablecoin issued by Paxos. According to Paxos documentation, USDG on Arbitrum is deployed through LayerZero OFT from Ethereum.
+USDG is a stablecoin issued by Paxos. On Arbitrum, USDG is minted directly by Paxos, and it also arrives from Ethereum through the LayerZero OFT bridge.
 
 USDG is listed on Aave V3 Ethereum Core, Aave V3 X Layer, Aave V3 Ink (Tydro), and Aave V4 Ethereum through the Core Hub and the Global Dollar Hub, with collateral use disabled in each market. USDG supply on Aave is growing quickly, rising from $94.1M to $123.2M over the last 90 days, which makes USDG a strong candidate stablecoin for the Aave V3 Arbitrum Instance.
 
@@ -61,7 +61,7 @@ We consider USDG's secondary-market liquidity on Arbitrum, concentrated in the F
 
 ## Oracle
 
-A Chainlink **USDG/USD Price Feed** is available on Arbitrum.
+A Chainlink USDG/USD Price Feed is available on Arbitrum.
 
 Consistent with the oracle configuration USDG uses on Aave V3 Ethereum Core, Ink, and X Layer, we propose pricing USDG with the Chainlink USDG/USD feed, along with a Capped USDG/USD adapter at a 1.04 price cap.
 
@@ -77,6 +77,14 @@ Consistent with the oracle configuration USDG uses on Aave V3 Ethereum Core, Ink
 2. Using the Direct-to-AIP process, incorporate feedback from the Risk Service Provider and the Technical Service Provider.
 3. Deposit at least $150 worth of USDG into the Aave Short Executor before the market goes live, as required by Aave Governance Framework v2.
 4. Escalate this proposal to the AIP Voting stage.
+
+## Disclaimer
+
+TokenLogic is an active service provider to the Aave DAO, the beneficiary of stream 100086 and the KPI as outlined in this [publication](https://governance.aave.com/t/arfc-service-provider-compensation-reform-for-v4-alignment/23246). The scope of this engagement is available via this forum [proposal](https://governance.aave.com/t/arfc-tokenlogic-phase-ii-extension/24846).
+
+TokenLogic supports and maintains an independent [delegate voting platform](https://governance.aave.com/t/tokenlogic-delegate-platform/12516) within the Aave community.
+
+TokenLogic and associated entities have no undisclosed material conflicts of interest at the time of submission.
 
 ## References
 
