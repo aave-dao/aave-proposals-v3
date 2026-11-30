@@ -6,7 +6,7 @@ discussions: "https://governance.aave.com/t/direct-to-aip-onboard-pt-susde-28jan
 
 ## Simple Summary
 
-This proposal lists PT-sUSDe-28JAN2027 on Aave V3 Plasma through the Direct-to-AIP process. It provides a rollover destination for users of PT-sUSDe-22OCT2026, which matured on 22 October 2026. The January PT launches with the parameters recommended by LlamaRisk, with borrowing disabled and collateral use limited to a dedicated stablecoin eMode.
+This proposal lists PT-sUSDe-28JAN2027 on Aave V3 Plasma through the Direct-to-AIP process, as the rollover destination for PT-sUSDe-22OCT2026, which matured on 22 October 2026. It creates a dedicated stablecoin eMode for PT-sUSDe-28JAN2027, sUSDe and PT-sUSDe-22OCT2026, and adds the new PT and its eMode to the existing LlamaRisk PT Risk Oracle agents. Borrowing is disabled and collateral use is limited to the new eMode.
 
 ## Motivation
 
