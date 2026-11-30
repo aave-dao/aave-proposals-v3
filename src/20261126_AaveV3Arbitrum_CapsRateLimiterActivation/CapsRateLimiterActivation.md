@@ -116,7 +116,6 @@ AAVE stays without a borrow cap (0), and the other 13 reserves stay at their cap
 - `LLAMARISK_CAPS_RAISE_AGENT`: [0x996126C29374EbBA1A3AC91c2564C29D0E634765](https://arbiscan.io/address/0x996126C29374EbBA1A3AC91c2564C29D0E634765)
 - `LLAMARISK_CAPS_CUT_AGENT`: [0x3Fe54E476007CB315B23284BC1064cCC01a1f666](https://arbiscan.io/address/0x3Fe54E476007CB315B23284BC1064cCC01a1f666)
 - `LLAMARISK_CAPS_BORROW_FORWARDER`: [0x6bDBAF2B3aCdA83391D1C30b58dD137C5767eAdd](https://arbiscan.io/address/0x6bDBAF2B3aCdA83391D1C30b58dD137C5767eAdd)
-- Risk Council Safe: [0x3Be327F22eB4BD8042e6944073b8826dCf357Aa2](https://arbiscan.io/address/0x3Be327F22eB4BD8042e6944073b8826dCf357Aa2)
 - `CHAINLINK_CRE_FORWARDER`: [0xF8344CFd5c43616a4366C34E3EEE75af79a74482](https://arbiscan.io/address/0xF8344CFd5c43616a4366C34E3EEE75af79a74482)
 
 The payload references the agents, the RiskOracle, the reducer oracle, the Router and the range validation module directly. The other contracts are listed to make the full write path easier to review.
@@ -128,6 +127,7 @@ Existing Aave contracts referenced, all from the address book:
 - Config engine: `AaveV3Arbitrum.CONFIG_ENGINE`
 - Pool: `AaveV3Arbitrum.POOL`
 - Agent admin: `MiscArbitrum.PROTOCOL_GUARDIAN`
+- Risk Council: `AaveV3Arbitrum.RISK_COUNCIL`
 - Owner of the AgentHub and the range validation module: `GovernanceV3Arbitrum.EXECUTOR_LVL_1`
 
 ### Contract source
