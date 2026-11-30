@@ -159,6 +159,41 @@ contract AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022_Test is Protoc
     assertEq(afterConfig.liquidationBonus, newLb + PercentageMath.PERCENTAGE_FACTOR, 'lb');
   }
 
+  function test_onlyTheNewPTDiscountUpdateIsInjected() public {
+    _executeBoth();
+
+    address maturedPT = AaveV3PlasmaAssets.PT_sUSDE_22OCT2026_UNDERLYING;
+    IPendlePriceCapAdapter maturedAdapter = IPendlePriceCapAdapter(
+      AaveV3Plasma.ORACLE.getSourceOfAsset(maturedPT)
+    );
+    IPendlePriceCapAdapter adapter = IPendlePriceCapAdapter(
+      AaveV3Plasma.ORACLE.getSourceOfAsset(EXPECTED_PT)
+    );
+    uint256 maturedRate = maturedAdapter.discountRatePerYear();
+    uint256 newDiscountRate = adapter.discountRatePerYear() +
+      AgentHubConfigs.DISCOUNT_RANGE_ABS /
+      2;
+
+    _publish(
+      AgentHubConfigs.DISCOUNT_UPDATE_TYPE,
+      maturedPT,
+      abi.encodePacked(maturedRate + AgentHubConfigs.DISCOUNT_RANGE_ABS / 2)
+    );
+    _publish(AgentHubConfigs.DISCOUNT_UPDATE_TYPE, EXPECTED_PT, abi.encodePacked(newDiscountRate));
+
+    uint256[] memory agentIds = new uint256[](1);
+    agentIds[0] = proposal.DISCOUNT_RATE_AGENT_ID();
+    (bool shouldExecute, IAgentHub.ActionData[] memory actions) = hub.check(agentIds);
+    assertTrue(shouldExecute);
+    assertEq(actions.length, 1);
+    assertEq(actions[0].markets.length, 1, 'injected markets');
+    assertEq(actions[0].markets[0], EXPECTED_PT);
+
+    hub.execute(actions);
+
+    assertEq(adapter.discountRatePerYear(), newDiscountRate, 'new PT discount rate');
+  }
+
   function test_outOfRangeDiscountUpdateIsNotInjected() public {
     _executeBoth();
 
