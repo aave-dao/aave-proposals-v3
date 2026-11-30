@@ -128,7 +128,7 @@ Existing Aave contracts referenced, all from the address book:
 - Pool: `AaveV3Arbitrum.POOL`
 - Agent admin: `MiscArbitrum.PROTOCOL_GUARDIAN`
 - Risk Council: `AaveV3Arbitrum.RISK_COUNCIL`
-- Owner of the AgentHub and the range validation module: `GovernanceV3Arbitrum.EXECUTOR_LVL_1`
+- Owner of the AgentHub, the range validation module, the borrow forwarder and the parameter registry: `GovernanceV3Arbitrum.EXECUTOR_LVL_1`
 
 ### Contract source
 
