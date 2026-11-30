@@ -55,7 +55,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   uint256 internal cutAgentId;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 527792680);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 528877787);
     proposal = new AaveV3Arbitrum_CapsRateLimiterActivation_20261126();
 
     uint256 startCount = HUB.getAgentCount();
@@ -142,11 +142,8 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertEq(FORWARDER.minRaiseDelay(), FORWARDER_MIN_RAISE_DELAY, 'forwarder minRaiseDelay');
 
     address admin = ArbitrumLlamaGuardCaps.LLAMARISK_RISK_ORACLE_ADMIN_SAFE;
-    // Two-step: the admin Safe accepts before the AIP executes; until then it is the pending owner.
-    assertTrue(
-      IOwnable2Step(ROUTER).owner() == admin || IOwnable2Step(ROUTER).pendingOwner() == admin,
-      'Router owner'
-    );
+    assertEq(IOwnable2Step(ROUTER).owner(), admin, 'Router owner');
+    assertEq(IOwnable2Step(ROUTER).pendingOwner(), address(0), 'Router pending owner');
     assertEq(IOwnable(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE).owner(), admin);
     assertEq(
       IOwnable(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_PARAMETER_REGISTRY).owner(),
