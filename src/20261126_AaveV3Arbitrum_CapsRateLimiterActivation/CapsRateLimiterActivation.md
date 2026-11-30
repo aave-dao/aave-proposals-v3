@@ -87,7 +87,7 @@ wstETH has borrowing disabled but can be borrowed in eModes 3 and 5. GHO is not 
 | Agent admin  | `MiscArbitrum.PROTOCOL_GUARDIAN`            | disable either agent, change the delay and the permissioned senders     |
 | Operator     | `LLAMARISK_RISK_ORACLE_ADMIN_SAFE`          | own the Router and the RiskOracle, set the trigger and margin per asset |
 
-Each part can be switched off on its own. The Protocol Guardian can disable either agent, the operator can disable the Router route or one asset in the registry, and the Risk Council can retire a reserve, which hands its cap back to the Risk Stewards. A frozen or paused reserve never gets a raise.
+Each part can be switched off on its own. The Protocol Guardian can disable either agent and, as the Router's guardian, pause the Router, which stops both agents. The operator can disable the Router route or one asset in the registry, and the Risk Council can retire a reserve, which hands its cap back to the Risk Stewards. A frozen or paused reserve never gets a raise.
 
 No reserve configuration is changed by this payload. The snapshot diff is empty by design.
 
