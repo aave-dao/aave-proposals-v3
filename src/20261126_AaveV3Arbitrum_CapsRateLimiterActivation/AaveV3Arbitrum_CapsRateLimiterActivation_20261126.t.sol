@@ -247,7 +247,8 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
 
     address controller = address(GovV3Helpers.getPayloadsController(block.chainid));
     uint40 payloadId = GovV3Helpers.readyPayload(vm, address(proposal), controller);
-    vm.expectRevert();
+    // The executor wraps the payload's UnexpectedAgentId in FAILED_ACTION_EXECUTION ('29').
+    vm.expectRevert(bytes('29'));
     IPayloadsControllerCore(controller).executePayload(payloadId);
   }
 
