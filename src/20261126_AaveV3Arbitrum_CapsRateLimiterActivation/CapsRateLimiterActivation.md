@@ -103,7 +103,7 @@ The cut keeper's route is added only after the raise route is live. Its first ru
 | USDC    | 180,000,000      | ~160,100,000                     |
 | wstETH  | 1,300            | ~331                             |
 
-The other 14 reserves stay at their cap of 1.
+AAVE stays without a borrow cap (0), and the other 13 reserves stay at their cap of 1.
 
 ## Deployed Contracts
 
