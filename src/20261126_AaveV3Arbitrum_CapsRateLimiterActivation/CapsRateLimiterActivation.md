@@ -120,6 +120,8 @@ AAVE stays without a borrow cap (0), and the other 13 reserves stay at their cap
 - `LLAMARISK_CAPS_BORROW_FORWARDER`: [0x6bDBAF2B3aCdA83391D1C30b58dD137C5767eAdd](https://arbiscan.io/address/0x6bDBAF2B3aCdA83391D1C30b58dD137C5767eAdd)
 - `CHAINLINK_CRE_FORWARDER`: [0xF8344CFd5c43616a4366C34E3EEE75af79a74482](https://arbiscan.io/address/0xF8344CFd5c43616a4366C34E3EEE75af79a74482)
 
+The `LLAMARISK_*` contracts are in the address book as `MiscArbitrum` keys (aave-address-book 4.79.0), and the payload reads them from there.
+
 The payload references the agents, the borrow forwarder, the RiskOracle, the reducer oracle, the Router and the range validation module directly. The other contracts are listed to make the full write path easier to review.
 
 Existing Aave contracts referenced, all from the address book:
