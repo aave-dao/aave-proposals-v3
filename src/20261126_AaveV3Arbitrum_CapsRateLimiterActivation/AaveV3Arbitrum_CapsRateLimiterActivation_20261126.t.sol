@@ -20,6 +20,7 @@ import {IRiskOracle} from '../interfaces/IRiskOracle.sol';
 import {IOwnable2Step} from '../interfaces/IOwnable2Step.sol';
 import {ICapsBorrowForwarder} from '../interfaces/ICapsBorrowForwarder.sol';
 import {ICapsReducerOracle} from '../interfaces/ICapsReducerOracle.sol';
+import {ICreditDelegationToken} from 'aave-v3-origin/contracts/interfaces/ICreditDelegationToken.sol';
 
 /**
  * @dev Test for AaveV3Arbitrum_CapsRateLimiterActivation_20261126
@@ -132,7 +133,10 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertEq(FORWARDER.POOL(), address(AaveV3Arbitrum.POOL), 'forwarder POOL');
     assertEq(FORWARDER.RVM(), rvm, 'forwarder RVM');
     assertEq(FORWARDER.CONFIG_ENGINE(), AaveV3Arbitrum.CONFIG_ENGINE, 'forwarder CONFIG_ENGINE');
-    assertTrue(FORWARDER.isCaller(AaveV3Arbitrum.RISK_COUNCIL), 'Risk Council is not a forwarder caller');
+    assertTrue(
+      FORWARDER.isCaller(AaveV3Arbitrum.RISK_COUNCIL),
+      'Risk Council is not a forwarder caller'
+    );
     assertEq(FORWARDER.maxRaiseBuffers(), FORWARDER_MAX_RAISE_BUFFERS, 'forwarder maxRaiseBuffers');
     assertEq(FORWARDER.minRaiseDelay(), FORWARDER_MIN_RAISE_DELAY, 'forwarder minRaiseDelay');
 
@@ -335,6 +339,46 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     vm.prank(ROUTER);
     HUB.execute(actions);
     assertEq(_borrowCap(weth), state.raiseCap, 'cap not raised to debt plus one buffer');
+  }
+
+  /// @dev The Risk Council raises the WETH cap and borrows for a delegating borrower in one call. The new cap
+  ///      stays within the hard maximum and the forwarder keeps nothing.
+  function test_forwarderRaiseCapAndBorrow() public {
+    executePayload(vm, address(proposal));
+    _executeDueCuts();
+
+    address weth = AaveV3ArbitrumAssets.WETH_UNDERLYING;
+    address borrower = _fundBorrower();
+    IERC20Metadata debtToken = IERC20Metadata(
+      AaveV3Arbitrum.POOL.getReserveVariableDebtToken(weth)
+    );
+    vm.prank(borrower);
+    ICreditDelegationToken(address(debtToken)).approveDelegation(address(FORWARDER), BORROW_AMOUNT);
+
+    uint256 capBefore = _borrowCap(weth);
+    uint256 debtBefore = debtToken.balanceOf(borrower);
+
+    vm.prank(AaveV3Arbitrum.RISK_COUNCIL);
+    FORWARDER.raiseCapAndBorrow(weth, BORROW_AMOUNT, borrower);
+
+    assertEq(
+      IERC20Metadata(weth).balanceOf(borrower),
+      BORROW_AMOUNT,
+      'borrower did not get the tokens'
+    );
+    assertApproxEqAbs(
+      debtToken.balanceOf(borrower),
+      debtBefore + BORROW_AMOUNT,
+      1,
+      'debt not on the borrower'
+    );
+    assertEq(IERC20Metadata(weth).balanceOf(address(FORWARDER)), 0, 'forwarder kept tokens');
+
+    uint256 capAfter = _borrowCap(weth);
+    assertGt(capAfter, capBefore, 'cap not raised');
+    IRvm.KeyState memory key = IRvm(ArbitrumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
+      .getKeyState(weth, IRvm.CapKind.BORROW);
+    assertLe(capAfter, key.maxCap, 'cap above the hard maximum');
   }
 
   /// @dev Runs the cuts that are due right after execution, through the Router.
