@@ -89,6 +89,7 @@ contract AaveV3Ethereum_TempoADIPathActivation_20261118_Test is Test {
   address internal constant ETHEREUM_WORMHOLE_EXECUTOR_ADAPTER =
     0x65237F21F4A416aae011Dd21e47b8d0dCC454a24;
 
+  // TODO: use GovernanceV3Tempo.CROSS_CHAIN_CONTROLLER once aave-dao/aave-address-book#1727 is released
   address internal constant TEMPO_CCC = 0x913020De1C53903d53f29eeD57468448C8CD9442;
   address internal constant TEMPO_CCIP_ADAPTER = 0x738614faB4Ec86ADB69AFEedACCcF6Ae8808F219;
   address internal constant TEMPO_HL_ADAPTER = 0xF9e4aF1f72C20239362E6cD7c7613573078AFFde;
