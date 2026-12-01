@@ -179,12 +179,13 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   /// @dev The module's agents, borrow bounds and every listed entry after execution.
   function test_rangeValidationModuleConfigured() public {
     AaveV3Arbitrum_CapsRateLimiterActivation_20261126 p = proposal;
-    Entry[19] memory entries = [
+    Entry[20] memory entries = [
       Entry(AaveV3ArbitrumAssets.WBTC_UNDERLYING, 0, p.WBTC_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.WETH_UNDERLYING, 0, p.WETH_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.USDT_UNDERLYING, 0, p.USDT_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.USDCn_UNDERLYING, 0, p.USDCN_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.wstETH_UNDERLYING, 0, p.WSTETH_MAX_HEADROOM()),
+      Entry(AaveV3ArbitrumAssets.GHO_UNDERLYING, 0, p.GHO_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.DAI_UNDERLYING, 0, p.DAI_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.LINK_UNDERLYING, 0, p.LINK_MAX_HEADROOM()),
       Entry(AaveV3ArbitrumAssets.USDCe_UNDERLYING, 0, p.USDCE_MAX_HEADROOM()),
@@ -244,13 +245,8 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
     assertEq(usdg.cutBandBps, p.CUT_BAND_BPS(), 'USDG cut band');
     assertEq(usdg.onboardingUntil, 0, 'USDG onboarding before its listing');
 
-    // Every reserve but GHO is listed; GHO stays with the Risk Stewards.
-    assertEq(AaveV3Arbitrum.POOL.getReservesList().length, entries.length + 1, 'reserve count');
-    IRvm.KeyState memory gho = rvm.getKeyState(
-      AaveV3ArbitrumAssets.GHO_UNDERLYING,
-      IRvm.CapKind.BORROW
-    );
-    assertEq(gho.maxCap, 0, 'GHO listed');
+    // Every reserve is listed.
+    assertEq(AaveV3Arbitrum.POOL.getReservesList().length, entries.length, 'reserve count');
   }
 
   /// @dev If USDG is listed before this payload executes, its hard maximum is the live borrow cap and onboarding

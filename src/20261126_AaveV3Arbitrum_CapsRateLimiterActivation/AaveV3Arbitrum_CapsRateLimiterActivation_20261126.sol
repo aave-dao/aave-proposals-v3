@@ -45,10 +45,13 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
   /// @dev wstETH borrowing is off, but eModes 3 and 5 allow it: an eMode borrow is checked against the
   ///      category only.
   uint64 public constant WSTETH_MAX_HEADROOM = 6_625;
+  /// @dev $15M at $1, the Aave oracle price of GHO. GHO's borrow cap is also written by the GHO Aave Steward,
+  ///      which holds RISK_ADMIN on Arbitrum under the GHO Risk Council.
+  uint64 public constant GHO_MAX_HEADROOM = 15_000_000;
 
   /// @dev Not borrowable today, listed so that a reserve re-enabled later is already rate limited. Their
   ///      caps are 1, so the hard maximum is 1 until governance raises it. Buffer ceilings: $15M at Aave
-  ///      oracle prices of 26 Nov 2026. GHO stays with the Risk Stewards.
+  ///      oracle prices of 26 Nov 2026.
   uint64 public constant DAI_MAX_HEADROOM = 15_007_474;
   uint64 public constant LINK_MAX_HEADROOM = 1_636_027;
   uint64 public constant USDCE_MAX_HEADROOM = 15_001_800;
@@ -153,6 +156,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126 is IProposalGenericEx
     _list(rvm, AaveV3ArbitrumAssets.USDT_UNDERLYING, USDT_MAX_HEADROOM);
     _list(rvm, AaveV3ArbitrumAssets.USDCn_UNDERLYING, USDCN_MAX_HEADROOM);
     _list(rvm, AaveV3ArbitrumAssets.wstETH_UNDERLYING, WSTETH_MAX_HEADROOM);
+    _list(rvm, AaveV3ArbitrumAssets.GHO_UNDERLYING, GHO_MAX_HEADROOM);
 
     _list(rvm, AaveV3ArbitrumAssets.DAI_UNDERLYING, DAI_MAX_HEADROOM);
     _list(rvm, AaveV3ArbitrumAssets.LINK_UNDERLYING, LINK_MAX_HEADROOM);
