@@ -13,6 +13,8 @@ import {AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130} from './AaveV3
 /**
  * @dev Test for AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261130_Multi_CAPOSnapshotRatioUpdateAcrossAaveV3/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130.t.sol -vv
+ * forge-config: default.networks.network = "monad"
+ * forge-config: default.hardfork = "monad:MonadTen"
  */
 contract AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_Test is
   ProtocolV3TestBase,
