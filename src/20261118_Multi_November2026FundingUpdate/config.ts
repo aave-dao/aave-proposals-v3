@@ -11,6 +11,9 @@ export const config: ConfigFile = {
       'AaveV3Mantle',
       'AaveV3Gnosis',
       'AaveV3Sonic',
+      'AaveV3Avalanche',
+      'AaveV3Base',
+      'AaveV3Optimism',
     ],
     title: 'November 2026 Funding Update',
     shortName: 'November2026FundingUpdate',
@@ -28,5 +31,8 @@ export const config: ConfigFile = {
     AaveV3Mantle: {configs: {OTHERS: {}}, cache: {blockNumber: 103794418}},
     AaveV3Gnosis: {configs: {OTHERS: {}}, cache: {blockNumber: 49345689}},
     AaveV3Sonic: {configs: {OTHERS: {}}, cache: {blockNumber: 83173631}},
+    AaveV3Avalanche: {configs: {OTHERS: {}}, cache: {blockNumber: 101859742}},
+    AaveV3Base: {configs: {OTHERS: {}}, cache: {blockNumber: 64509461}},
+    AaveV3Optimism: {configs: {OTHERS: {}}, cache: {blockNumber: 160246727}},
   },
 };

@@ -43,24 +43,59 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_afcAllowances() public {
-    assertEq(
-      IERC20(AaveV3ArbitrumAssets.GHO_UNDERLYING).allowance(
-        address(AaveV3Arbitrum.COLLECTOR),
-        MiscArbitrum.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
+    address[5] memory tokens = [
+      AaveV3ArbitrumAssets.GHO_UNDERLYING,
+      AaveV3ArbitrumAssets.WETH_UNDERLYING,
+      AaveV3ArbitrumAssets.WETH_A_TOKEN,
+      AaveV3ArbitrumAssets.rETH_A_TOKEN,
+      AaveV3ArbitrumAssets.wstETH_A_TOKEN
+    ];
+    uint256[5] memory allowances = [
+      proposal.AFC_GHO_ALLOWANCE(),
+      proposal.AFC_WETH_ALLOWANCE(),
+      proposal.AFC_AWETH_ALLOWANCE(),
+      proposal.AFC_ARETH_ALLOWANCE(),
+      proposal.AFC_AWSTETH_ALLOWANCE()
+    ];
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Arbitrum.COLLECTOR), MiscArbitrum.AFC_SAFE),
+        0,
+        'AFC should have no allowance before execution'
+      );
+    }
 
     executePayload(vm, address(proposal));
 
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Arbitrum.COLLECTOR), MiscArbitrum.AFC_SAFE),
+        allowances[i],
+        'unexpected AFC allowance'
+      );
+    }
+  }
+
+  function test_wrapEth() public {
+    uint256 ethBalanceBefore = address(AaveV3Arbitrum.COLLECTOR).balance;
+    uint256 wethBalanceBefore = IERC20(AaveV3ArbitrumAssets.WETH_UNDERLYING).balanceOf(
+      address(AaveV3Arbitrum.COLLECTOR)
+    );
+    assertGt(ethBalanceBefore, 0, 'collector should hold ETH to wrap');
+
+    executePayload(vm, address(proposal));
+
+    assertEq(address(AaveV3Arbitrum.COLLECTOR).balance, 0, 'collector should hold no ETH');
     assertEq(
-      IERC20(AaveV3ArbitrumAssets.GHO_UNDERLYING).allowance(
-        address(AaveV3Arbitrum.COLLECTOR),
-        MiscArbitrum.AFC_SAFE
-      ),
-      proposal.AFC_GHO_ALLOWANCE(),
-      'unexpected AFC allowance'
+      IERC20(AaveV3ArbitrumAssets.WETH_UNDERLYING).balanceOf(address(AaveV3Arbitrum.COLLECTOR)),
+      wethBalanceBefore + ethBalanceBefore,
+      'collector should hold the wrapped ETH as WETH'
+    );
+    assertLe(
+      IERC20(AaveV3ArbitrumAssets.WETH_UNDERLYING).balanceOf(address(AaveV3Arbitrum.COLLECTOR)),
+      proposal.AFC_WETH_ALLOWANCE(),
+      'WETH allowance should cover the wrapped balance'
     );
   }
 }
