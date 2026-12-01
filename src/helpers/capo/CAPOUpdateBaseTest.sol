@@ -51,6 +51,13 @@ abstract contract CAPOUpdateBaseTest is Test {
 
   function _pool() internal view virtual returns (IPool);
 
+  /**
+   * @dev Returns the block the retrospective ends at. Override on Arbitrum, where `block.number` returns the L1 block.
+   */
+  function _retrospectiveFinishBlock() internal view virtual returns (uint256) {
+    return block.number;
+  }
+
   function test_dynamicSnapshotAnchored_allChangedAdapters() public {
     IPool pool = _pool();
     IAaveOracle oracle = IAaveOracle(pool.ADDRESSES_PROVIDER().getPriceOracle());
@@ -437,7 +444,7 @@ abstract contract CAPOUpdateBaseTest is Test {
     delete _retrospectivePrices;
 
     IPriceCapAdapter adapter = IPriceCapAdapter(adapterAddr);
-    uint256 finishBlock = block.number;
+    uint256 finishBlock = _retrospectiveFinishBlock();
     uint256 step = BlockUtils.getBlocksPerDayByNetwork(network);
     uint256 currentBlock = finishBlock - retrospectiveDays * step;
     uint256 snapshotDelayDays = uint256(adapter.MINIMUM_SNAPSHOT_DELAY()) / SECONDS_PER_DAY;
