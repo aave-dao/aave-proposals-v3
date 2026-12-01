@@ -1,0 +1,20 @@
+foundry.lock
+  h_5f4a69ef285bfa 3
+lib/aave-helpers
+  h_5f4a69ef285bfa 1
+package.json
+  h_5f4a69ef285bfa 42
+pnpm-lock.yaml
+  h_5f4a69ef285bfa 15-16,83-84,88-89,1255,1259,1261
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f4da65bf7458bac6287ceb4eb6b591898fb6bfb4",
+  "prompts": {},
+  "humans": {
+    "h_5f4a69ef285bfa": {
+      "author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}
