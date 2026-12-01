@@ -7,7 +7,7 @@ snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f52510813
 
 ## Simple Summary
 
-Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Arbitrum. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Arbitrum reserve except GHO in the caps range validation module, plus USDG ahead of its listing.
+Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Arbitrum. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Arbitrum reserve in the caps range validation module, plus USDG ahead of its listing.
 
 ## Motivation
 
@@ -43,8 +43,9 @@ The AgentHub holds agents 0 to 2, so these registrations take ids 3 and 4. The w
 | USD₮0   | 10% of debt | 15,008,779     | 600,352      | 10%      | borrow cap at execution |
 | USDC    | 10% of debt | 15,003,601     | 600,145      | 10%      | borrow cap at execution |
 | wstETH  | 10% of debt | 6,625          | 265          | 10%      | borrow cap at execution |
+| GHO     | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution |
 
-Amounts are in tokens. These five can be borrowed today. The buffer ceiling is $15M at Aave oracle prices of 15 November 2026 and the floor is a 25th of the ceiling. The ARFC gave $25M and $1M as indicative values; Stage 1 starts lower, and the Risk Council can raise the ceiling within the limits below. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+Amounts are in tokens. These six can be borrowed today. The buffer ceiling is $15M at Aave oracle prices of 15 November 2026 (GHO at its $1 oracle price) and the floor is a 25th of the ceiling. The ARFC gave $25M and $1M as indicative values; Stage 1 starts lower, and the Risk Council can raise the ceiling within the limits below. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
 
 The other 14 reserves cannot be borrowed today: they are frozen, or have borrowing disabled with no eMode allowing it. They are listed so that a reserve re-enabled later is already rate limited. Their borrow cap is 1 (AAVE has none), so their hard maximum is 1 until governance raises it with the re-enabling. Same buffer share and cut band, buffer ceiling $15M at Aave oracle prices of 26 November 2026.
 
@@ -78,7 +79,7 @@ The Risk Council can lower any parameter, retire a reserve and hold off cuts for
 
 **USDG.** USDG is not listed yet. [#1230](https://github.com/aave-dao/aave-proposals-v3/pull/1230) lists it with a borrow cap of 27,000,000, and either AIP can execute first, so this payload adds a USDG entry either way. Its hard maximum is 27,000,000, or the live borrow cap if USDG is already listed, and its buffer ceiling is 14,999,692 ($15M at $1.00002 on the capped USDG/USD feed of the listing), with the same buffer share and cut band. The entry has no effect until USDG is listed. If USDG is already listed when this payload executes, the payload also starts a 21-day onboarding period, during which cuts wait while the cap stays at most the listing cap. If USDG is listed after this payload, there is no onboarding period, and the first cut brings its cap to debt plus one buffer.
 
-wstETH has borrowing disabled but can be borrowed in eModes 3 and 5. GHO is not listed: its caps stay with the Risk Stewards. Supply caps are unchanged.
+wstETH has borrowing disabled but can be borrowed in eModes 3 and 5. GHO's borrow cap is also written by the GHO Aave Steward (`GhoArbitrum.GHO_AAVE_CORE_STEWARD`), which holds RISK_ADMIN under the GHO Risk Council. Its writes are treated like a Risk Steward's: a raise above the hard maximum is cut back unless a hold is active, and a cut below debt plus one buffer can be raised back unless the hard maximum is lowered with it. Supply caps are unchanged.
 
 ### Roles
 
@@ -95,15 +96,16 @@ No reserve configuration is changed by this payload. The snapshot diff is empty 
 
 ### Expected caps after activation
 
-The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band. Estimated from debt on 27 November 2026; the actual values follow debt at that time.
+The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band. Estimated from debt on 1 December 2026; the actual values follow debt at that time.
 
-| Reserve | Borrow cap today | Expected cap after the first cut |
-| ------- | ---------------- | -------------------------------- |
-| WBTC    | 250              | ~132                             |
-| WETH    | 65,000           | ~61,900                          |
-| USD₮0   | 52,400,000       | ~43,000,000                      |
-| USDC    | 180,000,000      | ~160,100,000                     |
-| wstETH  | 1,300            | ~331                             |
+| Reserve | Borrow cap today | Debt today  | Expected cap after the first cut |
+| ------- | ---------------- | ----------- | -------------------------------- |
+| WBTC    | 250              | 118         | ~130                             |
+| WETH    | 65,000           | 56,788      | ~62,500                          |
+| USD₮0   | 52,400,000       | 38,811,874  | ~42,700,000                      |
+| USDC    | 180,000,000      | 145,162,623 | ~159,700,000                     |
+| wstETH  | 1,300            | 65          | ~331                             |
+| GHO     | 8,470,000        | 449,694     | ~1,050,000                       |
 
 AAVE stays without a borrow cap (0), and the other 13 reserves stay at their cap of 1.
 
