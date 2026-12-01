@@ -22,6 +22,8 @@ abstract contract CAPOUpdateBaseTest is Test {
   uint256 internal constant HEALTH_FACTOR_BASE = 1e18;
   // 0.5% (50 bps), expressed as the 18-decimal fixed-point fraction used by `assertApproxEqRel`.
   uint256 internal constant PRICE_APPROX_EQ_TOLERANCE = 0.005e18;
+  // `MAXIMUM_SNAPSHOT_TERM` from the risk provider's spec; older adapters don't enforce it.
+  uint256 internal constant MAX_SNAPSHOT_AGE = 180 days;
 
   struct OracleExpectation {
     string label;
@@ -251,6 +253,7 @@ abstract contract CAPOUpdateBaseTest is Test {
     uint256 currentRatio = uint256(adapter.getRatio());
     _executePayload();
     _assertSnapshotApplied(e);
+    _assertSnapshotWithinBounds(e.adapter);
     _assertLatestAnswerSane(e.adapter);
     _assertConfiguration(e.adapter);
     _assertSpreadTightened(e.adapter, oldMaxRatio, currentRatio);
@@ -353,6 +356,20 @@ abstract contract CAPOUpdateBaseTest is Test {
     assertEq(adapter.getSnapshotRatio(), uint256(e.expectedSnapshotRatio));
     assertEq(adapter.getSnapshotTimestamp(), uint256(e.expectedSnapshotTimestamp));
     assertEq(adapter.getMaxYearlyGrowthRatePercent(), uint256(e.expectedMaxYearlyGrowthPercent));
+  }
+
+  /**
+   * @dev Checks the spec invariants that older adapters don't enforce onchain:
+   * the snapshot ratio is not above the current ratio, and the snapshot is at most `MAX_SNAPSHOT_AGE` old.
+   */
+  function _assertSnapshotWithinBounds(address adapter) internal view {
+    IPriceCapAdapter a = IPriceCapAdapter(adapter);
+    assertLe(a.getSnapshotRatio(), uint256(a.getRatio()), 'snapshot ratio above current ratio');
+    assertLe(
+      vm.getBlockTimestamp() - a.getSnapshotTimestamp(),
+      MAX_SNAPSHOT_AGE,
+      'snapshot older than MAX_SNAPSHOT_AGE'
+    );
   }
 
   function _assertLatestAnswerSane(address adapter) internal view {
