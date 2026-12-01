@@ -55,7 +55,7 @@ contract AaveV3Arbitrum_CapsRateLimiterActivation_20261126_Test is ProtocolV3Tes
   uint256 internal cutAgentId;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 528877787);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 529131079);
     proposal = new AaveV3Arbitrum_CapsRateLimiterActivation_20261126();
 
     uint256 startCount = HUB.getAgentCount();
