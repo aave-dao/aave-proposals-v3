@@ -45,33 +45,34 @@
 | 28 | RateLimitConfigSet(asset: 0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9 (symbol: USD₮0), kind: 0, rateLimitConfig: {maxCap: 52400000, maxHeadroom: 15008779, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
 | 29 | RateLimitConfigSet(asset: 0xaf88d065e77c8cC2239327C5EDb3A432268e5831 (symbol: USDC), kind: 0, rateLimitConfig: {maxCap: 180000000, maxHeadroom: 15003601, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
 | 30 | RateLimitConfigSet(asset: 0x5979D7b546E38E414F7E9822514be443A4800529 (symbol: wstETH), kind: 0, rateLimitConfig: {maxCap: 1300, maxHeadroom: 6625, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 31 | RateLimitConfigSet(asset: 0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1 (symbol: DAI), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15007474, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 32 | RateLimitConfigSet(asset: 0xf97f4df75117a78c1A5a0DBb814Af92458539FB4 (symbol: LINK), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 1636027, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 33 | RateLimitConfigSet(asset: 0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8 (symbol: USDC), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15001800, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 34 | RateLimitConfigSet(asset: 0xD22a58f79e9481D1a88e00c343885A588b34b68B (symbol: EURS), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 13668173, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 35 | RateLimitConfigSet(asset: 0x3F56e0c36d275367b8C502090EDF38289b3dEa0d (symbol: MAI), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15739769, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 36 | RateLimitConfigSet(asset: 0xEC70Dcb4A1EFa46b8F2D97C310C9c4790ba5ffA8 (symbol: rETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 7573, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 37 | RateLimitConfigSet(asset: 0x93b346b6BC2548dA6A1E7d98E9a421B42541425b (symbol: LUSD), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15000000, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 38 | RateLimitConfigSet(asset: 0x17FC002b466eEc40DaE837Fc4bE5c67993ddBd6F (symbol: FRAX), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15000000, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 39 | RateLimitConfigSet(asset: 0x912CE59144191C1204E64559FE8253a0e49E6548 (symbol: ARB), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 133219653, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 40 | RateLimitConfigSet(asset: 0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe (symbol: weETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 8034, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 41 | RateLimitConfigSet(asset: 0x2416092f143378750bb29b79eD961ab195CcEea5 (symbol: ezETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 8173, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 42 | RateLimitConfigSet(asset: 0x4186BFC76E2E237523CBC30FD220FE055156b41F (symbol: rsETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 8209, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 43 | RateLimitConfigSet(asset: 0x6c84a8f1c29108F47a79964b5Fe888D4f4D0dE40 (symbol: tBTC), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 248, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 44 | RateLimitConfigSet(asset: 0xba5DdD1f9d7F570dc94a51479a000E3BCE967196 (symbol: AAVE), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 160844, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
-| 45 | RateLimitConfigSet(asset: 0x004B506865409877C9fA29bfb1ebA929984B9bbC (symbol: USDG), kind: 0, rateLimitConfig: {maxCap: 27000000, maxHeadroom: 14999692, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 31 | RateLimitConfigSet(asset: 0x7dfF72693f6A4149b17e7C6314655f6A9F7c8B33 (symbol: GHO), kind: 0, rateLimitConfig: {maxCap: 8470000, maxHeadroom: 15000000, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 32 | RateLimitConfigSet(asset: 0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1 (symbol: DAI), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15007474, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 33 | RateLimitConfigSet(asset: 0xf97f4df75117a78c1A5a0DBb814Af92458539FB4 (symbol: LINK), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 1636027, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 34 | RateLimitConfigSet(asset: 0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8 (symbol: USDC), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15001800, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 35 | RateLimitConfigSet(asset: 0xD22a58f79e9481D1a88e00c343885A588b34b68B (symbol: EURS), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 13668173, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 36 | RateLimitConfigSet(asset: 0x3F56e0c36d275367b8C502090EDF38289b3dEa0d (symbol: MAI), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15739769, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 37 | RateLimitConfigSet(asset: 0xEC70Dcb4A1EFa46b8F2D97C310C9c4790ba5ffA8 (symbol: rETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 7573, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 38 | RateLimitConfigSet(asset: 0x93b346b6BC2548dA6A1E7d98E9a421B42541425b (symbol: LUSD), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15000000, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 39 | RateLimitConfigSet(asset: 0x17FC002b466eEc40DaE837Fc4bE5c67993ddBd6F (symbol: FRAX), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 15000000, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 40 | RateLimitConfigSet(asset: 0x912CE59144191C1204E64559FE8253a0e49E6548 (symbol: ARB), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 133219653, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 41 | RateLimitConfigSet(asset: 0x35751007a407ca6FEFfE80b3cB397736D2cf4dbe (symbol: weETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 8034, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 42 | RateLimitConfigSet(asset: 0x2416092f143378750bb29b79eD961ab195CcEea5 (symbol: ezETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 8173, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 43 | RateLimitConfigSet(asset: 0x4186BFC76E2E237523CBC30FD220FE055156b41F (symbol: rsETH), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 8209, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 44 | RateLimitConfigSet(asset: 0x6c84a8f1c29108F47a79964b5Fe888D4f4D0dE40 (symbol: tBTC), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 248, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 45 | RateLimitConfigSet(asset: 0xba5DdD1f9d7F570dc94a51479a000E3BCE967196 (symbol: AAVE), kind: 0, rateLimitConfig: {maxCap: 1, maxHeadroom: 160844, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
+| 46 | RateLimitConfigSet(asset: 0x004B506865409877C9fA29bfb1ebA929984B9bbC (symbol: USDG), kind: 0, rateLimitConfig: {maxCap: 27000000, maxHeadroom: 14999692, alphaBps: 1000, cutBandBps: 1000}, caller: 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327) |
 
 #### 0xFF1137243698CaA18EE364Cc966CF0e02A4e6327 (AaveV3Arbitrum.ACL_ADMIN, GovernanceV3Arbitrum.EXECUTOR_LVL_1)
 
 | index | event |
 | --- | --- |
-| 46 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796051105, withDelegatecall: true, resultData: 0x) |
+| 47 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796123170, withDelegatecall: true, resultData: 0x) |
 
 #### 0x89644CA1bB8064760312AE4F03ea41b05dA3637C (GovernanceV3Arbitrum.PAYLOADS_CONTROLLER)
 
 | index | event |
 | --- | --- |
-| 47 | PayloadExecuted(payloadId: 146) |
+| 48 | PayloadExecuted(payloadId: 146) |
 
 ## Raw storage changes
 
@@ -99,6 +100,7 @@
 | 0xcbc4e5fb02c3d1de23a9f1e014b4d2ee5aeaea9505df5e855c9210bf472495af | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000000000000000000000000001 |
 | 0xce0c73604f0bfdf45e6faba6de49b522bb5c3742e95f58d97c0e498f01be5360 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x00000000000000000000000003e803e80000000000e4efd1000000000aba9500 |
 | 0xd6ce23f4ca2af9adeb95b61e2c9217237e91feb78f70c4a0d919fa85b6edc5e8 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x00000000000000000000000003e803e8000000000000205a000000000000fde8 |
+| 0xdb5d19ee0ca5b65a446c8b6e4f3373cd58e837bb9327e8ae7a509c0e000af155 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x00000000000000000000000003e803e80000000000e4e1c00000000000813df0 |
 | 0xe6bc3dc79ad5622c673be75c17b2e63b0c1d632e48615ca1af98f0ce917a083d | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x00000000000000000000000003e803e80000000000e4e8c80000000000000001 |
 | 0xef72d448369aed4b879a56538de4e5602db03fa732df7b623f7b85988603d60b | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x00000000000000000000000003e803e800000000000000e900000000000000fa |
 | 0xf82009d173e9e2f5a7ae21587e9cb18fa071677e77e25b76d0a21c28ea79cda8 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x00000000000000000000000003e803e8000000000002744c0000000000000001 |
@@ -107,8 +109,8 @@
 
 | slot | previous value | new value |
 | --- | --- | --- |
-| 0x560f9dd7b53651ea217caa2fd5bc455d3cb797db2ba25dea58b17e7142e3ab57 | 0x006b0d90a0000000000002000000000000000000000000000000000000000000 | 0x006b0d90a0000000000003000000000000000000000000000000000000000000 |
-| 0x560f9dd7b53651ea217caa2fd5bc455d3cb797db2ba25dea58b17e7142e3ab58 | 0x000000000000000000093a800000000000006b3bb52100000000000000000000 | 0x000000000000000000093a800000000000006b3bb5210000000000006b0d90a1 |
+| 0x560f9dd7b53651ea217caa2fd5bc455d3cb797db2ba25dea58b17e7142e3ab57 | 0x006b0eaa21000000000002000000000000000000000000000000000000000000 | 0x006b0eaa21000000000003000000000000000000000000000000000000000000 |
+| 0x560f9dd7b53651ea217caa2fd5bc455d3cb797db2ba25dea58b17e7142e3ab58 | 0x000000000000000000093a800000000000006b3ccea200000000000000000000 | 0x000000000000000000093a800000000000006b3ccea20000000000006b0eaa22 |
 
 ### 0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b (AaveV3Arbitrum.ACL_MANAGER)
 
