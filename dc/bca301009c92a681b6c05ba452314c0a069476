@@ -1,0 +1,14 @@
+src/helpers/capo/CAPOUpdateBaseTest.sol
+  h_5f4a69ef285bfa 25-26,256,361-374
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dcbca301009c92a681b6c05ba452314c0a069476",
+  "prompts": {},
+  "humans": {
+    "h_5f4a69ef285bfa": {
+      "author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}
