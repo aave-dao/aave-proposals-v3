@@ -3,6 +3,7 @@ pragma solidity ^0.8.0;
 
 import {AaveV3Avalanche, AaveV3AvalancheAssets} from 'aave-address-book/AaveV3Avalanche.sol';
 import {IPool} from 'aave-address-book/AaveV3.sol';
+import {AaveV4AvalancheGetters} from 'aave-address-book/AaveV4Avalanche.sol';
 
 import 'forge-std/Test.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
@@ -134,5 +135,12 @@ contract AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_Test is
       collateralAmount: 500 ether,
       debtAsset: AaveV3AvalancheAssets.USDC_UNDERLYING
     });
+  }
+
+  function test_v4SpokePricesUnchanged() public {
+    address[] memory adapters = new address[](1);
+    adapters[0] = AaveV3AvalancheAssets.sAVAX_ORACLE;
+
+    _assertV4SpokePricesUnchanged(AaveV4AvalancheGetters.getAllSpokes(), adapters);
   }
 }

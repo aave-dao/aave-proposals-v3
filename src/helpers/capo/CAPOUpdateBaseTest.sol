@@ -6,6 +6,7 @@ import 'forge-std/Test.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 import {BasicIACLManager, IPool, IAaveOracle, DataTypes} from 'aave-address-book/AaveV3.sol';
+import {ISpoke, IAaveOracle as IAaveV4Oracle} from 'aave-address-book/AaveV4.sol';
 import {ReserveConfiguration} from 'aave-v3-origin/contracts/protocol/libraries/configuration/ReserveConfiguration.sol';
 import {IPriceCapAdapter} from 'src/interfaces/IPriceCapAdapter.sol';
 import {BlockUtils} from './utils/BlockUtils.sol';
@@ -370,6 +371,56 @@ abstract contract CAPOUpdateBaseTest is Test {
       MAX_SNAPSHOT_AGE,
       'snapshot older than MAX_SNAPSHOT_AGE'
     );
+  }
+
+  /**
+   * @dev Asserts that every V4 spoke reserve priced by one of `adapters` keeps its price after the payload,
+   * and that each adapter prices at least one of them.
+   */
+  function _assertV4SpokePricesUnchanged(
+    ISpoke[] memory spokes,
+    address[] memory adapters
+  ) internal {
+    uint256 total;
+    for (uint256 i = 0; i < spokes.length; i++) {
+      total += spokes[i].getReserveCount();
+    }
+
+    IAaveV4Oracle[] memory matchedOracles = new IAaveV4Oracle[](total);
+    uint256[] memory reserveIds = new uint256[](total);
+    uint256[] memory pricesBefore = new uint256[](total);
+    uint256[] memory matchesPerAdapter = new uint256[](adapters.length);
+    uint256 matched;
+
+    for (uint256 i = 0; i < spokes.length; i++) {
+      IAaveV4Oracle oracle = IAaveV4Oracle(spokes[i].ORACLE());
+      uint256 reserveCount = spokes[i].getReserveCount();
+      for (uint256 reserveId = 0; reserveId < reserveCount; reserveId++) {
+        address source = oracle.getReserveSource(reserveId);
+        for (uint256 j = 0; j < adapters.length; j++) {
+          if (source != adapters[j]) continue;
+          matchedOracles[matched] = oracle;
+          reserveIds[matched] = reserveId;
+          pricesBefore[matched] = oracle.getReservePrice(reserveId);
+          matchesPerAdapter[j]++;
+          matched++;
+        }
+      }
+    }
+
+    for (uint256 j = 0; j < adapters.length; j++) {
+      assertGt(matchesPerAdapter[j], 0, 'adapter does not price any V4 spoke reserve');
+    }
+
+    _executePayload();
+
+    for (uint256 k = 0; k < matched; k++) {
+      assertEq(
+        matchedOracles[k].getReservePrice(reserveIds[k]),
+        pricesBefore[k],
+        'V4 spoke reserve price changed'
+      );
+    }
   }
 
   function _assertLatestAnswerSane(address adapter) internal view {

@@ -3,6 +3,7 @@ pragma solidity ^0.8.0;
 
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
+import {AaveV4EthereumGetters} from 'aave-address-book/AaveV4Ethereum.sol';
 import {IPool} from 'aave-address-book/AaveV3.sol';
 
 import 'forge-std/Test.sol';
@@ -342,5 +343,14 @@ contract AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_Test is
     IPriceCapAdapter tETHAdapter = IPriceCapAdapter(AaveV3EthereumLidoAssets.tETH_ORACLE);
     assertEq(tETHAdapter.getSnapshotRatio(), primePayload.tETH_SNAPSHOT_RATIO());
     assertEq(tETHAdapter.getSnapshotTimestamp(), primePayload.tETH_SNAPSHOT_TIMESTAMP());
+  }
+
+  function test_v4SpokePricesUnchanged() public {
+    address[] memory adapters = new address[](3);
+    adapters[0] = AaveV3EthereumAssets.wstETH_ORACLE;
+    adapters[1] = AaveV3EthereumAssets.weETH_ORACLE;
+    adapters[2] = AaveV3EthereumAssets.sUSDe_ORACLE;
+
+    _assertV4SpokePricesUnchanged(AaveV4EthereumGetters.getAllSpokes(), adapters);
   }
 }
