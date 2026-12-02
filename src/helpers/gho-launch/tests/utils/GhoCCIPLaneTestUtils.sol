@@ -2,6 +2,7 @@
 pragma solidity ^0.8.0;
 
 import {Vm} from 'forge-std/Vm.sol';
+import {StdConstants} from 'forge-std/StdConstants.sol';
 import {GhoCCIPChains} from 'src/helpers/gho-launch/constants/GhoCCIPChains.sol';
 import {IUpgradeableLockReleaseTokenPool_1_5_1} from 'src/interfaces/ccip/tokenPool/IUpgradeableLockReleaseTokenPool.sol';
 import {IRateLimiter} from 'src/interfaces/ccip/IRateLimiter.sol';
@@ -15,7 +16,7 @@ import {IRateLimiter} from 'src/interfaces/ccip/IRateLimiter.sol';
  * The pool functions used here have the same selectors on the burn-mint and lock-release pools.
  */
 library GhoCCIPLaneTestUtils {
-  Vm private constant vm = Vm(address(uint160(uint256(keccak256('hevm cheat code')))));
+  Vm private constant vm = StdConstants.VM;
 
   /**
    * @notice Asserts that the pool's supported chains equal `expected`, in the same order.
