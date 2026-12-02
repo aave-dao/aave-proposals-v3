@@ -69,6 +69,11 @@ library BlockUtils {
       return 86_400;
     }
 
+    if (keccak256(bytes(network)) == keccak256(bytes('monad'))) {
+      // ~0.3s blocks since Monad's MIP-12 (Jul 2026), measured Dec 2026
+      return 286_000;
+    }
+
     return 7300;
   }
 }
