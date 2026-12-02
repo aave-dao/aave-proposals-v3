@@ -4,7 +4,6 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
-import {AaveV2EthereumAssets} from 'aave-address-book/AaveV2Ethereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IMainnetSwapSteward} from 'src/interfaces/IMainnetSwapSteward.sol';
 
@@ -203,22 +202,16 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_ethConsolidation() public {
-    address[7] memory tokens = [
+    address[4] memory tokens = [
       AaveV3EthereumAssets.WETH_A_TOKEN,
-      AaveV3EthereumLidoAssets.WETH_A_TOKEN,
       AaveV3EthereumAssets.wstETH_A_TOKEN,
-      AaveV2EthereumAssets.WETH_A_TOKEN,
       AaveV3EthereumAssets.cbETH_A_TOKEN,
-      AaveV3EthereumAssets.weETH_A_TOKEN,
       AaveV3EthereumLidoAssets.ezETH_A_TOKEN
     ];
-    uint256[7] memory allowances = [
+    uint256[4] memory allowances = [
       proposal.AHAB_WETH_ALLOWANCE(),
-      proposal.AHAB_LIDO_WETH_ALLOWANCE(),
       proposal.AHAB_WSTETH_ALLOWANCE(),
-      proposal.AHAB_V2_WETH_ALLOWANCE(),
       proposal.AHAB_CBETH_ALLOWANCE(),
-      proposal.AHAB_WEETH_ALLOWANCE(),
       proposal.AHAB_LIDO_EZETH_ALLOWANCE()
     ];
 

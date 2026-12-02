@@ -4,7 +4,6 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
-import {AaveV2EthereumAssets} from 'aave-address-book/AaveV2Ethereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IWrappedTokenGatewayV3} from 'aave-v3-origin/contracts/helpers/interfaces/IWrappedTokenGatewayV3.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
@@ -30,12 +29,9 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
   uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 560_000e6;
 
-  uint256 public constant AHAB_WETH_ALLOWANCE = 6_000 ether;
-  uint256 public constant AHAB_LIDO_WETH_ALLOWANCE = 48 ether;
+  uint256 public constant AHAB_WETH_ALLOWANCE = 7_100 ether;
   uint256 public constant AHAB_WSTETH_ALLOWANCE = 45 ether;
-  uint256 public constant AHAB_V2_WETH_ALLOWANCE = 25 ether;
   uint256 public constant AHAB_CBETH_ALLOWANCE = 11 ether;
-  uint256 public constant AHAB_WEETH_ALLOWANCE = 9 ether;
   uint256 public constant AHAB_LIDO_EZETH_ALLOWANCE = 2 ether;
 
   uint256 public constant AHAB_USDC_ALLOWANCE = 300_000e6;
@@ -93,11 +89,8 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
 
   function _ethConsolidation() internal {
     _approveAhab(AaveV3EthereumAssets.WETH_A_TOKEN, AHAB_WETH_ALLOWANCE);
-    _approveAhab(AaveV3EthereumLidoAssets.WETH_A_TOKEN, AHAB_LIDO_WETH_ALLOWANCE);
     _approveAhab(AaveV3EthereumAssets.wstETH_A_TOKEN, AHAB_WSTETH_ALLOWANCE);
-    _approveAhab(AaveV2EthereumAssets.WETH_A_TOKEN, AHAB_V2_WETH_ALLOWANCE);
     _approveAhab(AaveV3EthereumAssets.cbETH_A_TOKEN, AHAB_CBETH_ALLOWANCE);
-    _approveAhab(AaveV3EthereumAssets.weETH_A_TOKEN, AHAB_WEETH_ALLOWANCE);
     _approveAhab(AaveV3EthereumLidoAssets.ezETH_A_TOKEN, AHAB_LIDO_EZETH_ALLOWANCE);
   }
 
