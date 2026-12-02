@@ -40,7 +40,7 @@ contract AaveV3Ethereum_RepositioningAaveV3CoreAroundEstablishedLiquidCollateral
       memory eModeUpdates = new IAaveV3ConfigEngine.EModeCategoryUpdate[](1);
 
     eModeUpdates[0] = IAaveV3ConfigEngine.EModeCategoryUpdate({
-      eModeCategory: AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx,
+      eModeCategory: AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx,
       ltv: EngineFlags.KEEP_CURRENT,
       liqThreshold: EngineFlags.KEEP_CURRENT,
       liqBonus: EngineFlags.KEEP_CURRENT,
@@ -62,21 +62,21 @@ contract AaveV3Ethereum_RepositioningAaveV3CoreAroundEstablishedLiquidCollateral
 
     assetEModeUpdates[0] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3EthereumAssets.wstETH_UNDERLYING,
-      eModeCategory: AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx,
+      eModeCategory: AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx,
       borrowable: EngineFlags.DISABLED,
       collateral: EngineFlags.ENABLED,
       ltvzero: EngineFlags.KEEP_CURRENT
     });
     assetEModeUpdates[1] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3EthereumAssets.weETH_UNDERLYING,
-      eModeCategory: AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx,
+      eModeCategory: AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx,
       borrowable: EngineFlags.KEEP_CURRENT,
       collateral: EngineFlags.ENABLED,
       ltvzero: EngineFlags.KEEP_CURRENT
     });
     assetEModeUpdates[2] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3EthereumAssets.cbETH_UNDERLYING,
-      eModeCategory: AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx,
+      eModeCategory: AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx,
       borrowable: EngineFlags.KEEP_CURRENT,
       collateral: EngineFlags.ENABLED,
       ltvzero: EngineFlags.KEEP_CURRENT
