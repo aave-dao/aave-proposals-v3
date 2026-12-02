@@ -16,10 +16,7 @@ import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLa
  * @dev Test for AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261109_Multi_PermissionedGSMUSATAvalanche/AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1.t.sol -vv
  */
-contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
-  ProtocolV3TestBase,
-  GhoCCIPLaneTestUtils
-{
+contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is ProtocolV3TestBase {
   AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1 internal proposal;
   IUpgradeableLockReleaseTokenPool internal pool =
     IUpgradeableLockReleaseTokenPool(GhoEthereum.GHO_CCIP_TOKEN_POOL);
@@ -61,7 +58,7 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
     executePayload(vm, address(proposal));
 
     bucket = pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.AVALANCHE);
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       bucket,
       true,
       EXPECTED_TEMP_BRIDGE_CAPACITY,
@@ -77,7 +74,7 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
   }
 
   function test_inboundRateLimiterUnchanged() public {
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.AVALANCHE),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
@@ -86,7 +83,7 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
 
     executePayload(vm, address(proposal));
 
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.AVALANCHE),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,

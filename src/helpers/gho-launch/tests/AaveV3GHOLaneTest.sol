@@ -15,7 +15,6 @@ import {ITokenAdminRegistry} from 'src/interfaces/ccip/ITokenAdminRegistry.sol';
 import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
 import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {CCIPUtils} from './utils/CCIPUtils.sol';
-import {GhoCCIPLaneTestUtils} from './utils/GhoCCIPLaneTestUtils.sol';
 import {GhoCCIPChains} from '../constants/GhoCCIPChains.sol';
 import {IGhoAaveSteward} from 'src/interfaces/IGhoAaveSteward.sol';
 import {IGhoBucketSteward} from 'src/interfaces/IGhoBucketSteward.sol';
@@ -23,7 +22,7 @@ import {IGhoCcipSteward} from 'src/interfaces/IGhoCcipSteward.sol';
 
 import {AaveV3GHOLane} from '../AaveV3GHOLane.sol';
 
-abstract contract AaveV3GHOLaneTest is ProtocolV3TestBase, GhoCCIPLaneTestUtils {
+abstract contract AaveV3GHOLaneTest is ProtocolV3TestBase {
   struct CCIPSendParams {
     address sender;
     uint256 amount;

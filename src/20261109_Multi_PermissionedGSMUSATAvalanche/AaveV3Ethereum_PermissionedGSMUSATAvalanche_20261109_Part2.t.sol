@@ -19,16 +19,14 @@ import {AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1} from './Aave
 import {AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2} from './AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2.sol';
 import {PermissionedGSMUSATAvalancheSetup as Setup} from './setup/PermissionedGSMUSATAvalancheSetup.sol';
 import {EXPECTED_TEMP_BRIDGE_CAPACITY} from './setup/PermissionedGSMUSATAvalancheExpected.sol';
+import {GhoCCIPChains} from 'src/helpers/gho-launch/constants/GhoCCIPChains.sol';
 import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 
 /**
  * @dev Test for AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261109_Multi_PermissionedGSMUSATAvalanche/AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2.t.sol -vv
  */
-contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
-  ProtocolV3TestBase,
-  GhoCCIPLaneTestUtils
-{
+contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is ProtocolV3TestBase {
   AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1 internal part1;
   AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2 internal proposal;
   // GhoDirectFacilitator registered for the Monad remote GSM (aave-proposals-v3 PR 1158)
@@ -234,13 +232,13 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
 
     executePayload(vm, address(proposal));
 
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.AVALANCHE),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
       Setup.DEFAULT_LIMITER_RATE
     );
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.AVALANCHE),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
@@ -250,7 +248,7 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
 
   /// @dev Only the widened lane is restored; every other lane keeps its config
   function test_otherLanesUntouched() public {
-    bytes32 before = _hashLanesConfig(
+    bytes32 before = GhoCCIPLaneTestUtils.hashLanesConfig(
       GhoEthereum.GHO_CCIP_TOKEN_POOL,
       CCIPChainSelectors.ETHEREUM,
       CCIPChainSelectors.AVALANCHE
@@ -259,7 +257,7 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
     executePayload(vm, address(proposal));
 
     assertEq(
-      _hashLanesConfig(
+      GhoCCIPLaneTestUtils.hashLanesConfig(
         GhoEthereum.GHO_CCIP_TOKEN_POOL,
         CCIPChainSelectors.ETHEREUM,
         CCIPChainSelectors.AVALANCHE
@@ -269,9 +267,9 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
   }
 
   function test_supportedChainsMatchLibrary() public view {
-    _assertSupportedChainsMatchLibrary(
+    GhoCCIPLaneTestUtils.assertSupportedChains(
       GhoEthereum.GHO_CCIP_TOKEN_POOL,
-      CCIPChainSelectors.ETHEREUM
+      GhoCCIPChains.getAllChainsExcept(CCIPChainSelectors.ETHEREUM, false)
     );
   }
 }

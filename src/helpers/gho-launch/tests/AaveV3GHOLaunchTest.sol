@@ -5,6 +5,7 @@ import {IPool as IPool_CCIP} from 'src/interfaces/ccip/tokenPool/IPool.sol';
 import {IClient} from 'src/interfaces/ccip/IClient.sol';
 import {IInternal} from 'src/interfaces/ccip/IInternal.sol';
 import {AaveV3GHOLaneTest} from './AaveV3GHOLaneTest.sol';
+import {GhoCCIPLaneTestUtils} from './utils/GhoCCIPLaneTestUtils.sol';
 import {GhoCCIPChains} from '../constants/GhoCCIPChains.sol';
 import {IACLManager} from 'aave-address-book/AaveV3.sol';
 import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
@@ -180,10 +181,7 @@ abstract contract AaveV3GHOLaunchTest_PreExecution is AaveV3GHOLaneTest {
 
     GhoCCIPChains.ChainInfo[] memory expectedSupportedChains = _expectedSupportedChains(false);
 
-    assertEq(LOCAL_TOKEN_POOL.getSupportedChains().length, expectedSupportedChains.length);
-    assertEq(LOCAL_TOKEN_POOL.getSupportedChains()[0], expectedSupportedChains[0].chainSelector);
-    assertEq(LOCAL_TOKEN_POOL.getSupportedChains()[1], expectedSupportedChains[1].chainSelector);
-    assertEq(LOCAL_TOKEN_POOL.getSupportedChains()[2], expectedSupportedChains[2].chainSelector);
+    GhoCCIPLaneTestUtils.assertSupportedChains(address(LOCAL_TOKEN_POOL), expectedSupportedChains);
 
     for (uint256 i = 0; i < expectedSupportedChains.length; i++) {
       assertEq(
@@ -198,13 +196,13 @@ abstract contract AaveV3GHOLaunchTest_PreExecution is AaveV3GHOLaneTest {
       assertEq(remotePools.length, 1);
       assertEq(remotePools[0], abi.encode(expectedSupportedChains[i].ghoCCIPTokenPool));
 
-      _assertRateLimiterConfig(
+      GhoCCIPLaneTestUtils.assertRateLimiterConfig(
         LOCAL_TOKEN_POOL.getCurrentInboundRateLimiterState(
           expectedSupportedChains[i].chainSelector
         ),
         _getRateLimiterConfig()
       );
-      _assertRateLimiterConfig(
+      GhoCCIPLaneTestUtils.assertRateLimiterConfig(
         LOCAL_TOKEN_POOL.getCurrentOutboundRateLimiterState(
           expectedSupportedChains[i].chainSelector
         ),

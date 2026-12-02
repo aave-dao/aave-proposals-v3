@@ -21,8 +21,7 @@ import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLa
  */
 contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
   ProtocolV3TestBase,
-  AvalancheCcipDelivery,
-  GhoCCIPLaneTestUtils
+  AvalancheCcipDelivery
 {
   uint256 internal constant FORK_BLOCK = 101345000;
 
@@ -48,7 +47,7 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
   }
 
   function test_inboundRateLimiter() public {
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
@@ -57,7 +56,7 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
 
     executePayload(vm, address(proposal));
 
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       EXPECTED_TEMP_BRIDGE_CAPACITY,
@@ -66,7 +65,7 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
   }
 
   function test_outboundRateLimiterUnchanged() public {
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
@@ -75,7 +74,7 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
 
     executePayload(vm, address(proposal));
 
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,

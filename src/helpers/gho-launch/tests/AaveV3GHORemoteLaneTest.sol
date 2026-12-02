@@ -10,6 +10,7 @@ import {IOnRamp_1_6} from 'src/interfaces/ccip/IEVM2EVMOnRamp.sol';
 import {ITypeAndVersion} from 'src/interfaces/ccip/ITypeAndVersion.sol';
 import {Vm} from 'forge-std/Vm.sol';
 import {AaveV3GHOLaneTest} from './AaveV3GHOLaneTest.sol';
+import {GhoCCIPLaneTestUtils} from './utils/GhoCCIPLaneTestUtils.sol';
 
 abstract contract AaveV3GHORemoteLaneTest_PreExecution is AaveV3GHOLaneTest {
   constructor(
@@ -31,17 +32,7 @@ abstract contract AaveV3GHORemoteLaneTest_PreExecution is AaveV3GHOLaneTest {
   function _assertAgainstSupportedChain(
     GhoCCIPChains.ChainInfo memory supportedChain
   ) internal virtual {
-    assertEq(
-      LOCAL_TOKEN_POOL.getRemoteToken(supportedChain.chainSelector),
-      abi.encode(supportedChain.ghoToken),
-      'Remote token mismatch for supported chain'
-    );
-
-    assertEq(
-      LOCAL_TOKEN_POOL.getRemotePools(supportedChain.chainSelector)[0],
-      abi.encode(supportedChain.ghoCCIPTokenPool),
-      'Remote pool mismatch for supported chain'
-    );
+    GhoCCIPLaneTestUtils.assertRemoteTokenAndPool(address(LOCAL_TOKEN_POOL), supportedChain);
   }
 }
 
@@ -80,22 +71,11 @@ abstract contract BaseAaveV3GHORemoteLaneTest_PostExecution is AaveV3GHOLaneTest
     GhoCCIPChains.ChainInfo memory supportedChain
   ) internal view virtual {
     assertEq(
-      LOCAL_TOKEN_POOL.getRemoteToken(supportedChain.chainSelector),
-      abi.encode(supportedChain.ghoToken),
-      'Remote token mismatch for supported chain'
-    );
-
-    assertEq(
       LOCAL_TOKEN_POOL.getRemotePools(supportedChain.chainSelector).length,
       1,
       'Amount of remote pools mismatch for supported chain'
     );
-
-    assertEq(
-      LOCAL_TOKEN_POOL.getRemotePools(supportedChain.chainSelector)[0],
-      abi.encode(supportedChain.ghoCCIPTokenPool),
-      'Remote pool mismatch for supported chain'
-    );
+    GhoCCIPLaneTestUtils.assertRemoteTokenAndPool(address(LOCAL_TOKEN_POOL), supportedChain);
   }
 
   function _isEthLane_1_6() internal view returns (bool) {
@@ -202,27 +182,17 @@ abstract contract BaseAaveV3GHORemoteLaneTest_PostExecution is AaveV3GHOLaneTest
   function test_currentPoolConfig() public view virtual {
     GhoCCIPChains.ChainInfo[] memory expectedSupportedChains = _expectedSupportedChains(false);
 
-    assertEq(
-      LOCAL_TOKEN_POOL.getSupportedChains().length,
-      expectedSupportedChains.length,
-      'Amount of supported chains mismatch'
-    );
-
+    GhoCCIPLaneTestUtils.assertSupportedChains(address(LOCAL_TOKEN_POOL), expectedSupportedChains);
     for (uint256 i = 0; i < expectedSupportedChains.length; i++) {
-      assertEq(
-        LOCAL_TOKEN_POOL.getSupportedChains()[i],
-        expectedSupportedChains[i].chainSelector,
-        'Supported chain mismatch'
-      );
       _assertAgainstSupportedChain(expectedSupportedChains[i]);
     }
 
     // Omit checking rate limit configs against other chains because it's dynamic and not an area of concern for this AIP
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       LOCAL_TOKEN_POOL.getCurrentInboundRateLimiterState(REMOTE_CHAIN_SELECTOR),
       _getRateLimiterConfig()
     );
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       LOCAL_TOKEN_POOL.getCurrentOutboundRateLimiterState(REMOTE_CHAIN_SELECTOR),
       _getRateLimiterConfig()
     );
