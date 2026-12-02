@@ -3,6 +3,8 @@ pragma solidity ^0.8.0;
 
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {AaveV3Arbitrum} from 'aave-address-book/AaveV3Arbitrum.sol';
+import {GovernanceV3Arbitrum} from 'aave-address-book/GovernanceV3Arbitrum.sol';
+import {ChainlinkArbitrum} from 'aave-address-book/ChainlinkArbitrum.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
@@ -21,7 +23,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3Tes
   AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 518408593);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 520848000);
     proposal = new AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008();
   }
 
@@ -47,12 +49,17 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3Tes
   }
 
   function test_dustBinHasUSDGFunds() public {
+    assertGe(
+      IERC20(proposal.USDG()).balanceOf(GovernanceV3Arbitrum.EXECUTOR_LVL_1),
+      proposal.USDG_SEED_AMOUNT(),
+      'executor should hold the seed amount before execution'
+    );
     GovV3Helpers.executePayload(vm, address(proposal));
     address aTokenAddress = AaveV3Arbitrum.POOL.getReserveAToken(proposal.USDG());
-    assertGe(
+    assertEq(
       IERC20(aTokenAddress).balanceOf(address(AaveV3Arbitrum.DUST_BIN)),
       proposal.USDG_SEED_AMOUNT(),
-      'dust bin should hold at least the seeded aUSDG amount'
+      'dust bin should hold the seeded aUSDG amount'
     );
   }
 
@@ -68,7 +75,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3Tes
     assertEq(IPriceCapAdapterStable(adapter).getPriceCap(), 1.04e8, 'price cap should be 1.04 USD');
     assertEq(
       IPriceCapAdapterStable(adapter).ASSET_TO_USD_AGGREGATOR(),
-      0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c,
+      ChainlinkArbitrum.USDG__USD,
       'underlying aggregator should be the USDG / USD feed'
     );
   }
@@ -92,7 +99,8 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3Tes
     GovV3Helpers.executePayload(vm, address(proposal));
     assertEq(
       AaveV3Arbitrum.AAVE_PROTOCOL_DATA_PROVIDER.getLiquidationProtocolFee(proposal.USDG()),
-      10_00
+      10_00,
+      'liquidation protocol fee should be 10%'
     );
   }
 
