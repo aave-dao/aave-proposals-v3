@@ -120,4 +120,26 @@ contract AaveV3EthereumLido_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_Test is
     assertEq(sUSDeAdapter.getSnapshotRatio(), corePayload.sUSDe_SNAPSHOT_RATIO());
     assertEq(sUSDeAdapter.getSnapshotTimestamp(), corePayload.sUSDe_SNAPSHOT_TIMESTAMP());
   }
+
+  /**
+   * @dev The tETH adapter uses the wstETH adapter as its base feed, and the Core payload updates wstETH.
+   */
+  function test_tETHPriceUnchangedAfterCoreAndPrimePayloads() public {
+    IPriceCapAdapter tETHAdapter = IPriceCapAdapter(AaveV3EthereumLidoAssets.tETH_ORACLE);
+    IPriceCapAdapter wstETHAdapter = IPriceCapAdapter(AaveV3EthereumAssets.wstETH_ORACLE);
+    assertEq(
+      address(tETHAdapter.BASE_TO_USD_AGGREGATOR()),
+      address(wstETHAdapter),
+      'tETH base feed is not the wstETH CAPO adapter'
+    );
+    int256 priceBefore = tETHAdapter.latestAnswer();
+
+    AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130 corePayload = new AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130();
+    GovV3Helpers.executePayload(vm, address(corePayload));
+    _executePayload();
+
+    assertFalse(wstETHAdapter.isCapped(), 'wstETH capped after both payloads');
+    assertFalse(tETHAdapter.isCapped(), 'tETH capped after both payloads');
+    assertEq(tETHAdapter.latestAnswer(), priceBefore, 'tETH price changed after both payloads');
+  }
 }
