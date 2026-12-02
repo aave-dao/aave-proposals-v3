@@ -10,21 +10,64 @@ import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/exten
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interfaces/IDefaultInterestRateStrategyV2.sol';
 import {Errors} from 'aave-v3-origin/contracts/protocol/libraries/helpers/Errors.sol';
+import {PercentageMath} from 'aave-v3-origin/contracts/protocol/libraries/math/PercentageMath.sol';
+import {WadRayMath} from 'aave-v3-origin/contracts/protocol/libraries/math/WadRayMath.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016} from './AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016.sol';
 import {IPriceCapAdapter} from '../interfaces/IPriceCapAdapter.sol';
+import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
 
 /**
  * @dev Test for AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261016_AaveV3XLayer_AaveV3XLayerSyrupUSDCListing/AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016.t.sol -vv
  */
 contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3TestBase {
+  uint256 internal constant FORK_BLOCK = 77448110;
+  uint256 internal constant BPS_TO_RAY = WadRayMath.RAY / PercentageMath.PERCENTAGE_FACTOR;
+
+  string internal constant EXPECTED_EMODE_LABEL = 'syrupUSDC__Stablecoins';
+  // https://www.oklink.com/x-layer/address/0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f
+  address internal constant EXPECTED_ASSET = 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f;
+  string internal constant EXPECTED_SYMBOL = 'syrupUSDC';
+  uint256 internal constant EXPECTED_DECIMALS = 6;
+  uint256 internal constant EXPECTED_SEED_AMOUNT = 150e6;
+  uint256 internal constant EXPECTED_SUPPLY_CAP = 50_000_000;
+  uint256 internal constant EXPECTED_BORROW_CAP = 1;
+  uint256 internal constant EXPECTED_RESERVE_FACTOR = 20_00;
+  uint256 internal constant EXPECTED_LIQ_PROTOCOL_FEE = 10_00;
+  uint256 internal constant EXPECTED_OPTIMAL_USAGE_RATIO = 45_00;
+  uint256 internal constant EXPECTED_BASE_BORROW_RATE = 0;
+  uint256 internal constant EXPECTED_SLOPE_1 = 10_00;
+  uint256 internal constant EXPECTED_SLOPE_2 = 300_00;
+  uint256 internal constant EXPECTED_EMODE_LTV = 90_00;
+  uint256 internal constant EXPECTED_EMODE_LT = 92_00;
+  uint256 internal constant EXPECTED_EMODE_LB = 4_00;
+  uint256 internal constant EXPECTED_EXISTING_EMODE_COUNT = 10;
+
+  // https://www.oklink.com/x-layer/address/0x728468E6972A72d36Fd5B998A09748CA8C699025
+  address internal constant EXPECTED_PRICE_FEED = 0x728468E6972A72d36Fd5B998A09748CA8C699025;
+  address internal constant EXPECTED_BASE_FEED = AaveV3XLayerAssets.USDC_ORACLE;
+  // https://www.oklink.com/x-layer/address/0xB8a08c178D96C315FbFB5661ABD208477391BC40
+  address internal constant EXPECTED_USDC_USD_AGGREGATOR =
+    0xB8a08c178D96C315FbFB5661ABD208477391BC40;
+  // https://www.oklink.com/x-layer/address/0x04c00259887Cc94764DF190c8D3663c765618204
+  address internal constant EXPECTED_RATIO_PROVIDER = 0x04c00259887Cc94764DF190c8D3663c765618204;
+  string internal constant EXPECTED_ORACLE_DESCRIPTION = 'Capped SyrupUSDC / USDC / USD';
+  uint256 internal constant EXPECTED_ORACLE_DECIMALS = 8;
+  uint256 internal constant EXPECTED_MIN_SNAPSHOT_DELAY = 7 days;
+  uint256 internal constant EXPECTED_MAX_YEARLY_GROWTH_PERCENT = 8_05;
+  uint256 internal constant EXPECTED_SNAPSHOT_RATIO = 1_193754836047506488;
+  uint256 internal constant EXPECTED_SNAPSHOT_TIMESTAMP = 1795030933;
+  int256 internal constant EXPECTED_USDC_PRICE_CAP = 1.04e8;
+  uint256 internal constant EXPECTED_MIN_PRICE_BPS = 119_00;
+  uint256 internal constant EXPECTED_MAX_PRICE_BPS = 120_00;
+
   AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('xlayer'), 77446571);
+    vm.createSelectFork(vm.rpcUrl('xlayer'), FORK_BLOCK);
     proposal = new AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016();
   }
 
@@ -51,10 +94,10 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
 
   function test_dustBinHasSyrupUSDCFunds() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    address aTokenAddress = AaveV3XLayer.POOL.getReserveAToken(proposal.syrupUSDC());
+    address aTokenAddress = AaveV3XLayer.POOL.getReserveAToken(EXPECTED_ASSET);
     assertGe(
       IERC20(aTokenAddress).balanceOf(address(AaveV3XLayer.DUST_BIN)),
-      proposal.syrupUSDC_SEED_AMOUNT(),
+      EXPECTED_SEED_AMOUNT,
       'dust bin should hold at least the seeded asyrupUSDC amount'
     );
   }
@@ -62,51 +105,65 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   function test_liquidationProtocolFee() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     assertEq(
-      AaveV3XLayer.AAVE_PROTOCOL_DATA_PROVIDER.getLiquidationProtocolFee(proposal.syrupUSDC()),
-      10_00
+      AaveV3XLayer.AAVE_PROTOCOL_DATA_PROVIDER.getLiquidationProtocolFee(EXPECTED_ASSET),
+      EXPECTED_LIQ_PROTOCOL_FEE
     );
   }
 
   function test_priceFeed() public {
+    assertEq(
+      proposal.syrupUSDC_PRICE_FEED(),
+      EXPECTED_PRICE_FEED,
+      'payload price feed constant should match the AIP'
+    );
     GovV3Helpers.executePayload(vm, address(proposal));
-    address adapterAddress = 0x728468E6972A72d36Fd5B998A09748CA8C699025;
-    _validateAssetSourceOnOracle(
-      AaveV3XLayer.POOL_ADDRESSES_PROVIDER,
-      proposal.syrupUSDC(),
-      adapterAddress
-    );
-    assertEq(proposal.syrupUSDC_PRICE_FEED(), adapterAddress);
-
-    IPriceCapAdapter adapter = IPriceCapAdapter(adapterAddress);
     assertEq(
-      address(adapter.BASE_TO_USD_AGGREGATOR()),
-      0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC,
-      'base feed should be the Capped USDC / USD adapter'
+      AaveV3XLayer.ORACLE.getSourceOfAsset(EXPECTED_ASSET),
+      EXPECTED_PRICE_FEED,
+      'oracle source should be the AIP price feed'
     );
-    assertEq(
-      adapter.RATIO_PROVIDER(),
-      0x04c00259887Cc94764DF190c8D3663c765618204,
-      'ratio provider should be the Chainlink syrupUSDC / USDC exchange rate feed'
-    );
-    assertEq(adapter.decimals(), 8);
 
-    uint256 price = AaveV3XLayer.ORACLE.getAssetPrice(proposal.syrupUSDC());
-    assertGe(price, 1.15e8, 'syrupUSDC price is implausibly low');
-    assertLe(price, 1.25e8, 'syrupUSDC price is implausibly high');
+    IPriceCapAdapter adapter = IPriceCapAdapter(EXPECTED_PRICE_FEED);
+    assertEq(adapter.description(), EXPECTED_ORACLE_DESCRIPTION);
+    assertEq(address(adapter.ACL_MANAGER()), address(AaveV3XLayer.ACL_MANAGER));
+    assertEq(address(adapter.BASE_TO_USD_AGGREGATOR()), EXPECTED_BASE_FEED);
+    assertEq(adapter.RATIO_PROVIDER(), EXPECTED_RATIO_PROVIDER);
+    assertEq(adapter.decimals(), EXPECTED_ORACLE_DECIMALS);
+    assertEq(adapter.MINIMUM_SNAPSHOT_DELAY(), EXPECTED_MIN_SNAPSHOT_DELAY);
+    assertEq(adapter.getMaxYearlyGrowthRatePercent(), EXPECTED_MAX_YEARLY_GROWTH_PERCENT);
+    assertEq(adapter.getSnapshotRatio(), EXPECTED_SNAPSHOT_RATIO);
+    assertEq(adapter.getSnapshotTimestamp(), EXPECTED_SNAPSHOT_TIMESTAMP);
+    assertFalse(adapter.isCapped());
+
+    IPriceCapAdapterStable baseFeed = IPriceCapAdapterStable(EXPECTED_BASE_FEED);
+    assertEq(baseFeed.getPriceCap(), EXPECTED_USDC_PRICE_CAP, 'USDC price cap');
+    assertEq(baseFeed.ASSET_TO_USD_AGGREGATOR(), EXPECTED_USDC_USD_AGGREGATOR);
+
+    uint256 price = AaveV3XLayer.ORACLE.getAssetPrice(EXPECTED_ASSET);
+    uint256 par = AaveV3XLayer.ORACLE.BASE_CURRENCY_UNIT();
+    assertGe(
+      price,
+      PercentageMath.percentMul(par, EXPECTED_MIN_PRICE_BPS),
+      'syrupUSDC price is implausibly low'
+    );
+    assertLe(
+      price,
+      PercentageMath.percentMul(par, EXPECTED_MAX_PRICE_BPS),
+      'syrupUSDC price is implausibly high'
+    );
   }
 
   function test_rates() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    address strategy = AaveV3XLayer.POOL.RESERVE_INTEREST_RATE_STRATEGY();
     _validateInterestRateStrategy(
-      proposal.syrupUSDC(),
-      AaveV3XLayer.POOL.getReserveData(proposal.syrupUSDC()).interestRateStrategyAddress,
-      strategy,
+      EXPECTED_ASSET,
+      AaveV3XLayer.POOL.getReserveData(EXPECTED_ASSET).interestRateStrategyAddress,
+      AaveV3XLayer.POOL.RESERVE_INTEREST_RATE_STRATEGY(),
       IDefaultInterestRateStrategyV2.InterestRateDataRay({
-        optimalUsageRatio: 0.45e27,
-        baseVariableBorrowRate: 0,
-        variableRateSlope1: 0.1e27,
-        variableRateSlope2: 3e27
+        optimalUsageRatio: EXPECTED_OPTIMAL_USAGE_RATIO * BPS_TO_RAY,
+        baseVariableBorrowRate: EXPECTED_BASE_BORROW_RATE * BPS_TO_RAY,
+        variableRateSlope1: EXPECTED_SLOPE_1 * BPS_TO_RAY,
+        variableRateSlope2: EXPECTED_SLOPE_2 * BPS_TO_RAY
       })
     );
   }
@@ -116,61 +173,63 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
 
     listings[0] = ExpectedListing({
       listing: IAaveV3ConfigEngine.Listing({
-        asset: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f,
-        assetSymbol: 'syrupUSDC',
-        priceFeed: 0x728468E6972A72d36Fd5B998A09748CA8C699025,
+        asset: EXPECTED_ASSET,
+        assetSymbol: EXPECTED_SYMBOL,
+        priceFeed: EXPECTED_PRICE_FEED,
         enabledToBorrow: EngineFlags.DISABLED,
         flashloanable: EngineFlags.ENABLED,
         ltv: 0,
         liqThreshold: 0,
         liqBonus: 0,
-        reserveFactor: 20_00,
-        supplyCap: 50_000_000,
-        borrowCap: 1,
-        liqProtocolFee: 10_00,
+        reserveFactor: EXPECTED_RESERVE_FACTOR,
+        supplyCap: EXPECTED_SUPPLY_CAP,
+        borrowCap: EXPECTED_BORROW_CAP,
+        liqProtocolFee: EXPECTED_LIQ_PROTOCOL_FEE,
         rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
-          optimalUsageRatio: 45_00,
-          baseVariableBorrowRate: 0,
-          variableRateSlope1: 10_00,
-          variableRateSlope2: 300_00
+          optimalUsageRatio: EXPECTED_OPTIMAL_USAGE_RATIO,
+          baseVariableBorrowRate: EXPECTED_BASE_BORROW_RATE,
+          variableRateSlope1: EXPECTED_SLOPE_1,
+          variableRateSlope2: EXPECTED_SLOPE_2
         })
       }),
-      decimals: 6
+      decimals: EXPECTED_DECIMALS
     });
+  }
+
+  function _expectedBorrowables() internal pure returns (address[] memory borrowables) {
+    borrowables = new address[](4);
+    borrowables[0] = AaveV3XLayerAssets.USDT_UNDERLYING;
+    borrowables[1] = AaveV3XLayerAssets.USDG_UNDERLYING;
+    borrowables[2] = AaveV3XLayerAssets.USDC_UNDERLYING;
+    borrowables[3] = AaveV3XLayerAssets.GHO_UNDERLYING;
   }
 
   function test_eModeConfiguration() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    uint8 eMode_SyrupUSDC__Stablecoins = _findEModeCategoryId('syrupUSDC__Stablecoins');
-    _assertEModeCollateralConfig({
-      id: eMode_SyrupUSDC__Stablecoins,
-      ltv: 90_00,
-      liquidationThreshold: 92_00,
-      liquidationBonus: 100_00 + 4_00,
-      isolated: false
-    });
-
-    address[] memory collaterals_SyrupUSDC__Stablecoins = new address[](1);
-    collaterals_SyrupUSDC__Stablecoins[0] = proposal.syrupUSDC();
-    assertEq(
-      AaveV3XLayer.POOL.getEModeCategoryCollateralBitmap(eMode_SyrupUSDC__Stablecoins),
-      _toBitmap(collaterals_SyrupUSDC__Stablecoins)
+    uint8 eModeId = _findEModeCategoryId(EXPECTED_EMODE_LABEL);
+    address[] memory collaterals = new address[](1);
+    collaterals[0] = EXPECTED_ASSET;
+    _validateEmodeCategory(
+      AaveV3XLayer.POOL_ADDRESSES_PROVIDER,
+      eModeId,
+      DataTypes.EModeCategory({
+        ltv: uint16(EXPECTED_EMODE_LTV),
+        liquidationThreshold: uint16(EXPECTED_EMODE_LT),
+        liquidationBonus: uint16(PercentageMath.PERCENTAGE_FACTOR + EXPECTED_EMODE_LB),
+        collateralBitmap: _toBitmap(collaterals),
+        isolated: false,
+        label: EXPECTED_EMODE_LABEL,
+        borrowableBitmap: _toBitmap(_expectedBorrowables()),
+        ltvzeroBitmap: 0
+      })
     );
-
-    address[] memory borrowables_SyrupUSDC__Stablecoins = new address[](4);
-    borrowables_SyrupUSDC__Stablecoins[0] = AaveV3XLayerAssets.USDT_UNDERLYING;
-    borrowables_SyrupUSDC__Stablecoins[1] = AaveV3XLayerAssets.USDG_UNDERLYING;
-    borrowables_SyrupUSDC__Stablecoins[2] = AaveV3XLayerAssets.USDC_UNDERLYING;
-    borrowables_SyrupUSDC__Stablecoins[3] = AaveV3XLayerAssets.GHO_UNDERLYING;
-    assertEq(
-      AaveV3XLayer.POOL.getEModeCategoryBorrowableBitmap(eMode_SyrupUSDC__Stablecoins),
-      _toBitmap(borrowables_SyrupUSDC__Stablecoins)
-    );
+    assertFalse(AaveV3XLayer.POOL.getIsEModeCategoryIsolated(eModeId));
+    assertEq(AaveV3XLayer.POOL.getEModeCategoryLtvzeroBitmap(eModeId), 0);
   }
 
   function test_existingEModesUnchanged() public {
     EModeSnapshot[] memory before_ = _snapshotAllEModes();
-    assertGe(before_.length, 8, 'X Layer has at least eight eModes before the listing');
+    assertEq(before_.length, EXPECTED_EXISTING_EMODE_COUNT);
 
     GovV3Helpers.executePayload(vm, address(proposal));
 
@@ -181,22 +240,26 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
         before_[i].borrowableBitmap,
         'borrowable bitmap should not change'
       );
+      assertEq(
+        AaveV3XLayer.POOL.getEModeCategoryLtvzeroBitmap(before_[i].id),
+        before_[i].ltvzeroBitmap,
+        'ltvzero bitmap should not change'
+      );
     }
+    assertEq(_snapshotAllEModes().length, before_.length + 1, 'only one eMode should be created');
   }
 
-  function test_eMode_SyrupUSDC__Stablecoins_supplyAndBorrow() public {
+  function test_eMode_supplyAndBorrow() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    _supplyAndBorrowInEMode(
-      'syrupUSDC__Stablecoins',
-      proposal.syrupUSDC(),
-      AaveV3XLayerAssets.USDT_UNDERLYING
-    );
+    address[] memory borrowables = _expectedBorrowables();
+    for (uint256 i = 0; i < borrowables.length; i++) {
+      _supplyAndBorrowInEMode(EXPECTED_EMODE_LABEL, EXPECTED_ASSET, borrowables[i]);
+    }
   }
 
   function test_syrupUSDCBorrowWithoutEModeReverts() public {
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    address syrupUSDC = proposal.syrupUSDC();
     address user = makeAddr('borrowSyrupUSDCUser');
     uint256 supplyAmount = 1_000 *
       10 ** IERC20Metadata(AaveV3XLayerAssets.USDC_UNDERLYING).decimals();
@@ -207,25 +270,24 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     AaveV3XLayer.POOL.supply(AaveV3XLayerAssets.USDC_UNDERLYING, supplyAmount, user, 0);
 
     vm.expectRevert(abi.encodeWithSelector(Errors.BorrowingNotEnabled.selector));
-    AaveV3XLayer.POOL.borrow(syrupUSDC, 1, 2, 0, user);
+    AaveV3XLayer.POOL.borrow(EXPECTED_ASSET, 1, 2, 0, user);
     vm.stopPrank();
   }
 
   function test_syrupUSDCBorrowInEModeReverts() public {
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    address syrupUSDC = proposal.syrupUSDC();
     address user = makeAddr('borrowSyrupUSDCInEModeUser');
-    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(syrupUSDC).decimals();
-    deal(syrupUSDC, user, supplyAmount);
+    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(EXPECTED_ASSET).decimals();
+    deal(EXPECTED_ASSET, user, supplyAmount);
 
     vm.startPrank(user);
-    AaveV3XLayer.POOL.setUserEMode(_findEModeCategoryId('syrupUSDC__Stablecoins'));
-    IERC20(syrupUSDC).approve(address(AaveV3XLayer.POOL), supplyAmount);
-    AaveV3XLayer.POOL.supply(syrupUSDC, supplyAmount, user, 0);
+    AaveV3XLayer.POOL.setUserEMode(_findEModeCategoryId(EXPECTED_EMODE_LABEL));
+    IERC20(EXPECTED_ASSET).approve(address(AaveV3XLayer.POOL), supplyAmount);
+    AaveV3XLayer.POOL.supply(EXPECTED_ASSET, supplyAmount, user, 0);
 
     vm.expectRevert(abi.encodeWithSelector(Errors.NotBorrowableInEMode.selector));
-    AaveV3XLayer.POOL.borrow(syrupUSDC, 1, 2, 0, user);
+    AaveV3XLayer.POOL.borrow(EXPECTED_ASSET, 1, 2, 0, user);
     vm.stopPrank();
   }
 
@@ -233,12 +295,12 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     GovV3Helpers.executePayload(vm, address(proposal));
 
     address user = makeAddr('borrowWithoutEModeUser');
-    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(proposal.syrupUSDC()).decimals();
-    deal(proposal.syrupUSDC(), user, supplyAmount);
+    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(EXPECTED_ASSET).decimals();
+    deal(EXPECTED_ASSET, user, supplyAmount);
 
     vm.startPrank(user);
-    IERC20(proposal.syrupUSDC()).approve(address(AaveV3XLayer.POOL), supplyAmount);
-    AaveV3XLayer.POOL.supply(proposal.syrupUSDC(), supplyAmount, user, 0);
+    IERC20(EXPECTED_ASSET).approve(address(AaveV3XLayer.POOL), supplyAmount);
+    AaveV3XLayer.POOL.supply(EXPECTED_ASSET, supplyAmount, user, 0);
 
     (, , uint256 availableBorrowsBase, , uint256 ltv, ) = AaveV3XLayer.POOL.getUserAccountData(
       user
@@ -247,7 +309,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     assertEq(availableBorrowsBase, 0, 'no borrow power outside the eMode');
 
     vm.expectRevert(abi.encodeWithSelector(Errors.LtvValidationFailed.selector));
-    AaveV3XLayer.POOL.borrow(AaveV3XLayerAssets.USDT_UNDERLYING, 1, 2, 0, user);
+    AaveV3XLayer.POOL.borrow(AaveV3XLayerAssets.USDC_UNDERLYING, 1, 2, 0, user);
     vm.stopPrank();
   }
 
@@ -258,6 +320,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     bool isolated;
     uint128 collateralBitmap;
     uint128 borrowableBitmap;
+    uint128 ltvzeroBitmap;
   }
 
   function _snapshotEMode(uint8 id) internal view returns (EModeSnapshot memory snap) {
@@ -267,6 +330,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     snap.isolated = AaveV3XLayer.POOL.getIsEModeCategoryIsolated(id);
     snap.collateralBitmap = AaveV3XLayer.POOL.getEModeCategoryCollateralBitmap(id);
     snap.borrowableBitmap = AaveV3XLayer.POOL.getEModeCategoryBorrowableBitmap(id);
+    snap.ltvzeroBitmap = AaveV3XLayer.POOL.getEModeCategoryLtvzeroBitmap(id);
   }
 
   function _snapshotAllEModes() internal view returns (EModeSnapshot[] memory snaps) {
@@ -330,6 +394,15 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     address borrowAsset
   ) internal {
     uint8 eModeId = _findEModeCategoryId(label);
+    uint256 borrowAmount = 10 * 10 ** IERC20Metadata(borrowAsset).decimals();
+
+    // some X Layer borrowables hold less free liquidity than borrowAmount
+    address lender = makeAddr('eModeLender');
+    deal(borrowAsset, lender, borrowAmount);
+    vm.startPrank(lender);
+    IERC20(borrowAsset).approve(address(AaveV3XLayer.POOL), borrowAmount);
+    AaveV3XLayer.POOL.supply(borrowAsset, borrowAmount, lender, 0);
+    vm.stopPrank();
 
     address user = makeAddr('eModeUser');
     uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(collateral).decimals();
@@ -342,7 +415,6 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     IERC20(collateral).approve(address(AaveV3XLayer.POOL), supplyAmount);
     AaveV3XLayer.POOL.supply(collateral, supplyAmount, user, 0);
 
-    uint256 borrowAmount = 10 * 10 ** IERC20Metadata(borrowAsset).decimals();
     AaveV3XLayer.POOL.borrow(borrowAsset, borrowAmount, 2, 0, user);
 
     address vToken = AaveV3XLayer.POOL.getReserveVariableDebtToken(borrowAsset);
