@@ -198,13 +198,13 @@ abstract contract AaveV3GHOLaunchTest_PreExecution is AaveV3GHOLaneTest {
       assertEq(remotePools.length, 1);
       assertEq(remotePools[0], abi.encode(expectedSupportedChains[i].ghoCCIPTokenPool));
 
-      assertEq(
+      _assertRateLimiterConfig(
         LOCAL_TOKEN_POOL.getCurrentInboundRateLimiterState(
           expectedSupportedChains[i].chainSelector
         ),
         _getRateLimiterConfig()
       );
-      assertEq(
+      _assertRateLimiterConfig(
         LOCAL_TOKEN_POOL.getCurrentOutboundRateLimiterState(
           expectedSupportedChains[i].chainSelector
         ),

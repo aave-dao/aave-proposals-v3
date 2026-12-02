@@ -218,11 +218,11 @@ abstract contract BaseAaveV3GHORemoteLaneTest_PostExecution is AaveV3GHOLaneTest
     }
 
     // Omit checking rate limit configs against other chains because it's dynamic and not an area of concern for this AIP
-    assertEq(
+    _assertRateLimiterConfig(
       LOCAL_TOKEN_POOL.getCurrentInboundRateLimiterState(REMOTE_CHAIN_SELECTOR),
       _getRateLimiterConfig()
     );
-    assertEq(
+    _assertRateLimiterConfig(
       LOCAL_TOKEN_POOL.getCurrentOutboundRateLimiterState(REMOTE_CHAIN_SELECTOR),
       _getRateLimiterConfig()
     );

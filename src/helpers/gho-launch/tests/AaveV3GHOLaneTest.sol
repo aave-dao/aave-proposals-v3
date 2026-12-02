@@ -15,6 +15,7 @@ import {ITokenAdminRegistry} from 'src/interfaces/ccip/ITokenAdminRegistry.sol';
 import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
 import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {CCIPUtils} from './utils/CCIPUtils.sol';
+import {GhoCCIPLaneTestUtils} from './utils/GhoCCIPLaneTestUtils.sol';
 import {GhoCCIPChains} from '../constants/GhoCCIPChains.sol';
 import {IGhoAaveSteward} from 'src/interfaces/IGhoAaveSteward.sol';
 import {IGhoBucketSteward} from 'src/interfaces/IGhoBucketSteward.sol';
@@ -22,7 +23,7 @@ import {IGhoCcipSteward} from 'src/interfaces/IGhoCcipSteward.sol';
 
 import {AaveV3GHOLane} from '../AaveV3GHOLane.sol';
 
-abstract contract AaveV3GHOLaneTest is ProtocolV3TestBase {
+abstract contract AaveV3GHOLaneTest is ProtocolV3TestBase, GhoCCIPLaneTestUtils {
   struct CCIPSendParams {
     address sender;
     uint256 amount;
@@ -478,14 +479,5 @@ abstract contract AaveV3GHOLaneTest is ProtocolV3TestBase {
 
   function _min(uint256 a, uint256 b) internal view virtual returns (uint256) {
     return a < b ? a : b;
-  }
-
-  function assertEq(
-    IRateLimiter.TokenBucket memory bucket,
-    IRateLimiter.Config memory config
-  ) internal view virtual {
-    assertEq(bucket.isEnabled, config.isEnabled);
-    assertEq(bucket.capacity, config.capacity);
-    assertEq(bucket.rate, config.rate);
   }
 }

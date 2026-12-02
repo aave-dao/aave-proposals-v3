@@ -6,11 +6,12 @@ import {GhoCCIPChains} from 'src/helpers/gho-launch/constants/GhoCCIPChains.sol'
 import {IUpgradeableLockReleaseTokenPool, IRateLimiter} from 'src/interfaces/ccip/IUpgradeableLockReleaseTokenPool.sol';
 
 /**
- * @title SupportedChainsCheck
+ * @title GhoCCIPLaneTestUtils
  * @author TokenLogic
- * @notice Lane assertions and helpers shared by the GHO CCIP token pool tests.
+ * @notice Lane and rate limiter assertions shared by every GHO CCIP token pool test family:
+ * the gho-launch base tests and the proposal tests that do not inherit them.
  */
-abstract contract SupportedChainsCheck is Test {
+abstract contract GhoCCIPLaneTestUtils is Test {
   /**
    * @notice Asserts that tokenPool has a lane for every chain in GhoCCIPChains except ownChainSelector, including CCIP 1.6 lanes, and no additional lane.
    * @dev Treats GhoCCIPChains as the source of truth. Compares chain selectors only; remote pool and remote token addresses are not checked.
@@ -77,6 +78,7 @@ abstract contract SupportedChainsCheck is Test {
 
   /**
    * @notice Asserts the bucket's isEnabled, capacity and rate equal the given values.
+   * @dev Does not check `tokens` or `lastUpdated`, which change with time.
    * @param bucket The token bucket to verify.
    * @param isEnabled The expected enabled state.
    * @param capacity The expected capacity value.
@@ -91,5 +93,18 @@ abstract contract SupportedChainsCheck is Test {
     assertEq(bucket.isEnabled, isEnabled, 'rate limiter isEnabled');
     assertEq(bucket.capacity, capacity, 'rate limiter capacity');
     assertEq(bucket.rate, rate, 'rate limiter rate');
+  }
+
+  /**
+   * @notice Asserts the bucket's isEnabled, capacity and rate equal the given rate limiter config.
+   * @dev Same checks as the overload above, for callers that hold an `IRateLimiter.Config`.
+   * @param bucket The token bucket to verify.
+   * @param expected The expected rate limiter config.
+   */
+  function _assertRateLimiterConfig(
+    IRateLimiter.TokenBucket memory bucket,
+    IRateLimiter.Config memory expected
+  ) internal pure {
+    _assertRateLimiterConfig(bucket, expected.isEnabled, expected.capacity, expected.rate);
   }
 }

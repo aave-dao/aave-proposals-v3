@@ -19,7 +19,7 @@ import {AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1} from './Aave
 import {AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2} from './AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2.sol';
 import {PermissionedGSMUSATAvalancheSetup as Setup} from './setup/PermissionedGSMUSATAvalancheSetup.sol';
 import {EXPECTED_TEMP_BRIDGE_CAPACITY} from './setup/PermissionedGSMUSATAvalancheExpected.sol';
-import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/SupportedChainsCheck.sol';
+import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 
 /**
  * @dev Test for AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2
@@ -27,7 +27,7 @@ import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/Supported
  */
 contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
   ProtocolV3TestBase,
-  SupportedChainsCheck
+  GhoCCIPLaneTestUtils
 {
   AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1 internal part1;
   AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part2 internal proposal;

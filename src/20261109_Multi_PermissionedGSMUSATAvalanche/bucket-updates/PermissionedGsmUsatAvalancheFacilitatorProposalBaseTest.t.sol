@@ -6,7 +6,7 @@ import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
 
 import {PermissionedGsmUsatAvalancheFacilitatorProposalBase} from './PermissionedGsmUsatAvalancheFacilitatorProposalBase.sol';
 import {PermissionedGSMUSATAvalancheSetup as Setup} from '../setup/PermissionedGSMUSATAvalancheSetup.sol';
-import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/SupportedChainsCheck.sol';
+import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 import {EXPECTED_BUCKET_CAPACITY} from '../setup/PermissionedGSMUSATAvalancheExpected.sol';
 
 /**
@@ -14,7 +14,7 @@ import {EXPECTED_BUCKET_CAPACITY} from '../setup/PermissionedGSMUSATAvalancheExp
  */
 abstract contract PermissionedGsmUsatAvalancheFacilitatorProposalBaseTest is
   ProtocolV3TestBase,
-  SupportedChainsCheck
+  GhoCCIPLaneTestUtils
 {
   PermissionedGsmUsatAvalancheFacilitatorProposalBase internal proposal;
   uint64 internal chainSelector;

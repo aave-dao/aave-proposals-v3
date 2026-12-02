@@ -26,7 +26,7 @@ import {AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part2} from './Aav
 import {PermissionedGSMUSATAvalancheSetup as Setup} from './setup/PermissionedGSMUSATAvalancheSetup.sol';
 import {EXPECTED_TEMP_BRIDGE_CAPACITY} from './setup/PermissionedGSMUSATAvalancheExpected.sol';
 import {AvalancheCcipDelivery} from './setup/AvalancheCcipDelivery.sol';
-import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/SupportedChainsCheck.sol';
+import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 
 /**
  * @dev Test for AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part2
@@ -35,7 +35,7 @@ import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/Supported
 contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part2_Test is
   ProtocolV3TestBase,
   AvalancheCcipDelivery,
-  SupportedChainsCheck
+  GhoCCIPLaneTestUtils
 {
   uint256 internal constant FORK_BLOCK = 101345000;
   // waCoreUSAT shares, 6 decimals (TokenizationSpoke decimals = underlying decimals); set at GSM deployment
