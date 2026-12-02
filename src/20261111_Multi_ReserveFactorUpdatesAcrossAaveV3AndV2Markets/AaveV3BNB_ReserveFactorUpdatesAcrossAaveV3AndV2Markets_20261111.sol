@@ -14,7 +14,7 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  */
 contract AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is AaveV3PayloadBNB {
   uint256 public constant ETH_RF = 25_00;
-  uint256 public constant BTCB_RF = 100_00;
+  uint256 public constant BTCB_RF = 75_00;
 
   function borrowsUpdates()
     public

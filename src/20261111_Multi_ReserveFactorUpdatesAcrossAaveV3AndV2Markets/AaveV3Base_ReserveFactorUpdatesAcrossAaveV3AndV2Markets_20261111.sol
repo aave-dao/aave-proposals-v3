@@ -13,7 +13,7 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  * - Discussion: https://governance.aave.com/t/direct-to-aip-reserve-factor-updates-across-aave-v3-and-v2-markets/26249
  */
 contract AaveV3Base_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is AaveV3PayloadBase {
-  uint256 public constant cbBTC_RF = 100_00;
+  uint256 public constant cbBTC_RF = 75_00;
   uint256 public constant cbETH_RF = 100_00;
   uint256 public constant wstETH_RF = 100_00;
   uint256 public constant weETH_RF = 100_00;
