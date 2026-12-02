@@ -18,6 +18,7 @@ export const config: ConfigFile = {
         ASSET_LISTING: [
           {
             assetSymbol: 'PT_sUSDE_28JAN2027',
+            onchainSymbol: 'PT-sUSDE-28JAN2027',
             decimals: 18,
             priceFeed: '0x94b31Cd097c4Ec98F9CaD1c82be2cdA3215b527f',
             ltv: '0',
