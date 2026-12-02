@@ -23,7 +23,12 @@ interface ILegacyFeeQuoter {
   )
     external
     view
-    returns (uint256 msgFeeJuels, bool isOutOfOrderExecution, bytes memory convertedExtraArgs);
+    returns (
+      uint256 msgFeeJuels,
+      bool isOutOfOrderExecution,
+      bytes memory convertedExtraArgs,
+      bytes memory tokenReceiver
+    );
 
   /// @notice Returns the per-token `destExecData` (encoded dest gas amount) the OnRamp emits.
   function processPoolReturnData(

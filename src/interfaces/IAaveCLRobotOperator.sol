@@ -24,7 +24,7 @@ interface IAaveCLRobotOperator {
 
   struct KeeperInfo {
     address upkeep;
-    bytes checkData;
+    string name;
   }
 
   function cancel(uint256 id) external;

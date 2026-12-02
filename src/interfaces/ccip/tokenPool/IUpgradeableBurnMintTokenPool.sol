@@ -67,10 +67,10 @@ interface IUpgradeableBurnMintTokenPool_1_4 {
   function getAllowList() external view returns (address[] memory);
   function getAllowListEnabled() external view returns (bool);
   function getArmProxy() external view returns (address armProxy);
-  function getCurrentInboundIRateLimiterState(
+  function getCurrentInboundRateLimiterState(
     uint64 remoteChainSelector
   ) external view returns (IRateLimiter.TokenBucket memory);
-  function getCurrentOutboundIRateLimiterState(
+  function getCurrentOutboundRateLimiterState(
     uint64 remoteChainSelector
   ) external view returns (IRateLimiter.TokenBucket memory);
   function getProxyPool() external view returns (address proxyPool);

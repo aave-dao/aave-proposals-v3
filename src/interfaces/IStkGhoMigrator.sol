@@ -13,7 +13,7 @@ interface IStkGhoMigrator {
   function setClaimHelperPendingAdmin(address newPendingAdmin) external;
   function pause() external;
   function unpause() external;
-  function migrate() external;
+  function migrate() external returns (uint256, uint256);
   function owner() external view returns (address);
   function pendingOwner() external view returns (address);
   function guardian() external view returns (address);
