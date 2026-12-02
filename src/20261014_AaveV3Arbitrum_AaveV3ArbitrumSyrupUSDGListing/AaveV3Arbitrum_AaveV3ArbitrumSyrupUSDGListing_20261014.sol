@@ -22,7 +22,8 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
   // https://arbiscan.io/address/0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762
   address public constant syrupUSDG = 0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762;
   uint256 public constant syrupUSDG_SEED_AMOUNT = 150e6;
-  address public constant syrupUSDG_PRICE_FEED = 0x0000000000000000000000000000000000000000;
+  // https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6
+  address public constant syrupUSDG_PRICE_FEED = 0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6;
 
   function _preExecute() internal view override {
     require(
@@ -49,12 +50,12 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       assetSymbol: 'syrupUSDG',
       priceFeed: syrupUSDG_PRICE_FEED,
       enabledToBorrow: EngineFlags.DISABLED,
-      flashloanable: EngineFlags.DISABLED,
+      flashloanable: EngineFlags.ENABLED,
       ltv: 0,
       liqThreshold: 0,
       liqBonus: 0,
       reserveFactor: 20_00,
-      supplyCap: 10_000_000,
+      supplyCap: 20_000_000,
       borrowCap: 1,
       liqProtocolFee: 10_00,
       rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
@@ -90,7 +91,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       ltv: 90_00,
       liqThreshold: 92_00,
       liqBonus: 4_00,
-      label: 'syrupUSDG__USDCn_USDT_GHO_USDG',
+      label: 'syrupUSDG__Stablecoins',
       isolated: false,
       collaterals: collateralAssets_SyrupUSDG__USDCn_USDT_GHO_USDG,
       borrowables: borrowableAssets_SyrupUSDG__USDCn_USDT_GHO_USDG

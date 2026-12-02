@@ -3,7 +3,7 @@ pragma solidity ^0.8.0;
 
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {AaveV3Arbitrum, AaveV3ArbitrumAssets} from 'aave-address-book/AaveV3Arbitrum.sol';
-import {GovernanceV3Arbitrum} from 'aave-address-book/GovernanceV3Arbitrum.sol';
+import {ChainlinkArbitrum} from 'aave-address-book/ChainlinkArbitrum.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
@@ -11,29 +11,67 @@ import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/exten
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interfaces/IDefaultInterestRateStrategyV2.sol';
 import {Errors} from 'aave-v3-origin/contracts/protocol/libraries/helpers/Errors.sol';
+import {PercentageMath} from 'aave-v3-origin/contracts/protocol/libraries/math/PercentageMath.sol';
+import {WadRayMath} from 'aave-v3-origin/contracts/protocol/libraries/math/WadRayMath.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008} from '../20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol';
 import {AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014} from './AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014.sol';
 import {IPriceCapAdapter} from '../interfaces/IPriceCapAdapter.sol';
+import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
 
 /**
  * @dev Test for AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261014_AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014.t.sol -vv
  */
 contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is ProtocolV3TestBase {
-  string internal constant EMODE_LABEL = 'syrupUSDG__USDCn_USDT_GHO_USDG';
+  uint256 internal constant FORK_BLOCK = 528216026;
+  uint256 internal constant BPS_TO_RAY = WadRayMath.RAY / PercentageMath.PERCENTAGE_FACTOR;
+
+  string internal constant EXPECTED_EMODE_LABEL = 'syrupUSDG__Stablecoins';
+  // https://arbiscan.io/address/0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762
+  address internal constant EXPECTED_ASSET = 0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762;
+  string internal constant EXPECTED_SYMBOL = 'syrupUSDG';
+  uint256 internal constant EXPECTED_DECIMALS = 6;
+  uint256 internal constant EXPECTED_SEED_AMOUNT = 150e6;
+  uint256 internal constant EXPECTED_SUPPLY_CAP = 20_000_000;
+  uint256 internal constant EXPECTED_BORROW_CAP = 1;
+  uint256 internal constant EXPECTED_RESERVE_FACTOR = 20_00;
+  uint256 internal constant EXPECTED_LIQ_PROTOCOL_FEE = 10_00;
+  uint256 internal constant EXPECTED_OPTIMAL_USAGE_RATIO = 45_00;
+  uint256 internal constant EXPECTED_BASE_BORROW_RATE = 0;
+  uint256 internal constant EXPECTED_SLOPE_1 = 10_00;
+  uint256 internal constant EXPECTED_SLOPE_2 = 300_00;
+  uint256 internal constant EXPECTED_EMODE_LTV = 90_00;
+  uint256 internal constant EXPECTED_EMODE_LT = 92_00;
+  uint256 internal constant EXPECTED_EMODE_LB = 4_00;
+  uint256 internal constant EXPECTED_EXISTING_EMODE_COUNT = 10;
+
+  // https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6
+  address internal constant EXPECTED_PRICE_FEED = 0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6;
+  // https://arbiscan.io/address/0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D
+  address internal constant EXPECTED_BASE_FEED = 0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D;
+  // https://arbiscan.io/address/0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF
+  address internal constant EXPECTED_RATIO_PROVIDER = 0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF;
+  string internal constant EXPECTED_ORACLE_DESCRIPTION = 'Capped SyrupUSDG / USDG / USD';
+  uint256 internal constant EXPECTED_ORACLE_DECIMALS = 8;
+  uint256 internal constant EXPECTED_MIN_SNAPSHOT_DELAY = 7 days;
+  uint256 internal constant EXPECTED_MAX_YEARLY_GROWTH_PERCENT = 8_45;
+  uint256 internal constant EXPECTED_SNAPSHOT_RATIO = 1_019635407322790450;
+  uint256 internal constant EXPECTED_SNAPSHOT_TIMESTAMP = 1795104631;
+  int256 internal constant EXPECTED_USDG_PRICE_CAP = 1.04e8;
+  uint256 internal constant EXPECTED_MIN_PRICE_BPS = 102_00;
+  uint256 internal constant EXPECTED_MAX_PRICE_BPS = 103_00;
 
   AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 internal usdgListing;
   AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 514767348);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), FORK_BLOCK);
 
     // the syrupUSDG eMode lists USDG as borrowable, so the USDG listing payload executes first
     usdgListing = new AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008();
-    deal(usdgListing.USDG(), GovernanceV3Arbitrum.EXECUTOR_LVL_1, usdgListing.USDG_SEED_AMOUNT());
     GovV3Helpers.executePayload(vm, address(usdgListing));
 
     proposal = new AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014();
@@ -62,7 +100,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
 
   function test_revertsIfUSDGListingNotExecuted() public {
     // fork a clean state where the USDG listing payload has not run yet
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 514767348);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), FORK_BLOCK);
     AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 syrupListing = new AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014();
 
     vm.expectRevert(bytes('USDG_LISTING_NOT_EXECUTED'));
@@ -71,10 +109,10 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
 
   function test_dustBinHasSyrupUSDGFunds() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    address aTokenAddress = AaveV3Arbitrum.POOL.getReserveAToken(proposal.syrupUSDG());
+    address aTokenAddress = AaveV3Arbitrum.POOL.getReserveAToken(EXPECTED_ASSET);
     assertGe(
       IERC20(aTokenAddress).balanceOf(address(AaveV3Arbitrum.DUST_BIN)),
-      proposal.syrupUSDG_SEED_AMOUNT(),
+      EXPECTED_SEED_AMOUNT,
       'dust bin should hold at least the seeded asyrupUSDG amount'
     );
   }
@@ -82,51 +120,65 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   function test_liquidationProtocolFee() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     assertEq(
-      AaveV3Arbitrum.AAVE_PROTOCOL_DATA_PROVIDER.getLiquidationProtocolFee(proposal.syrupUSDG()),
-      10_00
+      AaveV3Arbitrum.AAVE_PROTOCOL_DATA_PROVIDER.getLiquidationProtocolFee(EXPECTED_ASSET),
+      EXPECTED_LIQ_PROTOCOL_FEE
     );
   }
 
   function test_priceFeed() public {
+    assertEq(
+      proposal.syrupUSDG_PRICE_FEED(),
+      EXPECTED_PRICE_FEED,
+      'payload price feed constant should match the AIP'
+    );
     GovV3Helpers.executePayload(vm, address(proposal));
-    address adapterAddress = 0x0000000000000000000000000000000000000000;
-    _validateAssetSourceOnOracle(
-      AaveV3Arbitrum.POOL_ADDRESSES_PROVIDER,
-      proposal.syrupUSDG(),
-      adapterAddress
-    );
-    assertEq(proposal.syrupUSDG_PRICE_FEED(), adapterAddress);
-
-    IPriceCapAdapter adapter = IPriceCapAdapter(adapterAddress);
-    assertEq(adapter.description(), 'Capped SyrupUSDG / USDG / USD');
     assertEq(
-      address(adapter.BASE_TO_USD_AGGREGATOR()),
-      0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D,
-      'base feed should be the Capped USDG / USD adapter'
+      AaveV3Arbitrum.ORACLE.getSourceOfAsset(EXPECTED_ASSET),
+      EXPECTED_PRICE_FEED,
+      'oracle source should be the AIP price feed'
     );
-    assertEq(
-      adapter.RATIO_PROVIDER(),
-      0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF,
-      'ratio provider should be the Chainlink syrupUSDG / USDG exchange rate feed'
-    );
-    assertEq(adapter.decimals(), 8);
 
-    uint256 price = AaveV3Arbitrum.ORACLE.getAssetPrice(proposal.syrupUSDG());
-    assertGe(price, 1.005e8, 'syrupUSDG price is implausibly low');
-    assertLe(price, 1.025e8, 'syrupUSDG price is implausibly high');
+    IPriceCapAdapter adapter = IPriceCapAdapter(EXPECTED_PRICE_FEED);
+    assertEq(adapter.description(), EXPECTED_ORACLE_DESCRIPTION);
+    assertEq(address(adapter.ACL_MANAGER()), address(AaveV3Arbitrum.ACL_MANAGER));
+    assertEq(address(adapter.BASE_TO_USD_AGGREGATOR()), EXPECTED_BASE_FEED);
+    assertEq(adapter.RATIO_PROVIDER(), EXPECTED_RATIO_PROVIDER);
+    assertEq(adapter.decimals(), EXPECTED_ORACLE_DECIMALS);
+    assertEq(adapter.MINIMUM_SNAPSHOT_DELAY(), EXPECTED_MIN_SNAPSHOT_DELAY);
+    assertEq(adapter.getMaxYearlyGrowthRatePercent(), EXPECTED_MAX_YEARLY_GROWTH_PERCENT);
+    assertEq(adapter.getSnapshotRatio(), EXPECTED_SNAPSHOT_RATIO);
+    assertEq(adapter.getSnapshotTimestamp(), EXPECTED_SNAPSHOT_TIMESTAMP);
+    assertFalse(adapter.isCapped());
+
+    IPriceCapAdapterStable baseFeed = IPriceCapAdapterStable(EXPECTED_BASE_FEED);
+    assertEq(baseFeed.getPriceCap(), EXPECTED_USDG_PRICE_CAP, 'USDG price cap');
+    assertEq(baseFeed.ASSET_TO_USD_AGGREGATOR(), ChainlinkArbitrum.USDG__USD);
+
+    uint256 price = AaveV3Arbitrum.ORACLE.getAssetPrice(EXPECTED_ASSET);
+    uint256 par = AaveV3Arbitrum.ORACLE.BASE_CURRENCY_UNIT();
+    assertGe(
+      price,
+      PercentageMath.percentMul(par, EXPECTED_MIN_PRICE_BPS),
+      'syrupUSDG price is implausibly low'
+    );
+    assertLe(
+      price,
+      PercentageMath.percentMul(par, EXPECTED_MAX_PRICE_BPS),
+      'syrupUSDG price is implausibly high'
+    );
   }
 
   function test_rates() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     _validateInterestRateStrategy(
-      proposal.syrupUSDG(),
-      AaveV3Arbitrum.POOL.getReserveData(proposal.syrupUSDG()).interestRateStrategyAddress,
+      EXPECTED_ASSET,
+      AaveV3Arbitrum.POOL.getReserveData(EXPECTED_ASSET).interestRateStrategyAddress,
       AaveV3Arbitrum.POOL.RESERVE_INTEREST_RATE_STRATEGY(),
       IDefaultInterestRateStrategyV2.InterestRateDataRay({
-        optimalUsageRatio: 0.45e27,
-        baseVariableBorrowRate: 0,
-        variableRateSlope1: 0.1e27,
-        variableRateSlope2: 3e27
+        optimalUsageRatio: EXPECTED_OPTIMAL_USAGE_RATIO * BPS_TO_RAY,
+        baseVariableBorrowRate: EXPECTED_BASE_BORROW_RATE * BPS_TO_RAY,
+        variableRateSlope1: EXPECTED_SLOPE_1 * BPS_TO_RAY,
+        variableRateSlope2: EXPECTED_SLOPE_2 * BPS_TO_RAY
       })
     );
   }
@@ -136,55 +188,64 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
 
     listings[0] = ExpectedListing({
       listing: IAaveV3ConfigEngine.Listing({
-        asset: 0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762,
-        assetSymbol: 'syrupUSDG',
-        priceFeed: 0x0000000000000000000000000000000000000000,
+        asset: EXPECTED_ASSET,
+        assetSymbol: EXPECTED_SYMBOL,
+        priceFeed: EXPECTED_PRICE_FEED,
         enabledToBorrow: EngineFlags.DISABLED,
-        flashloanable: EngineFlags.DISABLED,
+        flashloanable: EngineFlags.ENABLED,
         ltv: 0,
         liqThreshold: 0,
         liqBonus: 0,
-        reserveFactor: 20_00,
-        supplyCap: 10_000_000,
-        borrowCap: 1,
-        liqProtocolFee: 10_00,
+        reserveFactor: EXPECTED_RESERVE_FACTOR,
+        supplyCap: EXPECTED_SUPPLY_CAP,
+        borrowCap: EXPECTED_BORROW_CAP,
+        liqProtocolFee: EXPECTED_LIQ_PROTOCOL_FEE,
         rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
-          optimalUsageRatio: 45_00,
-          baseVariableBorrowRate: 0,
-          variableRateSlope1: 10_00,
-          variableRateSlope2: 300_00
+          optimalUsageRatio: EXPECTED_OPTIMAL_USAGE_RATIO,
+          baseVariableBorrowRate: EXPECTED_BASE_BORROW_RATE,
+          variableRateSlope1: EXPECTED_SLOPE_1,
+          variableRateSlope2: EXPECTED_SLOPE_2
         })
       }),
-      decimals: 6
+      decimals: EXPECTED_DECIMALS
     });
+  }
+
+  function _expectedBorrowables() internal pure returns (address[] memory borrowables) {
+    borrowables = new address[](4);
+    borrowables[0] = AaveV3ArbitrumAssets.USDCn_UNDERLYING;
+    borrowables[1] = AaveV3ArbitrumAssets.USDT_UNDERLYING;
+    borrowables[2] = AaveV3ArbitrumAssets.GHO_UNDERLYING;
+    // https://arbiscan.io/address/0x004B506865409877C9fA29bfb1ebA929984B9bbC
+    borrowables[3] = 0x004B506865409877C9fA29bfb1ebA929984B9bbC;
   }
 
   function test_eModeConfiguration() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    uint8 eModeId = _findEModeCategoryId(EMODE_LABEL);
-    _assertEModeCollateralConfig({
-      id: eModeId,
-      ltv: 90_00,
-      liquidationThreshold: 92_00,
-      liquidationBonus: 100_00 + 4_00,
-      isolated: false
-    });
-
+    uint8 eModeId = _findEModeCategoryId(EXPECTED_EMODE_LABEL);
     address[] memory collaterals = new address[](1);
-    collaterals[0] = proposal.syrupUSDG();
-    assertEq(AaveV3Arbitrum.POOL.getEModeCategoryCollateralBitmap(eModeId), _toBitmap(collaterals));
-
-    address[] memory borrowables = new address[](4);
-    borrowables[0] = AaveV3ArbitrumAssets.USDCn_UNDERLYING;
-    borrowables[1] = AaveV3ArbitrumAssets.USDT_UNDERLYING;
-    borrowables[2] = AaveV3ArbitrumAssets.GHO_UNDERLYING;
-    borrowables[3] = proposal.USDG();
-    assertEq(AaveV3Arbitrum.POOL.getEModeCategoryBorrowableBitmap(eModeId), _toBitmap(borrowables));
+    collaterals[0] = EXPECTED_ASSET;
+    _validateEmodeCategory(
+      AaveV3Arbitrum.POOL_ADDRESSES_PROVIDER,
+      eModeId,
+      DataTypes.EModeCategory({
+        ltv: uint16(EXPECTED_EMODE_LTV),
+        liquidationThreshold: uint16(EXPECTED_EMODE_LT),
+        liquidationBonus: uint16(PercentageMath.PERCENTAGE_FACTOR + EXPECTED_EMODE_LB),
+        collateralBitmap: _toBitmap(collaterals),
+        isolated: false,
+        label: EXPECTED_EMODE_LABEL,
+        borrowableBitmap: _toBitmap(_expectedBorrowables()),
+        ltvzeroBitmap: 0
+      })
+    );
+    assertFalse(AaveV3Arbitrum.POOL.getIsEModeCategoryIsolated(eModeId));
+    assertEq(AaveV3Arbitrum.POOL.getEModeCategoryLtvzeroBitmap(eModeId), 0);
   }
 
   function test_existingEModesUnchanged() public {
     EModeSnapshot[] memory before_ = _snapshotAllEModes();
-    assertEq(before_.length, 10, 'Arbitrum has ten eModes before the listing');
+    assertEq(before_.length, EXPECTED_EXISTING_EMODE_COUNT);
 
     GovV3Helpers.executePayload(vm, address(proposal));
 
@@ -195,17 +256,21 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
         before_[i].borrowableBitmap,
         'borrowable bitmap should not change'
       );
+      assertEq(
+        AaveV3Arbitrum.POOL.getEModeCategoryLtvzeroBitmap(before_[i].id),
+        before_[i].ltvzeroBitmap,
+        'ltvzero bitmap should not change'
+      );
     }
     assertEq(_snapshotAllEModes().length, before_.length + 1, 'only one eMode should be created');
   }
 
   function test_eMode_supplyAndBorrow() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    _supplyAndBorrowInEMode(
-      EMODE_LABEL,
-      proposal.syrupUSDG(),
-      AaveV3ArbitrumAssets.USDCn_UNDERLYING
-    );
+    address[] memory borrowables = _expectedBorrowables();
+    for (uint256 i = 0; i < borrowables.length; i++) {
+      _supplyAndBorrowInEMode(EXPECTED_EMODE_LABEL, EXPECTED_ASSET, borrowables[i]);
+    }
   }
 
   function test_syrupUSDGBorrowWithoutEModeReverts() public {
@@ -223,9 +288,8 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     );
     AaveV3Arbitrum.POOL.supply(AaveV3ArbitrumAssets.USDCn_UNDERLYING, supplyAmount, user, 0);
 
-    address syrupUSDG = proposal.syrupUSDG();
     vm.expectRevert(abi.encodeWithSelector(Errors.BorrowingNotEnabled.selector));
-    AaveV3Arbitrum.POOL.borrow(syrupUSDG, 1, 2, 0, user);
+    AaveV3Arbitrum.POOL.borrow(EXPECTED_ASSET, 1, 2, 0, user);
     vm.stopPrank();
   }
 
@@ -233,17 +297,16 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     GovV3Helpers.executePayload(vm, address(proposal));
 
     address user = makeAddr('borrowSyrupUSDGInEModeUser');
-    address syrupUSDG = proposal.syrupUSDG();
-    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(syrupUSDG).decimals();
-    deal(syrupUSDG, user, supplyAmount);
+    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(EXPECTED_ASSET).decimals();
+    deal(EXPECTED_ASSET, user, supplyAmount);
 
     vm.startPrank(user);
-    AaveV3Arbitrum.POOL.setUserEMode(_findEModeCategoryId(EMODE_LABEL));
-    IERC20(syrupUSDG).approve(address(AaveV3Arbitrum.POOL), supplyAmount);
-    AaveV3Arbitrum.POOL.supply(syrupUSDG, supplyAmount, user, 0);
+    AaveV3Arbitrum.POOL.setUserEMode(_findEModeCategoryId(EXPECTED_EMODE_LABEL));
+    IERC20(EXPECTED_ASSET).approve(address(AaveV3Arbitrum.POOL), supplyAmount);
+    AaveV3Arbitrum.POOL.supply(EXPECTED_ASSET, supplyAmount, user, 0);
 
     vm.expectRevert(abi.encodeWithSelector(Errors.NotBorrowableInEMode.selector));
-    AaveV3Arbitrum.POOL.borrow(syrupUSDG, 1, 2, 0, user);
+    AaveV3Arbitrum.POOL.borrow(EXPECTED_ASSET, 1, 2, 0, user);
     vm.stopPrank();
   }
 
@@ -251,12 +314,12 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     GovV3Helpers.executePayload(vm, address(proposal));
 
     address user = makeAddr('borrowWithoutEModeUser');
-    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(proposal.syrupUSDG()).decimals();
-    deal(proposal.syrupUSDG(), user, supplyAmount);
+    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(EXPECTED_ASSET).decimals();
+    deal(EXPECTED_ASSET, user, supplyAmount);
 
     vm.startPrank(user);
-    IERC20(proposal.syrupUSDG()).approve(address(AaveV3Arbitrum.POOL), supplyAmount);
-    AaveV3Arbitrum.POOL.supply(proposal.syrupUSDG(), supplyAmount, user, 0);
+    IERC20(EXPECTED_ASSET).approve(address(AaveV3Arbitrum.POOL), supplyAmount);
+    AaveV3Arbitrum.POOL.supply(EXPECTED_ASSET, supplyAmount, user, 0);
 
     (, , uint256 availableBorrowsBase, , uint256 ltv, ) = AaveV3Arbitrum.POOL.getUserAccountData(
       user
@@ -276,6 +339,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     bool isolated;
     uint128 collateralBitmap;
     uint128 borrowableBitmap;
+    uint128 ltvzeroBitmap;
   }
 
   function _snapshotEMode(uint8 id) internal view returns (EModeSnapshot memory snap) {
@@ -285,6 +349,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     snap.isolated = AaveV3Arbitrum.POOL.getIsEModeCategoryIsolated(id);
     snap.collateralBitmap = AaveV3Arbitrum.POOL.getEModeCategoryCollateralBitmap(id);
     snap.borrowableBitmap = AaveV3Arbitrum.POOL.getEModeCategoryBorrowableBitmap(id);
+    snap.ltvzeroBitmap = AaveV3Arbitrum.POOL.getEModeCategoryLtvzeroBitmap(id);
   }
 
   function _snapshotAllEModes() internal view returns (EModeSnapshot[] memory snaps) {

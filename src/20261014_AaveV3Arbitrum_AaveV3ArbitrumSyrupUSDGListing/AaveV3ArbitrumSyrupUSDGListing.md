@@ -6,7 +6,7 @@ discussions: "https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusd
 
 ## Simple Summary
 
-This publication proposes onboarding syrupUSDG to Aave V3 Arbitrum. It would be collateral only inside a new E-Mode for borrowing stablecoins, and it would not be collateral outside that E-Mode. Input from the Risk and Technical Service Providers is requested.
+This publication proposes onboarding syrupUSDG to Aave V3 Arbitrum. It would be collateral only inside a new E-Mode for borrowing stablecoins, and it would not be collateral outside that E-Mode.
 
 ## Motivation
 
@@ -18,25 +18,13 @@ The token is an ERC-4626 vault on Ethereum. Chainlink CCIP bridges it to Robinho
 
 ### Supply and Adoption
 
-Since supply started growing in late June 2026, syrupUSDG has reached 213.3M tokens across three chains:
-
-- Robinhood Chain: 137.9M (65%)
-- Ethereum: 51.5M (24%)
-- Arbitrum: 24.0M (11%)
-
-Supply has grown steadily, from about 90M in early July to over 200M by October.
+Arbitrum holds 128.79M of syrupUSDG's 282.14M total supply (45.65%).
 
 Arbitrum is the newest deployment. The token contract went live on 10 Sep 2026, but bridged supply only started in early October. It then grew from under 0.5M on 5 Oct to 24.0M by 13 Oct. Most of that supply on Arbitrum is used as collateral on Morpho.
-
-!_syrupUSDG Supply by Chain_
-
-_syrupUSDG Supply by Chain_
 
 ### Yield Profile
 
 syrupUSDG's yield has been stable since it began accruing on 26 Jun 2026. The trailing 30-day APY has stayed in a narrow ~4.7%–5.4% range.
-
-!syrupusdg_apy_v3.png
 
 Daily APY has a mean of 5.00%, a median of 5.01% and a standard deviation of 0.39pp over 97 days.
 
@@ -46,11 +34,9 @@ Because the yield is predictable and stable, syrupUSDG suits a stablecoin carry 
 
 The USDG Maple lends from the syrupUSDG pool goes mainly to institutional borrowers, against overcollateralized loans. Historically most of the book has been BTC-backed, now $164.4M of BTC collateral. Since mid-September Maple has also issued ETH-backed loans, now $30.6M of ETH collateral.
 
-!syrupusdg_collateral_value_v4.png
-
 As of 13 Oct 2026, the BTC- and ETH-backed loans total $105.2M of principal, secured by $195.6M of collateral. That is an average collateralization level of about 186%.
 
-The pool also holds about $40M of intercompany loans. About $35M funds minting syrupUSDC and $5M funds syrupUSDT. Maple puts syrupUSDG's excess liquidity to work in its other Syrup products, so syrupUSDG holders are also indirectly exposed to syrupUSDC and syrupUSDT.
+As of Ethereum block 26512262, the pool has $19.135M of principal outstanding on an intercompany loan ([`0xb695276a16b7315facf6a7bcf02702338de76fed`](https://etherscan.io/address/0xb695276a16b7315facf6a7bcf02702338de76fed)) to Maple wallet [`0xBE8F87F2B59E59D13588BBA448036E2688C57C27`](https://etherscan.io/address/0xBE8F87F2B59E59D13588BBA448036E2688C57C27). Repayment of that loan is a launch condition, see [Launch Conditions](#launch-conditions).
 
 ### Value Proposition
 
@@ -60,45 +46,52 @@ This listing creates stable, sticky borrowing demand for Arbitrum's stablecoin r
 
 syrupUSDG also has local liquidity on Arbitrum: a syrupUSDG/USDG Uniswap v4 pool with $1M of liquidity, created on 2 Oct 2026. That makes it easier for borrowers to enter and exit positions and for liquidators to close positions.
 
+## Launch Conditions
+
+LlamaRisk supports this listing once both are met before the AIP executes:
+
+1. The intercompany loan [`0xb695276a16b7315facf6a7bcf02702338de76fed`](https://etherscan.io/address/0xb695276a16b7315facf6a7bcf02702338de76fed) (syrupUSDG to Maple wallet [`0xBE8F87F2B59E59D13588BBA448036E2688C57C27`](https://etherscan.io/address/0xBE8F87F2B59E59D13588BBA448036E2688C57C27)) is repaid and its contract closed.
+2. Maple commits in writing that no syrup pool lends to, or holds capital funded by, another Maple pool while syrup assets are listed on Aave.
+
 ## Specification
 
 **Asset Details**
 
-| Field                        | Value                                                  |
-| ---------------------------- | ------------------------------------------------------ |
-| Asset                        | syrupUSDG                                              |
-| Network                      | Arbitrum                                               |
-| syrupUSDG Address (Arbitrum) | `0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762`           |
-| Token Standard               | ERC-4626 vault on Ethereum, bridged via Chainlink CCIP |
+| Field                        | Value                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Asset                        | syrupUSDG                                                                                                              |
+| Network                      | Arbitrum                                                                                                               |
+| syrupUSDG Address (Arbitrum) | [`0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762`](https://arbiscan.io/address/0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762) |
+| Token Standard               | ERC-4626 vault on Ethereum, bridged via Chainlink CCIP                                                                 |
 
 **Proposed Market Configuration**
 
-We propose the following initial configuration for syrupUSDG, subject to final recommendations from Aave's Risk Service Providers.
+The configuration below follows LlamaRisk's recommendation of 27 Nov 2026.
 
-| Parameter                | Value                   |
-| ------------------------ | ----------------------- |
-| Asset                    | syrupUSDG               |
-| Isolation Mode           | No                      |
-| Borrowable               | No                      |
-| Collateral Enabled       | No                      |
-| Supply Cap               | 10,000,000              |
-| Borrow Cap               | -                       |
-| Debt Ceiling             | -                       |
-| LTV                      | -                       |
-| LT                       | -                       |
-| Liquidation Bonus        | -                       |
-| Liquidation Protocol Fee | 10%                     |
-| Flashloanable            | No                      |
-| Variable Base            | -                       |
-| Variable Slope 1         | -                       |
-| Variable Slope 2         | -                       |
-| Uoptimal                 | -                       |
-| Reserve Factor           | -                       |
-| E Mode Category          | syrupUSDG / Stablecoins |
+| Parameter                | Value                    |
+| ------------------------ | ------------------------ |
+| Asset                    | syrupUSDG                |
+| Isolation Mode           | No                       |
+| Borrowable               | No                       |
+| Collateral Enabled       | No                       |
+| Supply Cap               | 20,000,000               |
+| Borrow Cap               | 1                        |
+| Debt Ceiling             | -                        |
+| LTV                      | 0%                       |
+| LT                       | 0%                       |
+| Liquidation Bonus        | 0%                       |
+| Liquidation Protocol Fee | 10%                      |
+| Flashloanable            | Yes                      |
+| Variable Base            | 0%                       |
+| Variable Slope 1         | 10%                      |
+| Variable Slope 2         | 300%                     |
+| Uoptimal                 | 45%                      |
+| Reserve Factor           | 20%                      |
+| E Mode Category          | syrupUSDG\_\_Stablecoins |
 
 **E-Mode Configuration**
 
-E-Mode: syrupUSDG / Stablecoins
+E-Mode: syrupUSDG\_\_Stablecoins
 
 | Parameter             | syrupUSDG | USDC | USD₮0 | GHO | USDG\* |
 | --------------------- | --------- | ---- | ----- | --- | ------ |
@@ -118,21 +111,29 @@ The adapter has two components, both based on Chainlink feeds already live on Ar
 
 **USDG/USD price**
 
-A Chainlink USDG/USD feed is live on Arbitrum at `0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c`. The ongoing USDG Arbitrum listing proposal prices USDG with this feed through a Capped USDG/USD adapter with a 1.04 price cap, matching other Aave instances. We propose using that adapter as the base price feed.
+A Chainlink USDG/USD feed is live on Arbitrum at [`0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c`](https://arbiscan.io/address/0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c). The ongoing USDG Arbitrum listing proposal prices USDG with this feed through a Capped USDG/USD adapter ([`0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D`](https://arbiscan.io/address/0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D)) with a 1.04 price cap, matching other Aave instances. We propose using that adapter as the base price feed.
 
 **syrupUSDG/USDG exchange rate**
 
-A Chainlink syrupUSDG/USDG Exchange Rate feed is live on Arbitrum at `0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`. It relays the exchange rate from the syrupUSDG vault on Ethereum.
+A Chainlink syrupUSDG/USDG Exchange Rate feed is live on Arbitrum at [`0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`](https://arbiscan.io/address/0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF). It relays the exchange rate from the syrupUSDG vault on Ethereum.
 
-| Parameter                   | Value                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------- |
-| Oracle                      | Dynamic CAPO Adapter (TBD, pending deployment)                                        |
-| Base Price Feed             | Capped USDG/USD (TBD, deployed with the USDG Arbitrum listing)                        |
-| Ratio Provider              | Chainlink syrupUSDG/USDG Exchange Rate (`0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`) |
-| maxYearlyRatioGrowthPercent | TBD (Risk Service Provider)                                                           |
-| MINIMUM_SNAPSHOT_DELAY      | TBD (Risk Service Provider)                                                           |
+| Parameter                   | Value                                                                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oracle                      | Dynamic CAPO Adapter ([`0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6`](https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6))                   |
+| Base Price Feed             | Capped USDG/USD ([`0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D`](https://arbiscan.io/address/0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D))                        |
+| Ratio Provider              | Chainlink syrupUSDG/USDG Exchange Rate ([`0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`](https://arbiscan.io/address/0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF)) |
+| maxYearlyRatioGrowthPercent | 8.45%                                                                                                                                                           |
+| MINIMUM_SNAPSHOT_DELAY      | 7 days                                                                                                                                                          |
+| snapshotRatio               | 1019635407322790450                                                                                                                                             |
+| snapshotTimestamp           | 1795104631 (November 19, 2026)                                                                                                                                  |
 
-The CAPO parameters will be set by the Risk Service Providers. The final oracle contracts and configuration remain subject to confirmation by Aave's Risk and Technical Service Providers.
+## Disclaimer
+
+TokenLogic is an active service provider to the Aave DAO, the beneficiary of stream 100086 and the KPI as outlined in this [publication](https://governance.aave.com/t/arfc-service-provider-compensation-reform-for-v4-alignment/23246). The scope of this engagement is available via this forum [proposal](https://governance.aave.com/t/arfc-tokenlogic-phase-ii-extension/24846).
+
+TokenLogic supports and maintains an independent [delegate voting platform](https://governance.aave.com/t/tokenlogic-delegate-platform/12516) within the Aave community.
+
+TokenLogic and associated entities have no undisclosed material conflicts of interest at the time of submission.
 
 ## **Next Steps**
 
