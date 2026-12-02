@@ -24,7 +24,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('xlayer'), 73147962);
+    vm.createSelectFork(vm.rpcUrl('xlayer'), 77446571);
     proposal = new AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016();
   }
 
@@ -69,7 +69,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
 
   function test_priceFeed() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    address adapterAddress = 0x0000000000000000000000000000000000000000;
+    address adapterAddress = 0x728468E6972A72d36Fd5B998A09748CA8C699025;
     _validateAssetSourceOnOracle(
       AaveV3XLayer.POOL_ADDRESSES_PROVIDER,
       proposal.syrupUSDC(),
@@ -116,16 +116,16 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
 
     listings[0] = ExpectedListing({
       listing: IAaveV3ConfigEngine.Listing({
-        asset: 0x0000000000000000000000000000000000000000,
+        asset: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f,
         assetSymbol: 'syrupUSDC',
-        priceFeed: 0x0000000000000000000000000000000000000000,
+        priceFeed: 0x728468E6972A72d36Fd5B998A09748CA8C699025,
         enabledToBorrow: EngineFlags.DISABLED,
-        flashloanable: EngineFlags.DISABLED,
+        flashloanable: EngineFlags.ENABLED,
         ltv: 0,
         liqThreshold: 0,
         liqBonus: 0,
         reserveFactor: 20_00,
-        supplyCap: 20_000_000,
+        supplyCap: 50_000_000,
         borrowCap: 1,
         liqProtocolFee: 10_00,
         rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
