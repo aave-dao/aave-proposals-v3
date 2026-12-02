@@ -41,16 +41,15 @@ async function fetchListing(market: MarketIdentifier): Promise<Listing> {
     console.log(e);
   }
   const decimals = await erc20.read.decimals();
+  const onchainSymbol =
+    symbol ?? (await stringPrompt({message: 'Enter the onchain symbol', required: true}));
   const assetSymbol = toSolidityIdentifier(
     await stringPrompt({
       message: 'Enter the asset symbol',
       required: true,
-      defaultValue: symbol,
+      defaultValue: toSolidityIdentifier(onchainSymbol),
     }),
   );
-
-  const onchainSymbol =
-    symbol ?? (await stringPrompt({message: 'Enter the onchain symbol', required: true}));
 
   return {
     assetSymbol,
