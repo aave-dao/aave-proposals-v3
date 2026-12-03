@@ -34,12 +34,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
 
   function _postExecute() internal override {
     IERC20(syrupUSDG).forceApprove(address(AaveV3Arbitrum.POOL), syrupUSDG_SEED_AMOUNT);
-    AaveV3Arbitrum.POOL.supply(
-      syrupUSDG,
-      syrupUSDG_SEED_AMOUNT,
-      address(AaveV3Arbitrum.DUST_BIN),
-      0
-    );
+    AaveV3Arbitrum.POOL.supply(syrupUSDG, syrupUSDG_SEED_AMOUNT, AaveV3Arbitrum.DUST_BIN, 0);
   }
 
   function newListings() public pure override returns (IAaveV3ConfigEngine.Listing[] memory) {
@@ -54,7 +49,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       ltv: 0,
       liqThreshold: 0,
       liqBonus: 0,
-      reserveFactor: 20_00,
+      reserveFactor: 50_00,
       supplyCap: 20_000_000,
       borrowCap: 1,
       liqProtocolFee: 10_00,
