@@ -4,13 +4,13 @@ author: "@TokenLogic"
 discussions: https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc-x-layer/25855
 ---
 
-Update, 1 December 2026: We updated the market and oracle parameters to reflect [LlamaRisk’s recommendations](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc-x-layer/25855/2). In its [30 November addendum](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc-x-layer/25855/3), LlamaRisk confirmed that Maple met all three conditions and supports listing syrupUSDC on Aave V3 X Layer. The original market data and loan book figures are from October 2026.
-
 ## Simple Summary
 
 This publication proposes onboarding syrupUSDC to Aave V3 X Layer as collateral only in a new stablecoin-borrowing E-Mode, not outside it. Input from the Risk and Technical Service Providers is requested.
 
 ## Motivation
+
+Update, 1 December 2026: We updated the market and oracle parameters to reflect [LlamaRisk’s recommendations](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc-x-layer/25855/2). In its [30 November addendum](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc-x-layer/25855/3), LlamaRisk confirmed that Maple met all three conditions and supports listing syrupUSDC on Aave V3 X Layer. The original market data and loan book figures are from October 2026.
 
 ## **syrupUSDC**
 
@@ -60,12 +60,12 @@ Maple seeded a [USDC/syrupUSDC pool on Uniswap v4](https://app.uniswap.org/explo
 
 ## **Asset Details**
 
-| Field                       | Value                                                  |
-| --------------------------- | ------------------------------------------------------ |
-| Asset                       | syrupUSDC                                              |
-| Network                     | X Layer                                                |
-| syrupUSDC Address (X Layer) | `0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f`           |
-| Token Standard              | ERC-4626 vault on Ethereum, bridged via Chainlink CCIP |
+| Field                       | Value                                                                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Asset                       | syrupUSDC                                                                                                                        |
+| Network                     | X Layer                                                                                                                          |
+| syrupUSDC Address (X Layer) | [`0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f`](https://www.oklink.com/xlayer/address/0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f) |
+| Token Standard              | ERC-4626 vault on Ethereum, bridged via Chainlink CCIP                                                                           |
 
 ### **Proposed Market Configuration**
 
@@ -113,21 +113,21 @@ The adapter has two components:
 
 **USDC/USD price**
 
-A Chainlink USDC/USD feed is live on X Layer at `0xB8a08c178D96C315FbFB5661ABD208477391BC40`. Aave V3 X Layer already uses it for the USDC reserve, through the Capped USDC/USD adapter `0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC` with a 1.04 price cap. We propose reusing that adapter as the base price feed.
+A Chainlink USDC/USD feed is live on X Layer at [`0xB8a08c178D96C315FbFB5661ABD208477391BC40`](https://www.oklink.com/xlayer/address/0xB8a08c178D96C315FbFB5661ABD208477391BC40). Aave V3 X Layer already uses it for the USDC reserve, through the Capped USDC/USD adapter [`0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC`](https://www.oklink.com/xlayer/address/0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC) with a 1.04 price cap. We propose reusing that adapter as the base price feed.
 
 ### syrupUSDC/USDC exchange rate
 
-A Chainlink syrupUSDC/USDC Exchange Rate feed is live on X Layer at `0x04c00259887Cc94764DF190c8D3663c765618204`. It relays the exchange rate from the syrupUSDC vault on Ethereum.
+A Chainlink syrupUSDC/USDC Exchange Rate feed is live on X Layer at [`0x04c00259887Cc94764DF190c8D3663c765618204`](https://www.oklink.com/xlayer/address/0x04c00259887Cc94764DF190c8D3663c765618204). It relays the exchange rate from the syrupUSDC vault on Ethereum.
 
-| Parameter                     | Value                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Oracle                        | Dynamic CAPO Adapter ([`0x728468E6972A72d36Fd5B998A09748CA8C699025`](https://www.oklink.com/xlayer/address/0x728468E6972A72d36Fd5B998A09748CA8C699025)) |
-| Base Price Feed               | Capped USDC/USD (`0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC`, price cap 1.04 USD)                                                                      |
-| Ratio Provider                | Chainlink syrupUSDC/USDC Exchange Rate (`0x04c00259887Cc94764DF190c8D3663c765618204`)                                                                   |
-| `maxYearlyRatioGrowthPercent` | 8.05%                                                                                                                                                   |
-| `MINIMUM_SNAPSHOT_DELAY`      | 7 days                                                                                                                                                  |
-| `snapshotRatio`               | 1193754836047506488                                                                                                                                     |
-| `snapshotTimestamp`           | 1795030933                                                                                                                                              |
+| Parameter                     | Value                                                                                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oracle                        | Dynamic CAPO Adapter ([`0x728468E6972A72d36Fd5B998A09748CA8C699025`](https://www.oklink.com/xlayer/address/0x728468E6972A72d36Fd5B998A09748CA8C699025))                   |
+| Base Price Feed               | Capped USDC/USD ([`0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC`](https://www.oklink.com/xlayer/address/0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC), price cap 1.04 USD)    |
+| Ratio Provider                | Chainlink syrupUSDC/USDC Exchange Rate ([`0x04c00259887Cc94764DF190c8D3663c765618204`](https://www.oklink.com/xlayer/address/0x04c00259887Cc94764DF190c8D3663c765618204)) |
+| `maxYearlyRatioGrowthPercent` | 8.05%                                                                                                                                                                     |
+| `MINIMUM_SNAPSHOT_DELAY`      | 7 days                                                                                                                                                                    |
+| `snapshotRatio`               | 1193754836047506488                                                                                                                                                       |
+| `snapshotTimestamp`           | 1795030933                                                                                                                                                                |
 
 ## **Next Steps**
 
