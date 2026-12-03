@@ -19,7 +19,7 @@ import {AaveV3Ethereum_RepositioningAaveV3CoreAroundEstablishedLiquidCollateral_
 contract AaveV3Ethereum_RepositioningAaveV3CoreAroundEstablishedLiquidCollateral_20261119_Test is
   ProtocolV3TestBase
 {
-  uint8 internal constant RSETH_EMODE = AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx;
+  uint8 internal constant RSETH_EMODE = AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx;
   uint8 internal constant ETH_EMODE =
     AaveV3EthereumEModes.WETH_wstETH_cbETH_rETH_weETH_osETH_ETHx__WETH;
 
