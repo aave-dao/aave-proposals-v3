@@ -4,13 +4,13 @@ author: "@TokenLogic"
 discussions: "https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851"
 ---
 
-Update, 1 December 2026: We updated the market and oracle parameters to reflect [LlamaRisk’s recommendations](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851/2). In its [30 November addendum](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851/3), LlamaRisk confirmed that Maple met both conditions and supports listing syrupUSDG once USDG is listed on Aave V3 Arbitrum. The market data and loan book figures below are as of October 2026.
-
 ## Simple Summary
 
 TokenLogic proposes onboarding syrupUSDG to Aave V3 Arbitrum as collateral only within a new stablecoin-borrowing E-Mode. Input from the Risk and Technical Service Providers is requested.
 
 ## Motivation
+
+Update, 1 December 2026: We updated the market and oracle parameters to reflect [LlamaRisk’s recommendations](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851/2). In its [30 November addendum](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851/3), LlamaRisk confirmed that Maple met both conditions and supports listing syrupUSDG once USDG is listed on Aave V3 Arbitrum. The market data and loan book figures below are as of October 2026.
 
 ## **syrupUSDG**
 
@@ -56,12 +56,12 @@ syrupUSDG also has local liquidity on Arbitrum: a syrupUSDG/USDG Uniswap v4 pool
 
 ## **Asset Details**
 
-| Field                        | Value                                                  |
-| ---------------------------- | ------------------------------------------------------ |
-| Asset                        | syrupUSDG                                              |
-| Network                      | Arbitrum                                               |
-| syrupUSDG Address (Arbitrum) | `0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762`           |
-| Token Standard               | ERC-4626 vault on Ethereum, bridged via Chainlink CCIP |
+| Field                        | Value                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Asset                        | syrupUSDG                                                                                                              |
+| Network                      | Arbitrum                                                                                                               |
+| syrupUSDG Address (Arbitrum) | [`0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762`](https://arbiscan.io/address/0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762) |
+| Token Standard               | ERC-4626 vault on Ethereum, bridged via Chainlink CCIP                                                                 |
 
 ### **Proposed Market Configuration**
 
@@ -111,21 +111,21 @@ The adapter has two components, both based on Chainlink feeds already live on Ar
 
 ### **USDG/USD price**
 
-Chainlink USDG/USD feed is live on Arbitrum at `0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c`. The ongoing USDG Arbitrum listing proposal prices USDG with this feed through a Capped USDG/USD adapter with a 1.04 price cap, matching other Aave instances. We propose using that adapter as the base price feed.
+Chainlink USDG/USD feed is live on Arbitrum at [`0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c`](https://arbiscan.io/address/0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c). The ongoing USDG Arbitrum listing proposal prices USDG with this feed through a Capped USDG/USD adapter with a 1.04 price cap, matching other Aave instances. We propose using that adapter as the base price feed.
 
 ### **syrupUSDG/USDG exchange rate**
 
-Chainlink syrupUSDG/USDG Exchange Rate feed is live on Arbitrum at `0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`. It relays the exchange rate from the syrupUSDG vault on Ethereum.
+Chainlink syrupUSDG/USDG Exchange Rate feed is live on Arbitrum at [`0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`](https://arbiscan.io/address/0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF). It relays the exchange rate from the syrupUSDG vault on Ethereum.
 
-| Parameter                   | Value                                                                                                                                         |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Oracle                      | Dynamic CAPO Adapter ([`0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6`](https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6)) |
-| Base Price Feed             | Capped USDG/USD (`0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D`, price cap 1.04 USD)                                                            |
-| Ratio Provider              | Chainlink syrupUSDG/USDG Exchange Rate (`0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`)                                                         |
-| maxYearlyRatioGrowthPercent | 8.45%                                                                                                                                         |
-| MINIMUM_SNAPSHOT_DELAY      | 7 days                                                                                                                                        |
-| snapshotRatio               | 1019635407322790450                                                                                                                           |
-| snapshotTimestamp           | 1795104631                                                                                                                                    |
+| Parameter                   | Value                                                                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oracle                      | Dynamic CAPO Adapter ([`0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6`](https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6))                   |
+| Base Price Feed             | Capped USDG/USD ([`0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D`](https://arbiscan.io/address/0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D), price cap 1.04 USD)    |
+| Ratio Provider              | Chainlink syrupUSDG/USDG Exchange Rate ([`0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF`](https://arbiscan.io/address/0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF)) |
+| maxYearlyRatioGrowthPercent | 8.45%                                                                                                                                                           |
+| MINIMUM_SNAPSHOT_DELAY      | 7 days                                                                                                                                                          |
+| snapshotRatio               | 1019635407322790450                                                                                                                                             |
+| snapshotTimestamp           | 1795104631                                                                                                                                                      |
 
 ## **Next Steps**
 
