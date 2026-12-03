@@ -26,7 +26,7 @@ import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261014_AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014.t.sol -vv
  */
 contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is ProtocolV3TestBase {
-  uint256 internal constant FORK_BLOCK = 528216026;
+  uint256 internal constant FORK_BLOCK = 529503945;
   uint256 internal constant BPS_TO_RAY = WadRayMath.RAY / PercentageMath.PERCENTAGE_FACTOR;
 
   string internal constant EXPECTED_EMODE_LABEL = 'syrupUSDG__Stablecoins';

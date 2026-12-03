@@ -18,6 +18,7 @@ export const config: ConfigFile = {
         ASSET_LISTING: [
           {
             assetSymbol: 'syrupUSDG',
+            onchainSymbol: 'syrupUSDG',
             decimals: 6,
             priceFeed: '0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6',
             ltv: '0',
@@ -51,7 +52,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 528216026},
+      cache: {blockNumber: 529503945},
     },
   },
 };
