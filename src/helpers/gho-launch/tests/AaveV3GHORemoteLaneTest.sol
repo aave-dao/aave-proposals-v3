@@ -70,12 +70,7 @@ abstract contract BaseAaveV3GHORemoteLaneTest_PostExecution is AaveV3GHOLaneTest
   function _assertAgainstSupportedChain(
     GhoCCIPChains.ChainInfo memory supportedChain
   ) internal view virtual {
-    assertEq(
-      LOCAL_TOKEN_POOL.getRemotePools(supportedChain.chainSelector).length,
-      1,
-      'Amount of remote pools mismatch for supported chain'
-    );
-    GhoCCIPLaneTestUtils.assertRemoteTokenAndPool(address(LOCAL_TOKEN_POOL), supportedChain);
+    GhoCCIPLaneTestUtils.assertRemoteTokenAndOnlyPool(address(LOCAL_TOKEN_POOL), supportedChain);
   }
 
   function _isEthLane_1_6() internal view returns (bool) {
