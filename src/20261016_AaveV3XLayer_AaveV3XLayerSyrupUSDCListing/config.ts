@@ -26,7 +26,7 @@ export const config: ConfigFile = {
             liqProtocolFee: '10',
             enabledToBorrow: 'DISABLED',
             flashloanable: 'ENABLED',
-            reserveFactor: '20',
+            reserveFactor: '50',
             supplyCap: '50000000',
             borrowCap: '1',
             rateStrategyParams: {

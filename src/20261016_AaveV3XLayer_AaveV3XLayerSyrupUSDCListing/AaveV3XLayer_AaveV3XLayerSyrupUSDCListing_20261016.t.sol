@@ -35,7 +35,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   uint256 internal constant EXPECTED_SEED_AMOUNT = 150e6;
   uint256 internal constant EXPECTED_SUPPLY_CAP = 50_000_000;
   uint256 internal constant EXPECTED_BORROW_CAP = 1;
-  uint256 internal constant EXPECTED_RESERVE_FACTOR = 20_00;
+  uint256 internal constant EXPECTED_RESERVE_FACTOR = 50_00;
   uint256 internal constant EXPECTED_LIQ_PROTOCOL_FEE = 10_00;
   uint256 internal constant EXPECTED_OPTIMAL_USAGE_RATIO = 45_00;
   uint256 internal constant EXPECTED_BASE_BORROW_RATE = 0;
@@ -95,10 +95,10 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   function test_dustBinHasSyrupUSDCFunds() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     address aTokenAddress = AaveV3XLayer.POOL.getReserveAToken(EXPECTED_ASSET);
-    assertGe(
+    assertEq(
       IERC20(aTokenAddress).balanceOf(address(AaveV3XLayer.DUST_BIN)),
       EXPECTED_SEED_AMOUNT,
-      'dust bin should hold at least the seeded asyrupUSDC amount'
+      'dust bin should hold the seeded asyrupUSDC amount'
     );
   }
 
@@ -396,7 +396,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     uint8 eModeId = _findEModeCategoryId(label);
     uint256 borrowAmount = 10 * 10 ** IERC20Metadata(borrowAsset).decimals();
 
-    // some X Layer borrowables hold less free liquidity than borrowAmount
+    // X Layer GHO holds ~5.87 GHO of free liquidity at FORK_BLOCK, below borrowAmount
     address lender = makeAddr('eModeLender');
     deal(borrowAsset, lender, borrowAmount);
     vm.startPrank(lender);

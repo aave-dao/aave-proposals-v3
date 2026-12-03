@@ -40,7 +40,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 is AaveV3PayloadXLay
       ltv: 0,
       liqThreshold: 0,
       liqBonus: 0,
-      reserveFactor: 20_00,
+      reserveFactor: 50_00,
       supplyCap: 50_000_000,
       borrowCap: 1,
       liqProtocolFee: 10_00,

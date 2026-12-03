@@ -119,17 +119,15 @@ A Chainlink USDC/USD feed is live on X Layer at `0xB8a08c178D96C315FbFB5661ABD20
 
 A Chainlink syrupUSDC/USDC Exchange Rate feed is live on X Layer at `0x04c00259887Cc94764DF190c8D3663c765618204`. It relays the exchange rate from the syrupUSDC vault on Ethereum.
 
-| Parameter                     | Value                                                                                 |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| Oracle                        | Dynamic CAPO Adapter (TBD, pending deployment)                                        |
-| Base Price Feed               | Capped USDC/USD (`0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC`, price cap 1.04 USD)    |
-| Ratio Provider                | Chainlink syrupUSDC/USDC Exchange Rate (`0x04c00259887Cc94764DF190c8D3663c765618204`) |
-| `maxYearlyRatioGrowthPercent` | 8.05%                                                                                 |
-| `MINIMUM_SNAPSHOT_DELAY`      | 7 days                                                                                |
-| `snapshotRatio`               | 1193754836047506488                                                                   |
-| `snapshotTimestamp`           | 1795030933                                                                            |
-
-The final oracle contracts and configuration remain subject to confirmation by Risk and Technical Service Providers.
+| Parameter                     | Value                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Oracle                        | Dynamic CAPO Adapter ([`0x728468E6972A72d36Fd5B998A09748CA8C699025`](https://www.oklink.com/xlayer/address/0x728468E6972A72d36Fd5B998A09748CA8C699025)) |
+| Base Price Feed               | Capped USDC/USD (`0x26AD1207EAA39F74FAC725599ce1c431C80eF6cC`, price cap 1.04 USD)                                                                      |
+| Ratio Provider                | Chainlink syrupUSDC/USDC Exchange Rate (`0x04c00259887Cc94764DF190c8D3663c765618204`)                                                                   |
+| `maxYearlyRatioGrowthPercent` | 8.05%                                                                                                                                                   |
+| `MINIMUM_SNAPSHOT_DELAY`      | 7 days                                                                                                                                                  |
+| `snapshotRatio`               | 1193754836047506488                                                                                                                                     |
+| `snapshotTimestamp`           | 1795030933                                                                                                                                              |
 
 ## **Next Steps**
 
