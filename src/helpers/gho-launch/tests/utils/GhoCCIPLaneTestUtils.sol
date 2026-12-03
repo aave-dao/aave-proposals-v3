@@ -19,11 +19,12 @@ library GhoCCIPLaneTestUtils {
   Vm private constant vm = StdConstants.VM;
 
   /**
-   * @notice Asserts that the pool's supported chains equal `expected`, in the same order.
-   * @dev Compares chain selectors only. Remote token and remote pool addresses are checked by
-   * `assertRemoteTokenAndPool`.
+   * @notice Asserts that the pool's supported chains equal `expected`, in any order.
+   * @dev The order is not checked: the pool stores its chains in an EnumerableSet, which reorders
+   * them on removal. Compares chain selectors only. Remote token and remote pool addresses are
+   * checked by `assertRemoteTokenAndPool`.
    * @param pool The address of the GHO CCIP token pool to check.
-   * @param expected The expected chains, in the order `getSupportedChains` returns them.
+   * @param expected The expected chains, without duplicates.
    */
   function assertSupportedChains(
     address pool,
@@ -32,7 +33,11 @@ library GhoCCIPLaneTestUtils {
     uint64[] memory supported = IUpgradeableLockReleaseTokenPool_1_5_1(pool).getSupportedChains();
     vm.assertEq(supported.length, expected.length, 'Amount of supported chains mismatch');
     for (uint256 i = 0; i < expected.length; i++) {
-      vm.assertEq(supported[i], expected[i].chainSelector, 'Supported chain mismatch');
+      bool found;
+      for (uint256 j = 0; j < supported.length && !found; j++) {
+        found = supported[j] == expected[i].chainSelector;
+      }
+      vm.assertTrue(found, 'Supported chain mismatch');
     }
   }
 
