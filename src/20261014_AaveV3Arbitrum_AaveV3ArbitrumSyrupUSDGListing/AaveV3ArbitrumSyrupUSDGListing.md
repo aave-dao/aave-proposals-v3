@@ -87,6 +87,8 @@ The proposed configuration follows LlamaRisk’s recommendations.
 | Reserve Factor           | \-                      |
 | E-Mode Category          | syrupUSDG / Stablecoins |
 
+The payload adds syrupUSDG to LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) with a hard maximum of 1 and a $15M buffer ceiling, like the other reserves that cannot be borrowed. The payload requires LlamaGuard Caps to be active first.
+
 ### **E-Mode Configuration**
 
 E-Mode: syrupUSDG / Stablecoins

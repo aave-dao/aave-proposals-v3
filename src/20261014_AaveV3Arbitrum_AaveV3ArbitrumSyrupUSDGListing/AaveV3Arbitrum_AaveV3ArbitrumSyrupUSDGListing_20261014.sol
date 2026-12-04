@@ -2,9 +2,11 @@
 pragma solidity ^0.8.0;
 
 import {AaveV3Arbitrum, AaveV3ArbitrumAssets} from 'aave-address-book/AaveV3Arbitrum.sol';
+import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
 import {AaveV3PayloadArbitrum} from 'aave-helpers/src/v3-config-engine/AaveV3PayloadArbitrum.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
+import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {SafeERC20} from 'openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol';
 
@@ -22,6 +24,12 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
   // https://arbiscan.io/address/0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762
   address public constant syrupUSDG = 0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762;
   uint256 public constant syrupUSDG_SEED_AMOUNT = 150e6;
+  uint256 public constant syrupUSDG_BORROW_CAP = 1;
+  // $15M at the syrupUSDG oracle price of $1.021488 (4 Dec 2026), as in the LlamaGuard Caps activation
+  uint64 public constant syrupUSDG_CAPS_MAX_HEADROOM = 14_684_466;
+  // match the LlamaGuard Caps activation payload
+  uint16 public constant CAPS_ALPHA_BPS = 10_00;
+  uint16 public constant CAPS_CUT_BAND_BPS = 10_00;
   // https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6
   address public constant syrupUSDG_PRICE_FEED = 0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6;
 
@@ -30,11 +38,29 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       AaveV3Arbitrum.POOL.getReserveData(USDG).aTokenAddress != address(0),
       'USDG_LISTING_NOT_EXECUTED'
     );
+    // the module accepts entries only after the caps payload sets its Bounds
+    require(
+      IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
+        .getBounds(IRvm.CapKind.BORROW)
+        .alphaBpsLimit != 0,
+      'CAPS_ACTIVATION_NOT_EXECUTED'
+    );
   }
 
   function _postExecute() internal override {
     IERC20(syrupUSDG).forceApprove(address(AaveV3Arbitrum.POOL), syrupUSDG_SEED_AMOUNT);
     AaveV3Arbitrum.POOL.supply(syrupUSDG, syrupUSDG_SEED_AMOUNT, AaveV3Arbitrum.DUST_BIN, 0);
+
+    IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE).setRateLimitConfig(
+      syrupUSDG,
+      IRvm.CapKind.BORROW,
+      IRvm.RateLimitConfig({
+        maxCap: uint64(syrupUSDG_BORROW_CAP),
+        maxHeadroom: syrupUSDG_CAPS_MAX_HEADROOM,
+        alphaBps: CAPS_ALPHA_BPS,
+        cutBandBps: CAPS_CUT_BAND_BPS
+      })
+    );
   }
 
   function newListings() public pure override returns (IAaveV3ConfigEngine.Listing[] memory) {
@@ -51,7 +77,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       liqBonus: 0,
       reserveFactor: 50_00,
       supplyCap: 20_000_000,
-      borrowCap: 1,
+      borrowCap: syrupUSDG_BORROW_CAP,
       liqProtocolFee: 10_00,
       rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: 45_00,

@@ -17,6 +17,9 @@ import {WadRayMath} from 'aave-v3-origin/contracts/protocol/libraries/math/WadRa
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008} from '../20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol';
+import {AaveV3Arbitrum_CapsRateLimiterActivation_20261126} from '../20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol';
+import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
+import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
 import {AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014} from './AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014.sol';
 import {IPriceCapAdapter} from '../interfaces/IPriceCapAdapter.sol';
 import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
@@ -69,6 +72,12 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   function setUp() public {
     vm.createSelectFork(vm.rpcUrl('arbitrum'), FORK_BLOCK);
 
+    // the caps activation must execute first, it is merged upstream as aave-dao/aave-proposals-v3#1267
+    GovV3Helpers.executePayload(
+      vm,
+      address(new AaveV3Arbitrum_CapsRateLimiterActivation_20261126())
+    );
+
     // the syrupUSDG eMode lists USDG as borrowable, so the USDG listing payload executes first
     AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 usdgListing = new AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008();
     GovV3Helpers.executePayload(vm, address(usdgListing));
@@ -103,6 +112,38 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 syrupListing = new AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014();
 
     vm.expectRevert(bytes('USDG_LISTING_NOT_EXECUTED'));
+    syrupListing.execute();
+  }
+
+  function test_capsEntry() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    IRvm.KeyState memory state = rvm.getKeyState(EXPECTED_ASSET, IRvm.CapKind.BORROW);
+    assertEq(state.maxCap, 1);
+    assertEq(state.maxHeadroom, 14_684_466);
+    assertEq(state.alphaBps, 1000);
+    assertEq(state.cutBandBps, 1000);
+
+    address[] memory reserves = AaveV3Arbitrum.POOL.getReservesList();
+    for (uint256 i; i < reserves.length; i++) {
+      assertTrue(
+        rvm.getKeyState(reserves[i], IRvm.CapKind.BORROW).maxCap != 0,
+        'reserve without caps entry'
+      );
+    }
+  }
+
+  function test_revertsIfCapsActivationNotExecuted() public {
+    // fork a clean state with only the USDG listing executed, so only the caps guard can trip
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), FORK_BLOCK);
+    GovV3Helpers.executePayload(
+      vm,
+      address(new AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008())
+    );
+    AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 syrupListing = new AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014();
+
+    vm.expectRevert(bytes('CAPS_ACTIVATION_NOT_EXECUTED'));
     syrupListing.execute();
   }
 
