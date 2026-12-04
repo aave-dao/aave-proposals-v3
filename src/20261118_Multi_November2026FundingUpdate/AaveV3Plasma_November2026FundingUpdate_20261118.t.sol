@@ -8,7 +8,9 @@ import {GovernanceV3Plasma} from 'aave-address-book/GovernanceV3Plasma.sol';
 import {GhoPlasma} from 'aave-address-book/GhoPlasma.sol';
 import {MiscPlasma} from 'aave-address-book/MiscPlasma.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {IGsm} from 'src/interfaces/IGsm.sol';
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -22,7 +24,7 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   AaveV3Plasma_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('plasma'), 39435294);
+    vm.createSelectFork(vm.rpcUrl('plasma'), 39444476);
     proposal = new AaveV3Plasma_November2026FundingUpdate_20261118();
   }
 
@@ -49,15 +51,21 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
 
   function test_bridgeGho() public {
     IERC20 gho = IERC20(AaveV3PlasmaAssets.GHO_UNDERLYING);
-    assertGt(
-      gho.balanceOf(address(AaveV3Plasma.COLLECTOR)),
-      0,
-      'collector should hold GHO to bridge'
-    );
+    uint256 balance = gho.balanceOf(address(AaveV3Plasma.COLLECTOR));
+    assertGt(balance, 0, 'collector should hold GHO to bridge');
+    uint256 expectedAmount = balance -
+      IAaveGhoCcipBridge(GhoPlasma.GHO_CCIP_BRIDGE).quoteBridge(
+        CCIPChainSelectors.ETHEREUM,
+        balance,
+        address(gho)
+      );
     uint256 bridgeBalanceBefore = gho.balanceOf(GhoPlasma.GHO_CCIP_BRIDGE);
 
+    vm.recordLogs();
     executePayload(vm, address(proposal));
+    Vm.Log[] memory logs = vm.getRecordedLogs();
 
+    assertEq(_ghoBridgedAmount(logs), expectedAmount, 'unexpected bridged GHO amount');
     assertEq(gho.balanceOf(address(AaveV3Plasma.COLLECTOR)), 0, 'collector should hold no GHO');
     assertEq(
       gho.balanceOf(GhoPlasma.GHO_CCIP_BRIDGE),
@@ -118,5 +126,18 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
     vm.expectRevert(bytes('INVALID_AMOUNT'));
     gsm.rescueTokens(AaveV3PlasmaAssets.WXPL_UNDERLYING, MiscPlasma.AFC_SAFE, 0);
     vm.stopPrank();
+  }
+
+  function _ghoBridgedAmount(Vm.Log[] memory logs) internal pure returns (uint256) {
+    for (uint256 i = 0; i < logs.length; i++) {
+      if (
+        logs[i].emitter == GhoPlasma.GHO_CCIP_BRIDGE &&
+        logs[i].topics[0] == IAaveGhoCcipBridge.BridgeMessageInitiated.selector &&
+        uint64(uint256(logs[i].topics[2])) == CCIPChainSelectors.ETHEREUM
+      ) {
+        return abi.decode(logs[i].data, (uint256));
+      }
+    }
+    return 0;
   }
 }

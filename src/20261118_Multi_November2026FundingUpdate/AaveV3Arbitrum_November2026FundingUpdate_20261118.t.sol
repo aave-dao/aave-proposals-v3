@@ -6,6 +6,9 @@ import {Math} from 'openzeppelin-contracts/contracts/utils/math/Math.sol';
 import {AaveV3Arbitrum, AaveV3ArbitrumAssets} from 'aave-address-book/AaveV3Arbitrum.sol';
 import {GhoArbitrum} from 'aave-address-book/GhoArbitrum.sol';
 import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
+import {IAaveArbEthERC20Bridge} from 'aave-helpers/src/bridges/arbitrum/IAaveArbEthERC20Bridge.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 
 import 'forge-std/Test.sol';
 import {ArbSysMock} from 'aave-helpers/tests/bridges/arbitrum/ArbSysMock.sol';
@@ -20,7 +23,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Arbitrum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 530195029);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 530231462);
     proposal = new AaveV3Arbitrum_November2026FundingUpdate_20261118();
 
     ArbSysMock arbsys = new ArbSysMock();
@@ -76,15 +79,21 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
 
   function test_bridgeGho() public {
     IERC20 gho = IERC20(AaveV3ArbitrumAssets.GHO_UNDERLYING);
-    assertGt(
-      gho.balanceOf(address(AaveV3Arbitrum.COLLECTOR)),
-      0,
-      'collector should hold GHO to bridge'
-    );
+    uint256 balance = gho.balanceOf(address(AaveV3Arbitrum.COLLECTOR));
+    assertGt(balance, 0, 'collector should hold GHO to bridge');
+    uint256 expectedAmount = balance -
+      IAaveGhoCcipBridge(GhoArbitrum.GHO_CCIP_BRIDGE).quoteBridge(
+        CCIPChainSelectors.ETHEREUM,
+        balance,
+        address(gho)
+      );
     uint256 bridgeBalanceBefore = gho.balanceOf(GhoArbitrum.GHO_CCIP_BRIDGE);
 
+    vm.recordLogs();
     executePayload(vm, address(proposal));
+    Vm.Log[] memory logs = vm.getRecordedLogs();
 
+    assertEq(_ghoBridgedAmount(logs), expectedAmount, 'unexpected bridged GHO amount');
     assertEq(gho.balanceOf(address(AaveV3Arbitrum.COLLECTOR)), 0, 'collector should hold no GHO');
     assertEq(
       gho.balanceOf(GhoArbitrum.GHO_CCIP_BRIDGE),
@@ -94,8 +103,6 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_bridges() public {
-    assertGt(address(AaveV3Arbitrum.COLLECTOR).balance, 0, 'collector should hold ETH to wrap');
-
     address[2] memory tokens = [
       AaveV3ArbitrumAssets.WETH_UNDERLYING,
       AaveV3ArbitrumAssets.WBTC_UNDERLYING
@@ -104,21 +111,39 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       AaveV3ArbitrumAssets.WETH_A_TOKEN,
       AaveV3ArbitrumAssets.WBTC_A_TOKEN
     ];
-    uint256[2] memory aTokenBalancesBefore;
-    uint256[2] memory liquidityBefore;
+    uint256 ethBalance = address(AaveV3Arbitrum.COLLECTOR).balance;
+    assertGt(ethBalance, 0, 'collector should hold ETH to wrap');
+    uint256[2] memory expectedAmounts;
+    uint256[2] memory aTokenBalancesAfter;
     uint256[2] memory adapterBalancesBefore;
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      aTokenBalancesBefore[i] = IERC20(aTokens[i]).balanceOf(address(AaveV3Arbitrum.COLLECTOR));
-      liquidityBefore[i] = AaveV3Arbitrum.POOL.getVirtualUnderlyingBalance(tokens[i]);
+      uint256 aTokenBalance = IERC20(aTokens[i]).balanceOf(address(AaveV3Arbitrum.COLLECTOR));
+      uint256 withdrawable = Math.min(
+        aTokenBalance,
+        AaveV3Arbitrum.POOL.getVirtualUnderlyingBalance(tokens[i])
+      );
+      expectedAmounts[i] =
+        IERC20(tokens[i]).balanceOf(address(AaveV3Arbitrum.COLLECTOR)) +
+        withdrawable;
+      aTokenBalancesAfter[i] = aTokenBalance - withdrawable;
       adapterBalancesBefore[i] = IERC20(tokens[i]).balanceOf(MiscArbitrum.AAVE_ARB_ETH_BRIDGE);
-      assertGt(aTokenBalancesBefore[i], 0, 'collector should hold aTokens to bridge');
     }
+    expectedAmounts[0] += ethBalance;
 
+    vm.recordLogs();
     executePayload(vm, address(proposal));
+    Vm.Log[] memory logs = vm.getRecordedLogs();
 
     assertEq(address(AaveV3Arbitrum.COLLECTOR).balance, 0, 'collector should hold no ETH');
     for (uint256 i = 0; i < tokens.length; i++) {
+      assertGt(expectedAmounts[i], 0, 'collector should hold assets to bridge');
+      assertApproxEqAbs(
+        _bridgedAmount(logs, tokens[i]),
+        expectedAmounts[i],
+        1,
+        'unexpected bridged amount'
+      );
       assertEq(
         IERC20(tokens[i]).balanceOf(address(AaveV3Arbitrum.COLLECTOR)),
         0,
@@ -126,7 +151,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       );
       assertApproxEqAbs(
         IERC20(aTokens[i]).balanceOf(address(AaveV3Arbitrum.COLLECTOR)),
-        aTokenBalancesBefore[i] - Math.min(aTokenBalancesBefore[i], liquidityBefore[i]),
+        aTokenBalancesAfter[i],
         1,
         'collector should only keep the aTokens the pool cannot withdraw'
       );
@@ -136,5 +161,32 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
         'bridge adapter should not keep any tokens'
       );
     }
+  }
+
+  function _bridgedAmount(Vm.Log[] memory logs, address token) internal pure returns (uint256) {
+    for (uint256 i = 0; i < logs.length; i++) {
+      if (
+        logs[i].emitter == MiscArbitrum.AAVE_ARB_ETH_BRIDGE &&
+        logs[i].topics[0] == IAaveArbEthERC20Bridge.Bridge.selector
+      ) {
+        if (address(uint160(uint256(logs[i].topics[1]))) == token) {
+          return abi.decode(logs[i].data, (uint256));
+        }
+      }
+    }
+    return 0;
+  }
+
+  function _ghoBridgedAmount(Vm.Log[] memory logs) internal pure returns (uint256) {
+    for (uint256 i = 0; i < logs.length; i++) {
+      if (
+        logs[i].emitter == GhoArbitrum.GHO_CCIP_BRIDGE &&
+        logs[i].topics[0] == IAaveGhoCcipBridge.BridgeMessageInitiated.selector &&
+        uint64(uint256(logs[i].topics[2])) == CCIPChainSelectors.ETHEREUM
+      ) {
+        return abi.decode(logs[i].data, (uint256));
+      }
+    }
+    return 0;
   }
 }

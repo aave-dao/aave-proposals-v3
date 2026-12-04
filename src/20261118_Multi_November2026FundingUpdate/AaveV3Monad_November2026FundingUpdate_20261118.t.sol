@@ -8,7 +8,9 @@ import {GovernanceV3Monad} from 'aave-address-book/GovernanceV3Monad.sol';
 import {GhoMonad} from 'aave-address-book/GhoMonad.sol';
 import {MiscMonad} from 'aave-address-book/MiscMonad.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {IGsm} from 'src/interfaces/IGsm.sol';
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -51,15 +53,21 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
 
   function test_bridgeGho() public {
     IERC20 gho = IERC20(AaveV3MonadAssets.GHO_UNDERLYING);
-    assertGt(
-      gho.balanceOf(address(AaveV3Monad.COLLECTOR)),
-      0,
-      'collector should hold GHO to bridge'
-    );
+    uint256 balance = gho.balanceOf(address(AaveV3Monad.COLLECTOR));
+    assertGt(balance, 0, 'collector should hold GHO to bridge');
+    uint256 expectedAmount = balance -
+      IAaveGhoCcipBridge(GhoMonad.GHO_CCIP_BRIDGE).quoteBridge(
+        CCIPChainSelectors.ETHEREUM,
+        balance,
+        address(gho)
+      );
     uint256 bridgeBalanceBefore = gho.balanceOf(GhoMonad.GHO_CCIP_BRIDGE);
 
+    vm.recordLogs();
     executePayload(vm, address(proposal));
+    Vm.Log[] memory logs = vm.getRecordedLogs();
 
+    assertEq(_ghoBridgedAmount(logs), expectedAmount, 'unexpected bridged GHO amount');
     assertEq(gho.balanceOf(address(AaveV3Monad.COLLECTOR)), 0, 'collector should hold no GHO');
     assertEq(
       gho.balanceOf(GhoMonad.GHO_CCIP_BRIDGE),
@@ -141,5 +149,18 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
     vm.expectRevert(bytes('INVALID_AMOUNT'));
     gsm.rescueTokens(wmon, MiscMonad.AFC_SAFE, 0);
     vm.stopPrank();
+  }
+
+  function _ghoBridgedAmount(Vm.Log[] memory logs) internal pure returns (uint256) {
+    for (uint256 i = 0; i < logs.length; i++) {
+      if (
+        logs[i].emitter == GhoMonad.GHO_CCIP_BRIDGE &&
+        logs[i].topics[0] == IAaveGhoCcipBridge.BridgeMessageInitiated.selector &&
+        uint64(uint256(logs[i].topics[2])) == CCIPChainSelectors.ETHEREUM
+      ) {
+        return abi.decode(logs[i].data, (uint256));
+      }
+    }
+    return 0;
   }
 }

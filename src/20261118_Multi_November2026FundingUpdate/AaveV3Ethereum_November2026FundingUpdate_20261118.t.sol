@@ -19,7 +19,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Ethereum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26558755);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26559519);
     proposal = new AaveV3Ethereum_November2026FundingUpdate_20261118();
   }
 

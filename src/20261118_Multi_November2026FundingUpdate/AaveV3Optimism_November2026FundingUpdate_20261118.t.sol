@@ -2,6 +2,7 @@
 pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
+import {Math} from 'openzeppelin-contracts/contracts/utils/math/Math.sol';
 import {AaveV3Optimism, AaveV3OptimismAssets} from 'aave-address-book/AaveV3Optimism.sol';
 import {MiscOptimism} from 'aave-address-book/MiscOptimism.sol';
 
@@ -17,7 +18,7 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Optimism_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('optimism'), 160406096);
+    vm.createSelectFork(vm.rpcUrl('optimism'), 160410688);
     proposal = new AaveV3Optimism_November2026FundingUpdate_20261118();
   }
 
@@ -86,18 +87,35 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       AaveV3OptimismAssets.USDCe_A_TOKEN,
       AaveV3OptimismAssets.USDT_A_TOKEN
     ];
+    uint256[3] memory expectedAmounts;
+    uint256[3] memory aTokenBalancesAfter;
+    uint256[3] memory adapterBalancesBefore;
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertGt(
-        IERC20(aTokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)),
-        0,
-        'collector should hold aTokens to bridge'
+      uint256 aTokenBalance = IERC20(aTokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR));
+      uint256 withdrawable = Math.min(
+        aTokenBalance,
+        AaveV3Optimism.POOL.getVirtualUnderlyingBalance(tokens[i])
       );
+      expectedAmounts[i] =
+        IERC20(tokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)) +
+        withdrawable;
+      aTokenBalancesAfter[i] = aTokenBalance - withdrawable;
+      adapterBalancesBefore[i] = IERC20(tokens[i]).balanceOf(MiscOptimism.AAVE_OPT_ETH_BRIDGE);
     }
 
+    vm.recordLogs();
     executePayload(vm, address(proposal));
+    Vm.Log[] memory logs = vm.getRecordedLogs();
 
     for (uint256 i = 0; i < tokens.length; i++) {
+      assertGt(expectedAmounts[i], 0, 'collector should hold assets to bridge');
+      assertApproxEqAbs(
+        _bridgedAmount(logs, tokens[i]),
+        expectedAmounts[i],
+        1,
+        'unexpected bridged amount'
+      );
       assertEq(
         IERC20(tokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)),
         0,
@@ -105,15 +123,28 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       );
       assertApproxEqAbs(
         IERC20(aTokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)),
-        0,
+        aTokenBalancesAfter[i],
         1,
-        'collector should hold no aTokens'
+        'collector should only keep the aTokens the pool cannot withdraw'
       );
       assertEq(
         IERC20(tokens[i]).balanceOf(MiscOptimism.AAVE_OPT_ETH_BRIDGE),
-        0,
-        'bridge adapter should hold no tokens'
+        adapterBalancesBefore[i],
+        'bridge adapter should not keep any tokens'
       );
     }
+  }
+
+  function _bridgedAmount(Vm.Log[] memory logs, address token) internal pure returns (uint256) {
+    for (uint256 i = 0; i < logs.length; i++) {
+      if (
+        logs[i].emitter == MiscOptimism.AAVE_OPT_ETH_BRIDGE &&
+        logs[i].topics[0] == keccak256('Bridge(address,uint256)') &&
+        address(uint160(uint256(logs[i].topics[1]))) == token
+      ) {
+        return abi.decode(logs[i].data, (uint256));
+      }
+    }
+    return 0;
   }
 }
