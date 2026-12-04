@@ -75,19 +75,19 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   }
 
   function _bugBounty() internal {
-    _payUsdc(BUGBOUNTY_RECEIVER_1, BUGBOUNTY_AMOUNT);
-    _payUsdc(BUGBOUNTY_RECEIVER_2, BUGBOUNTY_AMOUNT);
-    _payUsdc(BUGBOUNTY_RECEIVER_3, BUGBOUNTY_AMOUNT);
-    _payUsdc(IMMUNEFI, BUGBOUNTY_FEE);
-  }
-
-  function _payUsdc(address receiver, uint256 amount) internal {
+    uint256 totalAmount = 3 * BUGBOUNTY_AMOUNT + BUGBOUNTY_FEE;
     AaveV3Ethereum.COLLECTOR.transfer(
       IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
       address(this),
-      amount
+      totalAmount
     );
-    AaveV3Ethereum.POOL.withdraw(AaveV3EthereumAssets.USDC_UNDERLYING, type(uint256).max, receiver);
+    AaveV3Ethereum.POOL.withdraw(AaveV3EthereumAssets.USDC_UNDERLYING, totalAmount, address(this));
+
+    IERC20 usdc = IERC20(AaveV3EthereumAssets.USDC_UNDERLYING);
+    usdc.transfer(BUGBOUNTY_RECEIVER_1, BUGBOUNTY_AMOUNT);
+    usdc.transfer(BUGBOUNTY_RECEIVER_2, BUGBOUNTY_AMOUNT);
+    usdc.transfer(BUGBOUNTY_RECEIVER_3, BUGBOUNTY_AMOUNT);
+    usdc.transfer(IMMUNEFI, BUGBOUNTY_FEE);
   }
 
   function _depositEth() internal {
@@ -105,29 +105,29 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   }
 
   function _expandSwapSteward() internal {
-    _addSwapToken(
+    _setSwappablePairs(
       AaveV3EthereumAssets.USDtb_UNDERLYING,
       AaveV3EthereumAssets.USDtb_ORACLE,
       USDTB_SWAP_BUDGET
     );
-    _addSwapToken(
+    _setSwappablePairs(
       AaveV3EthereumAssets.USDG_UNDERLYING,
       AaveV3EthereumAssets.USDG_ORACLE,
       USDG_SWAP_BUDGET
     );
-    _addSwapToken(
+    _setSwappablePairs(
       AaveV3EthereumAssets.EURC_UNDERLYING,
       AaveV3EthereumAssets.EURC_ORACLE,
       EURC_SWAP_BUDGET
     );
-    _addSwapToken(
+    _setSwappablePairs(
       AaveV3EthereumAssets.sUSDe_UNDERLYING,
       AaveV3EthereumAssets.sUSDe_ORACLE,
       SUSDE_SWAP_BUDGET
     );
   }
 
-  function _addSwapToken(address token, address oracle, uint256 budget) internal {
+  function _setSwappablePairs(address token, address oracle, uint256 budget) internal {
     IMainnetSwapSteward steward = IMainnetSwapSteward(AaveV3Ethereum.COLLECTOR_SWAP_STEWARD);
     steward.setTokenOracle(token, oracle);
     steward.setSwappablePair(token, AaveV3EthereumAssets.GHO_UNDERLYING, true);
@@ -151,7 +151,11 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   }
 
   function _allowances() internal {
-    _approveAhab(AaveV3EthereumAssets.USDC_UNDERLYING, AHAB_USDC_ALLOWANCE);
+    AaveV3Ethereum.COLLECTOR.approve(
+      IERC20(AaveV3EthereumAssets.USDC_UNDERLYING),
+      MiscEthereum.AHAB_SAFE,
+      AHAB_USDC_ALLOWANCE
+    );
     AaveV3Ethereum.COLLECTOR.approve(
       IERC20(AaveV3EthereumAssets.USDT_UNDERLYING),
       MiscEthereum.BUDGET_INCENTIVE_SAFE,
@@ -164,7 +168,11 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
       V4_AUDIT_GHO_ALLOWANCE
     );
 
-    _approveAhab(AaveV3EthereumAssets.GHO_A_TOKEN, 0);
+    AaveV3Ethereum.COLLECTOR.approve(
+      IERC20(AaveV3EthereumAssets.GHO_A_TOKEN),
+      MiscEthereum.AHAB_SAFE,
+      0
+    );
   }
 
   function _approveAhab(address token, uint256 amount) internal {

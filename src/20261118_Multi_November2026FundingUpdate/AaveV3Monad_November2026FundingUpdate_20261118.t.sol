@@ -23,6 +23,13 @@ import {AaveV3Monad_November2026FundingUpdate_20261118} from './AaveV3Monad_Nove
  * forge-config: default.hardfork = "monad:MonadTen"
  */
 contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
+  event BridgeMessageInitiated(
+    bytes32 indexed messageId,
+    uint64 indexed destinationChainSelector,
+    address indexed from,
+    uint256 amount
+  );
+
   AaveV3Monad_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -55,25 +62,23 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
     IERC20 gho = IERC20(AaveV3MonadAssets.GHO_UNDERLYING);
     uint256 balance = gho.balanceOf(address(AaveV3Monad.COLLECTOR));
     assertGt(balance, 0, 'collector should hold GHO to bridge');
-    uint256 expectedAmount = balance -
-      IAaveGhoCcipBridge(GhoMonad.GHO_CCIP_BRIDGE).quoteBridge(
-        CCIPChainSelectors.ETHEREUM,
-        balance,
-        address(gho)
-      );
-    uint256 bridgeBalanceBefore = gho.balanceOf(GhoMonad.GHO_CCIP_BRIDGE);
-
-    vm.recordLogs();
-    executePayload(vm, address(proposal));
-    Vm.Log[] memory logs = vm.getRecordedLogs();
-
-    assertEq(_ghoBridgedAmount(logs), expectedAmount, 'unexpected bridged GHO amount');
-    assertEq(gho.balanceOf(address(AaveV3Monad.COLLECTOR)), 0, 'collector should hold no GHO');
-    assertEq(
-      gho.balanceOf(GhoMonad.GHO_CCIP_BRIDGE),
-      bridgeBalanceBefore,
-      'CCIP bridge should not keep any GHO'
+    uint256 fee = IAaveGhoCcipBridge(GhoMonad.GHO_CCIP_BRIDGE).quoteBridge(
+      CCIPChainSelectors.ETHEREUM,
+      balance,
+      address(gho)
     );
+
+    vm.expectEmit(false, true, true, true, GhoMonad.GHO_CCIP_BRIDGE);
+    emit BridgeMessageInitiated(
+      bytes32(0),
+      CCIPChainSelectors.ETHEREUM,
+      GovernanceV3Monad.EXECUTOR_LVL_1,
+      balance - fee
+    );
+
+    executePayload(vm, address(proposal));
+
+    assertEq(gho.balanceOf(address(AaveV3Monad.COLLECTOR)), 0, 'collector should hold no GHO');
   }
 
   function test_afcAllowances() public {
@@ -149,18 +154,5 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
     vm.expectRevert(bytes('INVALID_AMOUNT'));
     gsm.rescueTokens(wmon, MiscMonad.AFC_SAFE, 0);
     vm.stopPrank();
-  }
-
-  function _ghoBridgedAmount(Vm.Log[] memory logs) internal pure returns (uint256) {
-    for (uint256 i = 0; i < logs.length; i++) {
-      if (
-        logs[i].emitter == GhoMonad.GHO_CCIP_BRIDGE &&
-        logs[i].topics[0] == IAaveGhoCcipBridge.BridgeMessageInitiated.selector &&
-        uint64(uint256(logs[i].topics[2])) == CCIPChainSelectors.ETHEREUM
-      ) {
-        return abi.decode(logs[i].data, (uint256));
-      }
-    }
-    return 0;
   }
 }

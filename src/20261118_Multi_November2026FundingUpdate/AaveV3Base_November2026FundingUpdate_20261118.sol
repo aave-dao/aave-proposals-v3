@@ -23,14 +23,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
   uint256 public constant AFC_GHO_ALLOWANCE = 96_000 ether;
 
   function execute() external {
-    uint256 ethBalance = address(AaveV3Base.COLLECTOR).balance;
-    AaveV3Base.COLLECTOR.transfer(
-      IERC20(AaveV3Base.COLLECTOR.ETH_MOCK_ADDRESS()),
-      address(this),
-      ethBalance
-    );
-    IWETH(AaveV3BaseAssets.WETH_UNDERLYING).deposit{value: ethBalance}();
-    IERC20(AaveV3BaseAssets.WETH_UNDERLYING).transfer(address(AaveV3Base.COLLECTOR), ethBalance);
+    _wrapEth();
 
     _approveAfc(AaveV3BaseAssets.WETH_UNDERLYING, AFC_WETH_ALLOWANCE);
     _approveAfc(AaveV3BaseAssets.weETH_UNDERLYING, AFC_WEETH_ALLOWANCE);
@@ -41,6 +34,17 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
     _approveAfc(AaveV3BaseAssets.GHO_UNDERLYING, AFC_GHO_ALLOWANCE);
 
     _approveAfc(AaveV3BaseAssets.USDC_A_TOKEN, 0);
+  }
+
+  function _wrapEth() internal {
+    uint256 ethBalance = address(AaveV3Base.COLLECTOR).balance;
+    AaveV3Base.COLLECTOR.transfer(
+      IERC20(AaveV3Base.COLLECTOR.ETH_MOCK_ADDRESS()),
+      address(this),
+      ethBalance
+    );
+    IWETH(AaveV3BaseAssets.WETH_UNDERLYING).deposit{value: ethBalance}();
+    IERC20(AaveV3BaseAssets.WETH_UNDERLYING).transfer(address(AaveV3Base.COLLECTOR), ethBalance);
   }
 
   function _approveAfc(address token, uint256 amount) internal {

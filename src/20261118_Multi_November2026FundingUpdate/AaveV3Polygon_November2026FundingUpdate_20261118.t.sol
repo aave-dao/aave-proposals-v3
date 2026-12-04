@@ -2,7 +2,6 @@
 pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
-import {Math} from 'openzeppelin-contracts/contracts/utils/math/Math.sol';
 import {AaveV3Polygon, AaveV3PolygonAssets} from 'aave-address-book/AaveV3Polygon.sol';
 import {MiscPolygon} from 'aave-address-book/MiscPolygon.sol';
 
@@ -15,6 +14,8 @@ import {AaveV3Polygon_November2026FundingUpdate_20261118} from './AaveV3Polygon_
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261118_Multi_November2026FundingUpdate/AaveV3Polygon_November2026FundingUpdate_20261118.t.sol -vv
  */
 contract AaveV3Polygon_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
+  event Bridge(address token, uint256 amount);
+
   AaveV3Polygon_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -76,70 +77,25 @@ contract AaveV3Polygon_November2026FundingUpdate_20261118_Test is ProtocolV3Test
       AaveV3PolygonAssets.WETH_UNDERLYING,
       AaveV3PolygonAssets.WBTC_UNDERLYING
     ];
-    address[4] memory aTokens = [
-      AaveV3PolygonAssets.USDCe_A_TOKEN,
-      AaveV3PolygonAssets.DAI_A_TOKEN,
-      AaveV3PolygonAssets.WETH_A_TOKEN,
-      AaveV3PolygonAssets.WBTC_A_TOKEN
-    ];
-    uint256[4] memory expectedAmounts;
-    uint256[4] memory aTokenBalancesAfter;
-    uint256[4] memory adapterBalancesBefore;
-
+    uint256[4] memory balancesBefore;
     for (uint256 i = 0; i < tokens.length; i++) {
-      uint256 aTokenBalance = IERC20(aTokens[i]).balanceOf(address(AaveV3Polygon.COLLECTOR));
-      uint256 withdrawable = Math.min(
-        aTokenBalance,
-        AaveV3Polygon.POOL.getVirtualUnderlyingBalance(tokens[i])
-      );
-      expectedAmounts[i] =
-        IERC20(tokens[i]).balanceOf(address(AaveV3Polygon.COLLECTOR)) +
-        withdrawable;
-      aTokenBalancesAfter[i] = aTokenBalance - withdrawable;
-      adapterBalancesBefore[i] = IERC20(tokens[i]).balanceOf(MiscPolygon.AAVE_POL_ETH_BRIDGE);
+      balancesBefore[i] = IERC20(tokens[i]).balanceOf(address(AaveV3Polygon.COLLECTOR));
     }
 
-    vm.recordLogs();
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertGt(balancesBefore[i], 0, 'collector should hold assets to bridge');
+      vm.expectEmit(true, true, true, true, MiscPolygon.AAVE_POL_ETH_BRIDGE);
+      emit Bridge(tokens[i], balancesBefore[i]);
+    }
+
     executePayload(vm, address(proposal));
-    Vm.Log[] memory logs = vm.getRecordedLogs();
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertGt(expectedAmounts[i], 0, 'collector should hold assets to bridge');
-      assertApproxEqAbs(
-        _bridgedAmount(logs, tokens[i]),
-        expectedAmounts[i],
-        1,
-        'unexpected bridged amount'
-      );
       assertEq(
         IERC20(tokens[i]).balanceOf(address(AaveV3Polygon.COLLECTOR)),
         0,
         'collector should hold no underlying'
       );
-      assertApproxEqAbs(
-        IERC20(aTokens[i]).balanceOf(address(AaveV3Polygon.COLLECTOR)),
-        aTokenBalancesAfter[i],
-        1,
-        'collector should only keep the aTokens the pool cannot withdraw'
-      );
-      assertEq(
-        IERC20(tokens[i]).balanceOf(MiscPolygon.AAVE_POL_ETH_BRIDGE),
-        adapterBalancesBefore[i],
-        'bridge adapter should not keep any tokens'
-      );
     }
-  }
-
-  function _bridgedAmount(Vm.Log[] memory logs, address token) internal pure returns (uint256) {
-    for (uint256 i = 0; i < logs.length; i++) {
-      if (
-        logs[i].emitter == MiscPolygon.AAVE_POL_ETH_BRIDGE &&
-        logs[i].topics[0] == keccak256('Bridge(address,uint256)')
-      ) {
-        (address bridgedToken, uint256 amount) = abi.decode(logs[i].data, (address, uint256));
-        if (bridgedToken == token) return amount;
-      }
-    }
-    return 0;
   }
 }

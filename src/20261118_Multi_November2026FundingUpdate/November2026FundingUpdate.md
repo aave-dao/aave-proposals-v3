@@ -72,7 +72,7 @@ A 100k USDT Allowance to the Incentive Budget Safe funds a USDT incentive campai
 
 ### Bug Bounty Payouts
 
-This month's funding update includes one 1,000 USDC bug bounty payment to a security researcher and the associated 100 USDC fee payment to Immunefi.
+This month's funding update includes three 1,000 USDC bug bounty payments to security researchers and the associated 300 USDC fee payment to Immunefi.
 
 ### Update
 

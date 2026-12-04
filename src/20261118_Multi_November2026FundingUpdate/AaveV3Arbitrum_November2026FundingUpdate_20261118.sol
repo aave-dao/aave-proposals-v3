@@ -3,7 +3,6 @@ pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {SafeERC20} from 'openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol';
-import {Math} from 'openzeppelin-contracts/contracts/utils/math/Math.sol';
 import {IWETH} from 'aave-v3-origin/contracts/helpers/interfaces/IWETH.sol';
 import {AaveV3Arbitrum, AaveV3ArbitrumAssets} from 'aave-address-book/AaveV3Arbitrum.sol';
 import {AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
@@ -37,13 +36,11 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118 is IProposalGenericEx
     _wrapEth();
     _bridge(
       AaveV3ArbitrumAssets.WETH_UNDERLYING,
-      AaveV3ArbitrumAssets.WETH_A_TOKEN,
       AaveV3EthereumAssets.WETH_UNDERLYING,
       WETH_GATEWAY
     );
     _bridge(
       AaveV3ArbitrumAssets.WBTC_UNDERLYING,
-      AaveV3ArbitrumAssets.WBTC_A_TOKEN,
       AaveV3EthereumAssets.WBTC_UNDERLYING,
       STANDARD_GATEWAY
     );
@@ -80,16 +77,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118 is IProposalGenericEx
     );
   }
 
-  function _bridge(address token, address aToken, address l1Token, address gateway) internal {
-    uint256 aTokenAmount = Math.min(
-      IERC20(aToken).balanceOf(address(AaveV3Arbitrum.COLLECTOR)),
-      AaveV3Arbitrum.POOL.getVirtualUnderlyingBalance(token)
-    );
-    if (aTokenAmount > 0) {
-      AaveV3Arbitrum.COLLECTOR.transfer(IERC20(aToken), address(this), aTokenAmount);
-      AaveV3Arbitrum.POOL.withdraw(token, type(uint256).max, address(AaveV3Arbitrum.COLLECTOR));
-    }
-
+  function _bridge(address token, address l1Token, address gateway) internal {
     uint256 amount = IERC20(token).balanceOf(address(AaveV3Arbitrum.COLLECTOR));
     AaveV3Arbitrum.COLLECTOR.transfer(IERC20(token), MiscArbitrum.AAVE_ARB_ETH_BRIDGE, amount);
     IAaveArbEthERC20Bridge(MiscArbitrum.AAVE_ARB_ETH_BRIDGE).bridge(
