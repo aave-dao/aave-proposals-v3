@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
+import {AaveV3Ethereum} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3PayloadEthereum} from 'aave-helpers/src/v3-config-engine/AaveV3PayloadEthereum.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
@@ -20,8 +20,8 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 is AaveV3Payloa
   // https://etherscan.io/address/0x07041776f5007ACa2A54844F50503a18A72A8b68
   address public constant USAT = 0x07041776f5007ACa2A54844F50503a18A72A8b68;
   uint256 public constant USAT_SEED_AMOUNT = 100e6;
-  // https://etherscan.io/address/0x88025072A7dB6Db5e54E46d43850bb44CA93D6C0
-  address public constant USAT_PRICE_FEED = AaveV3EthereumAssets.USDtb_ORACLE;
+  // https://etherscan.io/address/0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90
+  address public constant USAT_PRICE_FEED = 0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90;
 
   function _postExecute() internal override {
     IERC20(USAT).forceApprove(address(AaveV3Ethereum.POOL), USAT_SEED_AMOUNT);

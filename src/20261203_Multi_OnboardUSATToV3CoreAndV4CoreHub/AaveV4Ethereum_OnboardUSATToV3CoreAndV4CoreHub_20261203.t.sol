@@ -4,7 +4,6 @@ pragma solidity ^0.8.0;
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {AaveV4EthereumHubs, AaveV4Ethereum, AaveV4EthereumIRStrategies, AaveV4EthereumSpokes} from 'aave-address-book/AaveV4Ethereum.sol';
 import {IAaveV4ConfigEngine as IConfigEngine} from 'aave-address-book/AaveV4.sol';
-import {AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IHub} from 'aave-v4/hub/interfaces/IHub.sol';
 import {ISpoke} from 'aave-v4/spoke/interfaces/ISpoke.sol';
@@ -27,7 +26,7 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
   AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26550328);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26558189);
     proposal = new AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203();
   }
 
@@ -81,7 +80,7 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
     assertEq(uint256(irData.baseDrawnRate), uint256(0), 'baseDrawnRate mismatch');
     assertEq(
       uint256(irData.rateGrowthBeforeOptimal),
-      uint256(4_40),
+      uint256(4_70),
       'rateGrowthBeforeOptimal mismatch'
     );
     assertEq(
@@ -94,7 +93,7 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
       proposal.USAT()
     );
     IHub.SpokeConfig memory tokenizationCfg = hub.getSpokeConfig(assetId, tokenizationSpoke);
-    assertEq(uint256(tokenizationCfg.addCap), uint256(0), 'tokenization addCap mismatch');
+    assertEq(uint256(tokenizationCfg.addCap), uint256(1_000_000), 'tokenization addCap mismatch');
     assertEq(uint256(tokenizationCfg.drawCap), uint256(0), 'tokenization drawCap mismatch');
     assertEq(
       uint256(tokenizationCfg.riskPremiumThreshold),
@@ -113,6 +112,16 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
       'waCoreUSAT',
       'tokenization symbol mismatch'
     );
+    assertEq(hub.getSpokeCount(assetId), uint256(3), 'spoke count mismatch');
+    for (uint256 i; i < hub.getSpokeCount(assetId); ++i) {
+      address spoke = hub.getSpokeAddress(assetId, i);
+      assertTrue(
+        spoke == address(AaveV4Ethereum.TREASURY_SPOKE) ||
+          spoke == address(AaveV4EthereumSpokes.MAIN_SPOKE) ||
+          spoke == tokenizationSpoke,
+        'unexpected spoke'
+      );
+    }
   }
 
   function test_tokenizationSpoke_CORE_HUB_USAT_proxyAdminOwner() public {
@@ -183,7 +192,7 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
           IHub(address(AaveV4EthereumHubs.CORE_HUB)).getAssetId(proposal.USAT())
         )
       ),
-      AaveV3EthereumAssets.USDtb_ORACLE,
+      proposal.MAIN_SPOKE_USAT_PRICE_FEED(),
       'USAT price source mismatch'
     );
   }
@@ -233,9 +242,9 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
     );
     assertEq(uint256(items[0].irData.optimalUsageRatio), 90_00, 'optimalUsageRatio');
     assertEq(uint256(items[0].irData.baseDrawnRate), 0, 'baseDrawnRate');
-    assertEq(uint256(items[0].irData.rateGrowthBeforeOptimal), 4_40, 'rateGrowthBeforeOptimal');
+    assertEq(uint256(items[0].irData.rateGrowthBeforeOptimal), 4_70, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[0].irData.rateGrowthAfterOptimal), 20_00, 'rateGrowthAfterOptimal');
-    assertEq(items[0].tokenization.addCap, 0, 'tokenization addCap');
+    assertEq(items[0].tokenization.addCap, 1_000_000, 'tokenization addCap');
     assertEq(
       items[0].tokenization.proxyAdminOwner,
       address(MiscEthereum.V4_SECURITY_COUNCIL),
@@ -251,7 +260,7 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is
     assertEq(items[0].spoke, address(AaveV4EthereumSpokes.MAIN_SPOKE), 'spoke');
     assertEq(items[0].hub, address(AaveV4EthereumHubs.CORE_HUB), 'hub');
     assertEq(items[0].underlying, proposal.USAT(), 'underlying');
-    assertEq(items[0].priceSource, AaveV3EthereumAssets.USDtb_ORACLE, 'priceSource');
+    assertEq(items[0].priceSource, proposal.MAIN_SPOKE_USAT_PRICE_FEED(), 'priceSource');
     assertEq(uint256(items[0].config.collateralRisk), 0, 'collateralRisk');
     assertEq(items[0].config.paused, false, 'paused');
     assertEq(items[0].config.frozen, false, 'frozen');

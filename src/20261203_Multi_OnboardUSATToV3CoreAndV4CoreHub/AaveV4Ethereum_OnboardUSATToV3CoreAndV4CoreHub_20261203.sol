@@ -2,7 +2,6 @@
 pragma solidity ^0.8.0;
 
 import {AaveV4Ethereum, AaveV4EthereumHubs, AaveV4EthereumIRStrategies, AaveV4EthereumSpokes} from 'aave-address-book/AaveV4Ethereum.sol';
-import {AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {AaveV4PayloadEthereum} from 'aave-helpers/src/v4-config-engine/AaveV4PayloadEthereum.sol';
 import {IAaveV4ConfigEngine as IConfigEngine} from 'aave-address-book/AaveV4.sol';
@@ -20,6 +19,9 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 is AaveV4Payloa
   // https://etherscan.io/address/0x07041776f5007ACa2A54844F50503a18A72A8b68
   address public constant USAT = 0x07041776f5007ACa2A54844F50503a18A72A8b68;
 
+  // https://etherscan.io/address/0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90
+  address public constant MAIN_SPOKE_USAT_PRICE_FEED = 0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90;
+
   function hubAssetListings() public pure override returns (IConfigEngine.AssetListing[] memory) {
     IConfigEngine.AssetListing[] memory items = new IConfigEngine.AssetListing[](1);
     items[0] = IConfigEngine.AssetListing({
@@ -32,11 +34,11 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 is AaveV4Payloa
       irData: IAssetInterestRateStrategy.InterestRateData({
         optimalUsageRatio: uint16(90_00),
         baseDrawnRate: uint32(0),
-        rateGrowthBeforeOptimal: uint32(4_40),
+        rateGrowthBeforeOptimal: uint32(4_70),
         rateGrowthAfterOptimal: uint32(20_00)
       }),
       tokenization: IConfigEngine.TokenizationSpokeConfig({
-        addCap: 0, // addCap pending LLR param
+        addCap: 1_000_000,
         proxyAdminOwner: address(MiscEthereum.V4_SECURITY_COUNCIL),
         name: 'Wrapped Aave Core USAT',
         symbol: 'waCoreUSAT'
@@ -57,7 +59,7 @@ contract AaveV4Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 is AaveV4Payloa
       spoke: address(AaveV4EthereumSpokes.MAIN_SPOKE),
       hub: address(AaveV4EthereumHubs.CORE_HUB),
       underlying: USAT,
-      priceSource: AaveV3EthereumAssets.USDtb_ORACLE,
+      priceSource: MAIN_SPOKE_USAT_PRICE_FEED,
       config: ISpoke.ReserveConfig({
         collateralRisk: uint24(0),
         paused: false,

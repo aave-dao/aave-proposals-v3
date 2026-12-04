@@ -22,7 +22,7 @@ export const config: ConfigFile = {
             assetSymbol: 'USAT',
             onchainSymbol: 'USAT',
             decimals: 6,
-            priceFeed: '0x88025072A7dB6Db5e54E46d43850bb44CA93D6C0',
+            priceFeed: '0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90',
             ltv: '0',
             liqThreshold: '0',
             liqBonus: '0',
@@ -42,7 +42,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 26550328},
+      cache: {blockNumber: 26558189},
     },
     AaveV4Ethereum: {
       configs: {
@@ -60,11 +60,11 @@ export const config: ConfigFile = {
               irData: {
                 optimalUsageRatio: {kind: 'literal', value: '90'},
                 baseDrawnRate: {kind: 'literal', value: '0'},
-                rateGrowthBeforeOptimal: {kind: 'literal', value: '4.4'},
+                rateGrowthBeforeOptimal: {kind: 'literal', value: '4.7'},
                 rateGrowthAfterOptimal: {kind: 'literal', value: '20'},
               },
               tokenization: {
-                addCap: '0',
+                addCap: '1000000',
                 proxyAdminOwner: 'MiscEthereum.V4_SECURITY_COUNCIL',
                 name: 'Wrapped Aave Core USAT',
                 symbol: 'waCoreUSAT',
@@ -77,7 +77,7 @@ export const config: ConfigFile = {
               spoke: 'AaveV4EthereumSpokes.MAIN_SPOKE',
               hub: 'AaveV4EthereumHubs.CORE_HUB',
               underlying: 'USAT',
-              priceSource: '0x88025072A7dB6Db5e54E46d43850bb44CA93D6C0',
+              priceSource: '0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90',
               config: {
                 collateralRisk: '0',
                 paused: false,
@@ -114,7 +114,7 @@ export const config: ConfigFile = {
           pmUpdates: [],
         },
       },
-      cache: {blockNumber: 26550328},
+      cache: {blockNumber: 26558189},
       labels: {
         '0x07041776f5007aca2a54844f50503a18a72a8b68': {
           label: 'USAT',

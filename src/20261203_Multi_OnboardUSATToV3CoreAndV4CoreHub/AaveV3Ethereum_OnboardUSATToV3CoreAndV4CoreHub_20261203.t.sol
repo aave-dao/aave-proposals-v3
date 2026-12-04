@@ -2,7 +2,7 @@
 pragma solidity ^0.8.0;
 
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
-import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
+import {AaveV3Ethereum} from 'aave-address-book/AaveV3Ethereum.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
@@ -21,7 +21,7 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is Protoco
   AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26550328);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26558189);
     proposal = new AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203();
   }
 
@@ -72,7 +72,6 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is Protoco
       proposal.USAT_PRICE_FEED(),
       'price source mismatch'
     );
-    assertEq(proposal.USAT_PRICE_FEED(), AaveV3EthereumAssets.USDtb_ORACLE, 'price feed mismatch');
     assertEq(AaveV3Ethereum.ORACLE.getAssetPrice(proposal.USAT()), 1e8, 'price mismatch');
   }
 
@@ -131,7 +130,7 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is Protoco
       listing: IAaveV3ConfigEngine.Listing({
         asset: 0x07041776f5007ACa2A54844F50503a18A72A8b68,
         assetSymbol: 'USAT',
-        priceFeed: AaveV3EthereumAssets.USDtb_ORACLE,
+        priceFeed: 0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90,
         enabledToBorrow: EngineFlags.ENABLED,
         flashloanable: EngineFlags.DISABLED,
         ltv: 0,
