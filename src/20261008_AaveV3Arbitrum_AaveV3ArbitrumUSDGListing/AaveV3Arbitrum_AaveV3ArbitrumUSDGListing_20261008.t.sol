@@ -13,6 +13,12 @@ import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interface
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008} from './AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol';
+import {AaveV3Arbitrum_CapsRateLimiterActivation_20261126} from '../20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol';
+import {ICapsRangeValidationModule} from '../interfaces/ICapsRangeValidationModule.sol';
+import {IAgentHub} from '../interfaces/chaos-agents/IAgentHub.sol';
+import {ReserveConfiguration} from 'aave-v3-origin/contracts/protocol/libraries/configuration/ReserveConfiguration.sol';
+import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
+import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
 import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
 
 /**
@@ -20,10 +26,12 @@ import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.t.sol -vv
  */
 contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3TestBase {
+  using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
+
   AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 520848000);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 529503945);
     proposal = new AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008();
   }
 
@@ -61,6 +69,66 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3Tes
       proposal.USDG_SEED_AMOUNT(),
       'dust bin should hold the seeded aUSDG amount'
     );
+  }
+
+  function test_capsOnboardingAfterCapsActivation() public {
+    GovV3Helpers.executePayload(
+      vm,
+      address(new AaveV3Arbitrum_CapsRateLimiterActivation_20261126())
+    );
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    ICapsRangeValidationModule.KeyState memory state = _usdgKeyState();
+    assertEq(state.onboardingUntil, block.timestamp + 21 days, 'onboarding should run 21 days');
+    assertEq(state.listingCap, 27_000_000, 'listing cap should be the listed borrow cap');
+    assertEq(state.maxCap, 27_000_000, 'max cap should be the listed borrow cap');
+  }
+
+  function test_noOnboardingCallWithoutCapsEntry() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    ICapsRangeValidationModule.KeyState memory state = _usdgKeyState();
+    assertEq(state.maxCap, 0, 'no entry before the caps payload');
+    assertEq(state.onboardingUntil, 0, 'no onboarding before the caps payload');
+    assertEq(state.listingCap, 0, 'no listing cap before the caps payload');
+
+    GovV3Helpers.executePayload(
+      vm,
+      address(new AaveV3Arbitrum_CapsRateLimiterActivation_20261126())
+    );
+
+    state = _usdgKeyState();
+    assertEq(state.onboardingUntil, block.timestamp + 21 days, 'caps payload starts onboarding');
+    assertEq(state.listingCap, 27_000_000, 'listing cap should be the listed borrow cap');
+  }
+
+  /// @dev The first due cut after the caps activation skips USDG while it onboards, so the listing borrow cap stays.
+  function test_firstCutKeepsListingBorrowCap() public {
+    AaveV3Arbitrum_CapsRateLimiterActivation_20261126 caps = new AaveV3Arbitrum_CapsRateLimiterActivation_20261126();
+    GovV3Helpers.executePayload(vm, address(caps));
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    uint256[] memory ids = new uint256[](1);
+    ids[0] = caps.CUT_AGENT_ID();
+    IAgentHub hub = IAgentHub(MiscArbitrum.AGENT_HUB);
+    (bool shouldExecute, IAgentHub.ActionData[] memory actions) = hub.check(ids);
+    assertTrue(shouldExecute, 'no cut due after execution');
+    vm.prank(MiscArbitrum.LLAMARISK_CAPS_RISK_ORACLE_ROUTER);
+    hub.execute(actions);
+
+    assertEq(
+      AaveV3Arbitrum.POOL.getConfiguration(proposal.USDG()).getBorrowCap(),
+      27_000_000,
+      'first cut lowered the USDG listing borrow cap'
+    );
+  }
+
+  function _usdgKeyState() internal view returns (ICapsRangeValidationModule.KeyState memory) {
+    return
+      ICapsRangeValidationModule(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE).getKeyState(
+        proposal.USDG(),
+        ICapsRangeValidationModule.CapKind.BORROW
+      );
   }
 
   function test_priceFeed() public {

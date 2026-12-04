@@ -55,6 +55,8 @@ The parameters below follow the [LlamaRisk recommendation](https://governance.aa
 | Flashloanable            | Yes        |
 | eModes                   | -          |
 
+If LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) is already active, the payload starts the 21-day USDG onboarding period, so the first cut does not lower the listing borrow cap.
+
 The configuration excludes USDG from collateral use, consistent with its listings on the other Aave instances. It sets a 10% reserve factor, matching USDC and USD₮0 on Arbitrum and USDG on X Layer and Ink.
 
 We consider USDG's secondary-market liquidity on Arbitrum, concentrated in the Fluid USDG/USDC pool, sufficient for an initial listing.

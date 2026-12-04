@@ -2,9 +2,11 @@
 pragma solidity ^0.8.0;
 
 import {AaveV3Arbitrum} from 'aave-address-book/AaveV3Arbitrum.sol';
+import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
 import {AaveV3PayloadArbitrum} from 'aave-helpers/src/v3-config-engine/AaveV3PayloadArbitrum.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
+import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {SafeERC20} from 'openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol';
 
@@ -20,6 +22,8 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 is AaveV3PayloadArbit
   // https://arbiscan.io/address/0x004B506865409877C9fA29bfb1ebA929984B9bbC
   address public constant USDG = 0x004B506865409877C9fA29bfb1ebA929984B9bbC;
   uint256 public constant USDG_SEED_AMOUNT = 150e6;
+  // matches the onboarding period of the LlamaGuard Caps activation payload
+  uint40 public constant USDG_ONBOARDING_PERIOD = 21 days;
   // https://arbiscan.io/address/0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D
   address public constant USDG_PRICE_FEED = 0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D;
 
@@ -31,6 +35,15 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 is AaveV3PayloadArbit
       onBehalfOf: AaveV3Arbitrum.DUST_BIN,
       referralCode: 0
     });
+
+    IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    if (rvm.getKeyState(USDG, IRvm.CapKind.BORROW).maxCap != 0) {
+      rvm.setOnboarding(
+        USDG,
+        IRvm.CapKind.BORROW,
+        uint40(block.timestamp) + USDG_ONBOARDING_PERIOD
+      );
+    }
   }
 
   function newListings() public pure override returns (IAaveV3ConfigEngine.Listing[] memory) {
