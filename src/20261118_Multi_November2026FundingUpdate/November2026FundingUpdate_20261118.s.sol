@@ -4,7 +4,7 @@ pragma solidity ^0.8.0;
 import {GovV3Helpers, IPayloadsControllerCore, PayloadsControllerUtils} from 'aave-helpers/src/GovV3Helpers.sol';
 import {GovernanceV3Ethereum} from 'aave-address-book/GovernanceV3Ethereum.sol';
 
-import {EthereumScript, PlasmaScript, MonadScript, ArbitrumScript, MantleScript, GnosisScript, SonicScript, AvalancheScript, BaseScript, OptimismScript} from 'solidity-utils/contracts/utils/ScriptUtils.sol';
+import {EthereumScript, PlasmaScript, MonadScript, ArbitrumScript, MantleScript, GnosisScript, SonicScript, AvalancheScript, BaseScript, OptimismScript, PolygonScript, BNBScript, ScrollScript, LineaScript} from 'solidity-utils/contracts/utils/ScriptUtils.sol';
 import {AaveV3Ethereum_November2026FundingUpdate_20261118} from './AaveV3Ethereum_November2026FundingUpdate_20261118.sol';
 import {AaveV3Plasma_November2026FundingUpdate_20261118} from './AaveV3Plasma_November2026FundingUpdate_20261118.sol';
 import {AaveV3Monad_November2026FundingUpdate_20261118} from './AaveV3Monad_November2026FundingUpdate_20261118.sol';
@@ -15,6 +15,10 @@ import {AaveV3Sonic_November2026FundingUpdate_20261118} from './AaveV3Sonic_Nove
 import {AaveV3Avalanche_November2026FundingUpdate_20261118} from './AaveV3Avalanche_November2026FundingUpdate_20261118.sol';
 import {AaveV3Base_November2026FundingUpdate_20261118} from './AaveV3Base_November2026FundingUpdate_20261118.sol';
 import {AaveV3Optimism_November2026FundingUpdate_20261118} from './AaveV3Optimism_November2026FundingUpdate_20261118.sol';
+import {AaveV3Polygon_November2026FundingUpdate_20261118} from './AaveV3Polygon_November2026FundingUpdate_20261118.sol';
+import {AaveV3BNB_November2026FundingUpdate_20261118} from './AaveV3BNB_November2026FundingUpdate_20261118.sol';
+import {AaveV3Scroll_November2026FundingUpdate_20261118} from './AaveV3Scroll_November2026FundingUpdate_20261118.sol';
+import {AaveV3Linea_November2026FundingUpdate_20261118} from './AaveV3Linea_November2026FundingUpdate_20261118.sol';
 
 /**
  * @dev Deploy Ethereum
@@ -237,13 +241,101 @@ contract DeployOptimism is OptimismScript {
 }
 
 /**
+ * @dev Deploy Polygon
+ * deploy-command: make deploy-ledger contract=src/20261118_Multi_November2026FundingUpdate/November2026FundingUpdate_20261118.s.sol:DeployPolygon chain=polygon
+ * verify-command: FOUNDRY_PROFILE=deploy npx catapulta-verify -b broadcast/November2026FundingUpdate_20261118.s.sol/137/run-latest.json
+ */
+contract DeployPolygon is PolygonScript {
+  function run() external broadcast {
+    // deploy payloads
+    address payload0 = GovV3Helpers.deployDeterministic(
+      type(AaveV3Polygon_November2026FundingUpdate_20261118).creationCode
+    );
+
+    // compose action
+    IPayloadsControllerCore.ExecutionAction[]
+      memory actions = new IPayloadsControllerCore.ExecutionAction[](1);
+    actions[0] = GovV3Helpers.buildAction(payload0);
+
+    // register action at payloadsController
+    GovV3Helpers.createPayload(actions);
+  }
+}
+
+/**
+ * @dev Deploy BNB
+ * deploy-command: make deploy-ledger contract=src/20261118_Multi_November2026FundingUpdate/November2026FundingUpdate_20261118.s.sol:DeployBNB chain=bnb
+ * verify-command: FOUNDRY_PROFILE=deploy npx catapulta-verify -b broadcast/November2026FundingUpdate_20261118.s.sol/56/run-latest.json
+ */
+contract DeployBNB is BNBScript {
+  function run() external broadcast {
+    // deploy payloads
+    address payload0 = GovV3Helpers.deployDeterministic(
+      type(AaveV3BNB_November2026FundingUpdate_20261118).creationCode
+    );
+
+    // compose action
+    IPayloadsControllerCore.ExecutionAction[]
+      memory actions = new IPayloadsControllerCore.ExecutionAction[](1);
+    actions[0] = GovV3Helpers.buildAction(payload0);
+
+    // register action at payloadsController
+    GovV3Helpers.createPayload(actions);
+  }
+}
+
+/**
+ * @dev Deploy Scroll
+ * deploy-command: make deploy-ledger contract=src/20261118_Multi_November2026FundingUpdate/November2026FundingUpdate_20261118.s.sol:DeployScroll chain=scroll
+ * verify-command: FOUNDRY_PROFILE=deploy npx catapulta-verify -b broadcast/November2026FundingUpdate_20261118.s.sol/534352/run-latest.json
+ */
+contract DeployScroll is ScrollScript {
+  function run() external broadcast {
+    // deploy payloads
+    address payload0 = GovV3Helpers.deployDeterministic(
+      type(AaveV3Scroll_November2026FundingUpdate_20261118).creationCode
+    );
+
+    // compose action
+    IPayloadsControllerCore.ExecutionAction[]
+      memory actions = new IPayloadsControllerCore.ExecutionAction[](1);
+    actions[0] = GovV3Helpers.buildAction(payload0);
+
+    // register action at payloadsController
+    GovV3Helpers.createPayload(actions);
+  }
+}
+
+/**
+ * @dev Deploy Linea
+ * deploy-command: make deploy-ledger contract=src/20261118_Multi_November2026FundingUpdate/November2026FundingUpdate_20261118.s.sol:DeployLinea chain=linea
+ * verify-command: FOUNDRY_PROFILE=deploy npx catapulta-verify -b broadcast/November2026FundingUpdate_20261118.s.sol/59144/run-latest.json
+ */
+contract DeployLinea is LineaScript {
+  function run() external broadcast {
+    // deploy payloads
+    address payload0 = GovV3Helpers.deployDeterministic(
+      type(AaveV3Linea_November2026FundingUpdate_20261118).creationCode
+    );
+
+    // compose action
+    IPayloadsControllerCore.ExecutionAction[]
+      memory actions = new IPayloadsControllerCore.ExecutionAction[](1);
+    actions[0] = GovV3Helpers.buildAction(payload0);
+
+    // register action at payloadsController
+    GovV3Helpers.createPayload(actions);
+  }
+}
+
+/**
  * @dev Create Proposal
  * command: make deploy-ledger contract=src/20261118_Multi_November2026FundingUpdate/November2026FundingUpdate_20261118.s.sol:CreateProposal chain=mainnet
  */
 contract CreateProposal is EthereumScript {
   function run() external {
     // create payloads
-    PayloadsControllerUtils.Payload[] memory payloads = new PayloadsControllerUtils.Payload[](10);
+    PayloadsControllerUtils.Payload[] memory payloads = new PayloadsControllerUtils.Payload[](14);
 
     // compose actions for validation
     {
@@ -334,6 +426,42 @@ contract CreateProposal is EthereumScript {
         type(AaveV3Optimism_November2026FundingUpdate_20261118).creationCode
       );
       payloads[9] = GovV3Helpers.buildOptimismPayload(vm, actionsOptimism);
+    }
+
+    {
+      IPayloadsControllerCore.ExecutionAction[]
+        memory actionsPolygon = new IPayloadsControllerCore.ExecutionAction[](1);
+      actionsPolygon[0] = GovV3Helpers.buildAction(
+        type(AaveV3Polygon_November2026FundingUpdate_20261118).creationCode
+      );
+      payloads[10] = GovV3Helpers.buildPolygonPayload(vm, actionsPolygon);
+    }
+
+    {
+      IPayloadsControllerCore.ExecutionAction[]
+        memory actionsBNB = new IPayloadsControllerCore.ExecutionAction[](1);
+      actionsBNB[0] = GovV3Helpers.buildAction(
+        type(AaveV3BNB_November2026FundingUpdate_20261118).creationCode
+      );
+      payloads[11] = GovV3Helpers.buildBNBPayload(vm, actionsBNB);
+    }
+
+    {
+      IPayloadsControllerCore.ExecutionAction[]
+        memory actionsScroll = new IPayloadsControllerCore.ExecutionAction[](1);
+      actionsScroll[0] = GovV3Helpers.buildAction(
+        type(AaveV3Scroll_November2026FundingUpdate_20261118).creationCode
+      );
+      payloads[12] = GovV3Helpers.buildScrollPayload(vm, actionsScroll);
+    }
+
+    {
+      IPayloadsControllerCore.ExecutionAction[]
+        memory actionsLinea = new IPayloadsControllerCore.ExecutionAction[](1);
+      actionsLinea[0] = GovV3Helpers.buildAction(
+        type(AaveV3Linea_November2026FundingUpdate_20261118).creationCode
+      );
+      payloads[13] = GovV3Helpers.buildLineaPayload(vm, actionsLinea);
     }
 
     // create proposal

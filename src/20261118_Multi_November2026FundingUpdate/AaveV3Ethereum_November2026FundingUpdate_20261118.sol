@@ -27,75 +27,59 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
 
   // https://etherscan.io/address/0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2
   address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
-  uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 560_000e6;
+  uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 4_280_000e6;
 
-  uint256 public constant AHAB_WETH_ALLOWANCE = 7_100 ether;
-  uint256 public constant AHAB_WSTETH_ALLOWANCE = 45 ether;
-  uint256 public constant AHAB_CBETH_ALLOWANCE = 11 ether;
-  uint256 public constant AHAB_LIDO_EZETH_ALLOWANCE = 2 ether;
+  uint256 public constant AHAB_WSTETH_ALLOWANCE = 80 ether;
+  uint256 public constant AHAB_CBETH_ALLOWANCE = 15 ether;
+  uint256 public constant AHAB_OSETH_ALLOWANCE = 10 ether;
+  uint256 public constant AHAB_ETHX_ALLOWANCE = 10 ether;
+  uint256 public constant AHAB_WBTC_ALLOWANCE = 100e8;
+  uint256 public constant AHAB_CBBTC_ALLOWANCE = 10e8;
+  uint256 public constant AHAB_TBTC_ALLOWANCE = 2 ether;
+  uint256 public constant AHAB_LBTC_ALLOWANCE = 0.3e8;
+  uint256 public constant AHAB_EBTC_ALLOWANCE = 0.1e8;
+  uint256 public constant AHAB_WEETH_ALLOWANCE = 12 ether;
+  uint256 public constant AHAB_RETH_ALLOWANCE = 12 ether;
 
   uint256 public constant AHAB_USDC_ALLOWANCE = 300_000e6;
   uint256 public constant INCENTIVE_BUDGET_USDT_ALLOWANCE = 100_000e6;
 
   uint256 public constant V4_AUDIT_GHO_ALLOWANCE = 250_000 ether;
 
-  uint256 public constant USDTB_SWAP_BUDGET = 625_000 ether;
-  uint256 public constant USDG_SWAP_BUDGET = 385_000e6;
-  uint256 public constant EURC_SWAP_BUDGET = 175_000e6;
-  uint256 public constant SUSDE_SWAP_BUDGET = 125_000 ether;
+  uint256 public constant USDTB_SWAP_BUDGET = 660_000 ether;
+  uint256 public constant USDG_SWAP_BUDGET = 400_000e6;
+  uint256 public constant EURC_SWAP_BUDGET = 230_000e6;
+  uint256 public constant SUSDE_SWAP_BUDGET = 130_000 ether;
 
   function execute() external {
-    _allowances();
     _aaveLabsPayment();
-    _depositEth();
-    _ethConsolidation();
-    _expandSwapSteward();
     _bugBounty();
-  }
-
-  function _allowances() internal {
-    AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumLidoAssets.GHO_A_TOKEN),
-      MiscEthereum.V4_AUDIT_DAO_WALLET_SECURITY,
-      V4_AUDIT_GHO_ALLOWANCE
-    );
-
-    AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.GHO_A_TOKEN),
-      MiscEthereum.AHAB_SAFE,
-      0
-    );
-
-    AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
-      MiscEthereum.AHAB_SAFE,
-      AHAB_USDC_ALLOWANCE
-    );
-
-    AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.USDT_A_TOKEN),
-      MiscEthereum.BUDGET_INCENTIVE_SAFE,
-      INCENTIVE_BUDGET_USDT_ALLOWANCE
-    );
+    _depositEth();
+    _expandSwapSteward();
+    _ethConsolidation();
+    _allowances();
   }
 
   function _aaveLabsPayment() internal {
     AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.USDT_A_TOKEN),
+      IERC20(AaveV3EthereumAssets.USDT_UNDERLYING),
       AAVE_LABS,
       AAVE_LABS_USDT_ALLOWANCE
     );
   }
 
-  function _ethConsolidation() internal {
-    _approveAhab(AaveV3EthereumAssets.WETH_A_TOKEN, AHAB_WETH_ALLOWANCE);
-    _approveAhab(AaveV3EthereumAssets.wstETH_A_TOKEN, AHAB_WSTETH_ALLOWANCE);
-    _approveAhab(AaveV3EthereumAssets.cbETH_A_TOKEN, AHAB_CBETH_ALLOWANCE);
-    _approveAhab(AaveV3EthereumLidoAssets.ezETH_A_TOKEN, AHAB_LIDO_EZETH_ALLOWANCE);
+  function _bugBounty() internal {
+    _payUsdc(BUGBOUNTY_RECEIVER, BUGBOUNTY_AMOUNT);
+    _payUsdc(IMMUNEFI, BUGBOUNTY_FEE);
   }
 
-  function _approveAhab(address token, uint256 amount) internal {
-    AaveV3Ethereum.COLLECTOR.approve(IERC20(token), MiscEthereum.AHAB_SAFE, amount);
+  function _payUsdc(address receiver, uint256 amount) internal {
+    AaveV3Ethereum.COLLECTOR.transfer(
+      IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
+      address(this),
+      amount
+    );
+    AaveV3Ethereum.POOL.withdraw(AaveV3EthereumAssets.USDC_UNDERLYING, type(uint256).max, receiver);
   }
 
   function _depositEth() internal {
@@ -142,17 +126,40 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     steward.increaseTokenBudget(token, budget);
   }
 
-  function _bugBounty() internal {
-    _payUsdc(BUGBOUNTY_RECEIVER, BUGBOUNTY_AMOUNT);
-    _payUsdc(IMMUNEFI, BUGBOUNTY_FEE);
+  function _ethConsolidation() internal {
+    _approveAhab(AaveV3EthereumAssets.wstETH_UNDERLYING, AHAB_WSTETH_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.cbETH_UNDERLYING, AHAB_CBETH_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.osETH_UNDERLYING, AHAB_OSETH_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.ETHx_UNDERLYING, AHAB_ETHX_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.WBTC_UNDERLYING, AHAB_WBTC_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.cbBTC_UNDERLYING, AHAB_CBBTC_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.tBTC_UNDERLYING, AHAB_TBTC_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.LBTC_UNDERLYING, AHAB_LBTC_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.eBTC_UNDERLYING, AHAB_EBTC_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.weETH_UNDERLYING, AHAB_WEETH_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.rETH_UNDERLYING, AHAB_RETH_ALLOWANCE);
+
+    _approveAhab(AaveV3EthereumAssets.WBTC_A_TOKEN, 0);
   }
 
-  function _payUsdc(address receiver, uint256 amount) internal {
-    AaveV3Ethereum.COLLECTOR.transfer(
-      IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
-      address(this),
-      amount
+  function _allowances() internal {
+    _approveAhab(AaveV3EthereumAssets.USDC_UNDERLYING, AHAB_USDC_ALLOWANCE);
+    AaveV3Ethereum.COLLECTOR.approve(
+      IERC20(AaveV3EthereumAssets.USDT_UNDERLYING),
+      MiscEthereum.BUDGET_INCENTIVE_SAFE,
+      INCENTIVE_BUDGET_USDT_ALLOWANCE
     );
-    AaveV3Ethereum.POOL.withdraw(AaveV3EthereumAssets.USDC_UNDERLYING, type(uint256).max, receiver);
+
+    AaveV3Ethereum.COLLECTOR.approve(
+      IERC20(AaveV3EthereumLidoAssets.GHO_A_TOKEN),
+      MiscEthereum.V4_AUDIT_DAO_WALLET_SECURITY,
+      V4_AUDIT_GHO_ALLOWANCE
+    );
+
+    _approveAhab(AaveV3EthereumAssets.GHO_A_TOKEN, 0);
+  }
+
+  function _approveAhab(address token, uint256 amount) internal {
+    AaveV3Ethereum.COLLECTOR.approve(IERC20(token), MiscEthereum.AHAB_SAFE, amount);
   }
 }

@@ -22,7 +22,7 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   AaveV3Plasma_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('plasma'), 38745731);
+    vm.createSelectFork(vm.rpcUrl('plasma'), 39435294);
     proposal = new AaveV3Plasma_November2026FundingUpdate_20261118();
   }
 
@@ -47,25 +47,22 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
     reserveConfigChangesTest(AaveV3Plasma.POOL, address(proposal), updatedAssets);
   }
 
-  function test_afcAllowances() public {
-    assertEq(
-      IERC20(AaveV3PlasmaAssets.GHO_UNDERLYING).allowance(
-        address(AaveV3Plasma.COLLECTOR),
-        MiscPlasma.AFC_SAFE
-      ),
+  function test_bridgeGho() public {
+    IERC20 gho = IERC20(AaveV3PlasmaAssets.GHO_UNDERLYING);
+    assertGt(
+      gho.balanceOf(address(AaveV3Plasma.COLLECTOR)),
       0,
-      'AFC should have no allowance before execution'
+      'collector should hold GHO to bridge'
     );
+    uint256 bridgeBalanceBefore = gho.balanceOf(GhoPlasma.GHO_CCIP_BRIDGE);
 
     executePayload(vm, address(proposal));
 
+    assertEq(gho.balanceOf(address(AaveV3Plasma.COLLECTOR)), 0, 'collector should hold no GHO');
     assertEq(
-      IERC20(AaveV3PlasmaAssets.GHO_UNDERLYING).allowance(
-        address(AaveV3Plasma.COLLECTOR),
-        MiscPlasma.AFC_SAFE
-      ),
-      proposal.AFC_GHO_ALLOWANCE(),
-      'unexpected AFC allowance'
+      gho.balanceOf(GhoPlasma.GHO_CCIP_BRIDGE),
+      bridgeBalanceBefore,
+      'CCIP bridge should not keep any GHO'
     );
   }
 

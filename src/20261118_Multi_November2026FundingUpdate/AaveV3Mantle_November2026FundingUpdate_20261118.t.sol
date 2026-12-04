@@ -17,7 +17,7 @@ contract AaveV3Mantle_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   AaveV3Mantle_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mantle'), 103794418);
+    vm.createSelectFork(vm.rpcUrl('mantle'), 104140326);
     proposal = new AaveV3Mantle_November2026FundingUpdate_20261118();
   }
 
@@ -43,40 +43,25 @@ contract AaveV3Mantle_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   }
 
   function test_afcAllowances() public {
-    assertEq(
-      IERC20(AaveV3MantleAssets.USDT0_A_TOKEN).allowance(
-        address(AaveV3Mantle.COLLECTOR),
-        MiscMantle.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
-    assertEq(
-      IERC20(AaveV3MantleAssets.WETH_A_TOKEN).allowance(
-        address(AaveV3Mantle.COLLECTOR),
-        MiscMantle.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
+    address[2] memory tokens = [AaveV3MantleAssets.USDT0_A_TOKEN, AaveV3MantleAssets.WETH_A_TOKEN];
+    uint256[2] memory allowances = [proposal.AFC_USDT0_ALLOWANCE(), proposal.AFC_WETH_ALLOWANCE()];
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertNotEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Mantle.COLLECTOR), MiscMantle.AFC_SAFE),
+        allowances[i],
+        'AFC allowance should change with this payload'
+      );
+    }
 
     executePayload(vm, address(proposal));
 
-    assertEq(
-      IERC20(AaveV3MantleAssets.USDT0_A_TOKEN).allowance(
-        address(AaveV3Mantle.COLLECTOR),
-        MiscMantle.AFC_SAFE
-      ),
-      proposal.AFC_USDT0_ALLOWANCE(),
-      'unexpected AFC allowance'
-    );
-    assertEq(
-      IERC20(AaveV3MantleAssets.WETH_A_TOKEN).allowance(
-        address(AaveV3Mantle.COLLECTOR),
-        MiscMantle.AFC_SAFE
-      ),
-      proposal.AFC_WETH_ALLOWANCE(),
-      'unexpected AFC allowance'
-    );
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Mantle.COLLECTOR), MiscMantle.AFC_SAFE),
+        allowances[i],
+        'unexpected AFC allowance'
+      );
+    }
   }
 }

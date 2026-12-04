@@ -49,26 +49,49 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
     reserveConfigChangesTest(AaveV3Monad.POOL, address(proposal), updatedAssets);
   }
 
-  function test_afcAllowances() public {
-    assertEq(
-      IERC20(AaveV3MonadAssets.GHO_UNDERLYING).allowance(
-        address(AaveV3Monad.COLLECTOR),
-        MiscMonad.AFC_SAFE
-      ),
+  function test_bridgeGho() public {
+    IERC20 gho = IERC20(AaveV3MonadAssets.GHO_UNDERLYING);
+    assertGt(
+      gho.balanceOf(address(AaveV3Monad.COLLECTOR)),
       0,
-      'AFC should have no allowance before execution'
+      'collector should hold GHO to bridge'
     );
+    uint256 bridgeBalanceBefore = gho.balanceOf(GhoMonad.GHO_CCIP_BRIDGE);
 
     executePayload(vm, address(proposal));
 
+    assertEq(gho.balanceOf(address(AaveV3Monad.COLLECTOR)), 0, 'collector should hold no GHO');
     assertEq(
-      IERC20(AaveV3MonadAssets.GHO_UNDERLYING).allowance(
-        address(AaveV3Monad.COLLECTOR),
-        MiscMonad.AFC_SAFE
-      ),
-      proposal.AFC_GHO_ALLOWANCE(),
-      'unexpected AFC allowance'
+      gho.balanceOf(GhoMonad.GHO_CCIP_BRIDGE),
+      bridgeBalanceBefore,
+      'CCIP bridge should not keep any GHO'
     );
+  }
+
+  function test_afcAllowances() public {
+    address[2] memory tokens = [
+      AaveV3MonadAssets.USDC_UNDERLYING,
+      AaveV3MonadAssets.USDT0_UNDERLYING
+    ];
+    uint256[2] memory allowances = [proposal.AFC_USDC_ALLOWANCE(), proposal.AFC_USDT0_ALLOWANCE()];
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertNotEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Monad.COLLECTOR), MiscMonad.AFC_SAFE),
+        allowances[i],
+        'AFC allowance should change with this payload'
+      );
+    }
+
+    executePayload(vm, address(proposal));
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Monad.COLLECTOR), MiscMonad.AFC_SAFE),
+        allowances[i],
+        'unexpected AFC allowance'
+      );
+    }
   }
 
   function test_rescueGsmRewards() public {

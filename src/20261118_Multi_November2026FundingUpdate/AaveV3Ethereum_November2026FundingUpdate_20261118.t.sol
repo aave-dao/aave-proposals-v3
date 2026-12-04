@@ -19,7 +19,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Ethereum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26501265);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26558755);
     proposal = new AaveV3Ethereum_November2026FundingUpdate_20261118();
   }
 
@@ -185,9 +185,9 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_aaveLabsPayment() public {
-    IERC20 aUsdt = IERC20(AaveV3EthereumAssets.USDT_A_TOKEN);
+    IERC20 usdt = IERC20(AaveV3EthereumAssets.USDT_UNDERLYING);
     assertEq(
-      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      usdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
       0,
       'Aave Labs should have no allowance before execution'
     );
@@ -195,31 +195,45 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     executePayload(vm, address(proposal));
 
     assertEq(
-      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      usdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
       proposal.AAVE_LABS_USDT_ALLOWANCE(),
-      'unexpected Aave Labs aEthUSDT allowance'
+      'unexpected Aave Labs USDT allowance'
     );
   }
 
   function test_ethConsolidation() public {
-    address[4] memory tokens = [
-      AaveV3EthereumAssets.WETH_A_TOKEN,
-      AaveV3EthereumAssets.wstETH_A_TOKEN,
-      AaveV3EthereumAssets.cbETH_A_TOKEN,
-      AaveV3EthereumLidoAssets.ezETH_A_TOKEN
+    address[11] memory tokens = [
+      AaveV3EthereumAssets.wstETH_UNDERLYING,
+      AaveV3EthereumAssets.cbETH_UNDERLYING,
+      AaveV3EthereumAssets.osETH_UNDERLYING,
+      AaveV3EthereumAssets.ETHx_UNDERLYING,
+      AaveV3EthereumAssets.WBTC_UNDERLYING,
+      AaveV3EthereumAssets.cbBTC_UNDERLYING,
+      AaveV3EthereumAssets.tBTC_UNDERLYING,
+      AaveV3EthereumAssets.LBTC_UNDERLYING,
+      AaveV3EthereumAssets.eBTC_UNDERLYING,
+      AaveV3EthereumAssets.weETH_UNDERLYING,
+      AaveV3EthereumAssets.rETH_UNDERLYING
     ];
-    uint256[4] memory allowances = [
-      proposal.AHAB_WETH_ALLOWANCE(),
+    uint256[11] memory allowances = [
       proposal.AHAB_WSTETH_ALLOWANCE(),
       proposal.AHAB_CBETH_ALLOWANCE(),
-      proposal.AHAB_LIDO_EZETH_ALLOWANCE()
+      proposal.AHAB_OSETH_ALLOWANCE(),
+      proposal.AHAB_ETHX_ALLOWANCE(),
+      proposal.AHAB_WBTC_ALLOWANCE(),
+      proposal.AHAB_CBBTC_ALLOWANCE(),
+      proposal.AHAB_TBTC_ALLOWANCE(),
+      proposal.AHAB_LBTC_ALLOWANCE(),
+      proposal.AHAB_EBTC_ALLOWANCE(),
+      proposal.AHAB_WEETH_ALLOWANCE(),
+      proposal.AHAB_RETH_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertEq(
+      assertNotEq(
         IERC20(tokens[i]).allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AHAB_SAFE),
-        0,
-        'Ahab should have no allowance before execution'
+        allowances[i],
+        'Ahab allowance should change with this payload'
       );
     }
 
@@ -232,38 +246,55 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
         'unexpected Ahab allowance'
       );
     }
-    assertLe(
-      IERC20(AaveV3EthereumAssets.WETH_A_TOKEN).balanceOf(address(AaveV3Ethereum.COLLECTOR)),
-      proposal.AHAB_WETH_ALLOWANCE(),
-      'aEthWETH allowance should cover the balance including the deposited ETH'
-    );
   }
 
-  function test_incentiveAllowances() public {
-    IERC20 aUsdc = IERC20(AaveV3EthereumAssets.USDC_A_TOKEN);
-    IERC20 aUsdt = IERC20(AaveV3EthereumAssets.USDT_A_TOKEN);
-    assertEq(
-      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AHAB_SAFE),
+  function test_cancelAhabWbtcAllowance() public {
+    assertGt(
+      IERC20(AaveV3EthereumAssets.WBTC_A_TOKEN).allowance(
+        address(AaveV3Ethereum.COLLECTOR),
+        MiscEthereum.AHAB_SAFE
+      ),
       0,
-      'Ahab should have no aEthUSDC allowance before execution'
-    );
-    assertEq(
-      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.BUDGET_INCENTIVE_SAFE),
-      0,
-      'Incentive Budget Safe should have no aEthUSDT allowance before execution'
+      'Ahab should have an aEthWBTC allowance before execution'
     );
 
     executePayload(vm, address(proposal));
 
     assertEq(
-      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AHAB_SAFE),
-      proposal.AHAB_USDC_ALLOWANCE(),
-      'unexpected Ahab aEthUSDC allowance'
+      IERC20(AaveV3EthereumAssets.WBTC_A_TOKEN).allowance(
+        address(AaveV3Ethereum.COLLECTOR),
+        MiscEthereum.AHAB_SAFE
+      ),
+      0,
+      'Ahab aEthWBTC allowance should be cancelled'
+    );
+  }
+
+  function test_incentiveAllowances() public {
+    IERC20 usdc = IERC20(AaveV3EthereumAssets.USDC_UNDERLYING);
+    IERC20 usdt = IERC20(AaveV3EthereumAssets.USDT_UNDERLYING);
+    assertEq(
+      usdc.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AHAB_SAFE),
+      0,
+      'Ahab should have no USDC allowance before execution'
     );
     assertEq(
-      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.BUDGET_INCENTIVE_SAFE),
+      usdt.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.BUDGET_INCENTIVE_SAFE),
+      0,
+      'Incentive Budget Safe should have no USDT allowance before execution'
+    );
+
+    executePayload(vm, address(proposal));
+
+    assertEq(
+      usdc.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AHAB_SAFE),
+      proposal.AHAB_USDC_ALLOWANCE(),
+      'unexpected Ahab USDC allowance'
+    );
+    assertEq(
+      usdt.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.BUDGET_INCENTIVE_SAFE),
       proposal.INCENTIVE_BUDGET_USDT_ALLOWANCE(),
-      'unexpected Incentive Budget Safe aEthUSDT allowance'
+      'unexpected Incentive Budget Safe USDT allowance'
     );
   }
 }

@@ -14,43 +14,27 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Avalanche_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  uint256 public constant AFC_DAIE_ALLOWANCE = 230_000 ether;
+  uint256 public constant AFC_DAIE_ALLOWANCE = 233_000 ether;
   uint256 public constant AFC_USDCE_ALLOWANCE = 52_000e6;
   uint256 public constant AFC_USDTE_ALLOWANCE = 30_000e6;
   uint256 public constant AFC_USDC_ALLOWANCE = 203_000e6;
   uint256 public constant AFC_USDT_ALLOWANCE = 93_000e6;
-  uint256 public constant AFC_WETHE_ALLOWANCE = 23 ether;
+  uint256 public constant AFC_WETHE_ALLOWANCE = 19 ether;
+  uint256 public constant AFC_WBTCE_ALLOWANCE = 1.2e8;
+  uint256 public constant AFC_BTCB_ALLOWANCE = 0.6e8;
 
   function execute() external {
-    AaveV3Avalanche.COLLECTOR.approve(
-      IERC20(AaveV2AvalancheAssets.DAIe_UNDERLYING),
-      MiscAvalanche.AFC_SAFE,
-      AFC_DAIE_ALLOWANCE
-    );
-    AaveV3Avalanche.COLLECTOR.approve(
-      IERC20(AaveV2AvalancheAssets.USDCe_UNDERLYING),
-      MiscAvalanche.AFC_SAFE,
-      AFC_USDCE_ALLOWANCE
-    );
-    AaveV3Avalanche.COLLECTOR.approve(
-      IERC20(AaveV2AvalancheAssets.USDTe_UNDERLYING),
-      MiscAvalanche.AFC_SAFE,
-      AFC_USDTE_ALLOWANCE
-    );
-    AaveV3Avalanche.COLLECTOR.approve(
-      IERC20(AaveV3AvalancheAssets.USDC_UNDERLYING),
-      MiscAvalanche.AFC_SAFE,
-      AFC_USDC_ALLOWANCE
-    );
-    AaveV3Avalanche.COLLECTOR.approve(
-      IERC20(AaveV3AvalancheAssets.USDt_UNDERLYING),
-      MiscAvalanche.AFC_SAFE,
-      AFC_USDT_ALLOWANCE
-    );
-    AaveV3Avalanche.COLLECTOR.approve(
-      IERC20(AaveV2AvalancheAssets.WETHe_UNDERLYING),
-      MiscAvalanche.AFC_SAFE,
-      AFC_WETHE_ALLOWANCE
-    );
+    _approveAfc(AaveV2AvalancheAssets.DAIe_UNDERLYING, AFC_DAIE_ALLOWANCE);
+    _approveAfc(AaveV2AvalancheAssets.USDCe_UNDERLYING, AFC_USDCE_ALLOWANCE);
+    _approveAfc(AaveV2AvalancheAssets.USDTe_UNDERLYING, AFC_USDTE_ALLOWANCE);
+    _approveAfc(AaveV3AvalancheAssets.USDC_UNDERLYING, AFC_USDC_ALLOWANCE);
+    _approveAfc(AaveV3AvalancheAssets.USDt_UNDERLYING, AFC_USDT_ALLOWANCE);
+    _approveAfc(AaveV3AvalancheAssets.WETHe_UNDERLYING, AFC_WETHE_ALLOWANCE);
+    _approveAfc(AaveV3AvalancheAssets.WBTCe_UNDERLYING, AFC_WBTCE_ALLOWANCE);
+    _approveAfc(AaveV3AvalancheAssets.BTCb_UNDERLYING, AFC_BTCB_ALLOWANCE);
+  }
+
+  function _approveAfc(address token, uint256 amount) internal {
+    AaveV3Avalanche.COLLECTOR.approve(IERC20(token), MiscAvalanche.AFC_SAFE, amount);
   }
 }

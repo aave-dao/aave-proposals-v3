@@ -13,19 +13,15 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Mantle_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  uint256 public constant AFC_USDT0_ALLOWANCE = 570_000e6;
+  uint256 public constant AFC_USDT0_ALLOWANCE = 595_000e6;
   uint256 public constant AFC_WETH_ALLOWANCE = 59 ether;
 
   function execute() external {
-    AaveV3Mantle.COLLECTOR.approve(
-      IERC20(AaveV3MantleAssets.USDT0_A_TOKEN),
-      MiscMantle.AFC_SAFE,
-      AFC_USDT0_ALLOWANCE
-    );
-    AaveV3Mantle.COLLECTOR.approve(
-      IERC20(AaveV3MantleAssets.WETH_A_TOKEN),
-      MiscMantle.AFC_SAFE,
-      AFC_WETH_ALLOWANCE
-    );
+    _approveAfc(AaveV3MantleAssets.USDT0_A_TOKEN, AFC_USDT0_ALLOWANCE);
+    _approveAfc(AaveV3MantleAssets.WETH_A_TOKEN, AFC_WETH_ALLOWANCE);
+  }
+
+  function _approveAfc(address token, uint256 amount) internal {
+    AaveV3Mantle.COLLECTOR.approve(IERC20(token), MiscMantle.AFC_SAFE, amount);
   }
 }

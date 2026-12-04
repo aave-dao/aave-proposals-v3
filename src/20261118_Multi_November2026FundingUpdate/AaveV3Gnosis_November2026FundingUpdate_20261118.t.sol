@@ -43,56 +43,35 @@ contract AaveV3Gnosis_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   }
 
   function test_afcAllowances() public {
-    assertEq(
-      IERC20(AaveV3GnosisAssets.WXDAI_A_TOKEN).allowance(
-        address(AaveV3Gnosis.COLLECTOR),
-        MiscGnosis.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
-    assertEq(
-      IERC20(AaveV3GnosisAssets.USDC_A_TOKEN).allowance(
-        address(AaveV3Gnosis.COLLECTOR),
-        MiscGnosis.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
-    assertEq(
-      IERC20(AaveV3GnosisAssets.USDCe_A_TOKEN).allowance(
-        address(AaveV3Gnosis.COLLECTOR),
-        MiscGnosis.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
+    address[4] memory tokens = [
+      AaveV3GnosisAssets.WXDAI_A_TOKEN,
+      AaveV3GnosisAssets.USDC_A_TOKEN,
+      AaveV3GnosisAssets.USDCe_A_TOKEN,
+      AaveV3GnosisAssets.WETH_A_TOKEN
+    ];
+    uint256[4] memory allowances = [
+      proposal.AFC_WXDAI_ALLOWANCE(),
+      proposal.AFC_USDC_ALLOWANCE(),
+      proposal.AFC_USDCE_ALLOWANCE(),
+      proposal.AFC_WETH_ALLOWANCE()
+    ];
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertNotEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Gnosis.COLLECTOR), MiscGnosis.AFC_SAFE),
+        allowances[i],
+        'AFC allowance should change with this payload'
+      );
+    }
 
     executePayload(vm, address(proposal));
 
-    assertEq(
-      IERC20(AaveV3GnosisAssets.WXDAI_A_TOKEN).allowance(
-        address(AaveV3Gnosis.COLLECTOR),
-        MiscGnosis.AFC_SAFE
-      ),
-      proposal.AFC_WXDAI_ALLOWANCE(),
-      'unexpected AFC allowance'
-    );
-    assertEq(
-      IERC20(AaveV3GnosisAssets.USDC_A_TOKEN).allowance(
-        address(AaveV3Gnosis.COLLECTOR),
-        MiscGnosis.AFC_SAFE
-      ),
-      proposal.AFC_USDC_ALLOWANCE(),
-      'unexpected AFC allowance'
-    );
-    assertEq(
-      IERC20(AaveV3GnosisAssets.USDCe_A_TOKEN).allowance(
-        address(AaveV3Gnosis.COLLECTOR),
-        MiscGnosis.AFC_SAFE
-      ),
-      proposal.AFC_USDCE_ALLOWANCE(),
-      'unexpected AFC allowance'
-    );
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Gnosis.COLLECTOR), MiscGnosis.AFC_SAFE),
+        allowances[i],
+        'unexpected AFC allowance'
+      );
+    }
   }
 }

@@ -17,7 +17,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
   AaveV3Base_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('base'), 64509461);
+    vm.createSelectFork(vm.rpcUrl('base'), 66102970);
     proposal = new AaveV3Base_November2026FundingUpdate_20261118();
   }
 
@@ -43,19 +43,23 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
   }
 
   function test_afcAllowances() public {
-    address[5] memory tokens = [
+    address[7] memory tokens = [
       AaveV3BaseAssets.WETH_UNDERLYING,
-      AaveV3BaseAssets.WETH_A_TOKEN,
-      AaveV3BaseAssets.weETH_A_TOKEN,
-      AaveV3BaseAssets.cbETH_A_TOKEN,
-      AaveV3BaseAssets.wstETH_A_TOKEN
+      AaveV3BaseAssets.weETH_UNDERLYING,
+      AaveV3BaseAssets.cbETH_UNDERLYING,
+      AaveV3BaseAssets.wstETH_UNDERLYING,
+      AaveV3BaseAssets.cbBTC_UNDERLYING,
+      AaveV3BaseAssets.USDC_UNDERLYING,
+      AaveV3BaseAssets.GHO_UNDERLYING
     ];
-    uint256[5] memory allowances = [
+    uint256[7] memory allowances = [
       proposal.AFC_WETH_ALLOWANCE(),
-      proposal.AFC_AWETH_ALLOWANCE(),
-      proposal.AFC_AWEETH_ALLOWANCE(),
-      proposal.AFC_ACBETH_ALLOWANCE(),
-      proposal.AFC_AWSTETH_ALLOWANCE()
+      proposal.AFC_WEETH_ALLOWANCE(),
+      proposal.AFC_CBETH_ALLOWANCE(),
+      proposal.AFC_WSTETH_ALLOWANCE(),
+      proposal.AFC_CBBTC_ALLOWANCE(),
+      proposal.AFC_USDC_ALLOWANCE(),
+      proposal.AFC_GHO_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
@@ -75,6 +79,28 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
         'unexpected AFC allowance'
       );
     }
+  }
+
+  function test_cancelAfcUsdcAllowance() public {
+    assertGt(
+      IERC20(AaveV3BaseAssets.USDC_A_TOKEN).allowance(
+        address(AaveV3Base.COLLECTOR),
+        MiscBase.AFC_SAFE
+      ),
+      0,
+      'AFC should have an aBasUSDC allowance before execution'
+    );
+
+    executePayload(vm, address(proposal));
+
+    assertEq(
+      IERC20(AaveV3BaseAssets.USDC_A_TOKEN).allowance(
+        address(AaveV3Base.COLLECTOR),
+        MiscBase.AFC_SAFE
+      ),
+      0,
+      'AFC aBasUSDC allowance should be cancelled'
+    );
   }
 
   function test_wrapEth() public {

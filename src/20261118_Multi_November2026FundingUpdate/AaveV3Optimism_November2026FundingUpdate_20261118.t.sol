@@ -17,7 +17,7 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Optimism_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('optimism'), 160246727);
+    vm.createSelectFork(vm.rpcUrl('optimism'), 160406096);
     proposal = new AaveV3Optimism_November2026FundingUpdate_20261118();
   }
 
@@ -43,20 +43,24 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_afcAllowances() public {
-    address[2] memory tokens = [
-      AaveV3OptimismAssets.WETH_A_TOKEN,
-      AaveV3OptimismAssets.wstETH_A_TOKEN
+    address[4] memory tokens = [
+      AaveV3OptimismAssets.WETH_UNDERLYING,
+      AaveV3OptimismAssets.wstETH_UNDERLYING,
+      AaveV3OptimismAssets.USDCn_UNDERLYING,
+      AaveV3OptimismAssets.DAI_UNDERLYING
     ];
-    uint256[2] memory allowances = [
-      proposal.AFC_AWETH_ALLOWANCE(),
-      proposal.AFC_AWSTETH_ALLOWANCE()
+    uint256[4] memory allowances = [
+      proposal.AFC_WETH_ALLOWANCE(),
+      proposal.AFC_WSTETH_ALLOWANCE(),
+      proposal.AFC_USDC_ALLOWANCE(),
+      proposal.AFC_DAI_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertEq(
+      assertNotEq(
         IERC20(tokens[i]).allowance(address(AaveV3Optimism.COLLECTOR), MiscOptimism.AFC_SAFE),
-        0,
-        'AFC should have no allowance before execution'
+        allowances[i],
+        'AFC allowance should change with this payload'
       );
     }
 
@@ -67,6 +71,48 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
         IERC20(tokens[i]).allowance(address(AaveV3Optimism.COLLECTOR), MiscOptimism.AFC_SAFE),
         allowances[i],
         'unexpected AFC allowance'
+      );
+    }
+  }
+
+  function test_bridges() public {
+    address[3] memory tokens = [
+      AaveV3OptimismAssets.WBTC_UNDERLYING,
+      AaveV3OptimismAssets.USDCe_UNDERLYING,
+      AaveV3OptimismAssets.USDT_UNDERLYING
+    ];
+    address[3] memory aTokens = [
+      AaveV3OptimismAssets.WBTC_A_TOKEN,
+      AaveV3OptimismAssets.USDCe_A_TOKEN,
+      AaveV3OptimismAssets.USDT_A_TOKEN
+    ];
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertGt(
+        IERC20(aTokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)),
+        0,
+        'collector should hold aTokens to bridge'
+      );
+    }
+
+    executePayload(vm, address(proposal));
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)),
+        0,
+        'collector should hold no underlying'
+      );
+      assertApproxEqAbs(
+        IERC20(aTokens[i]).balanceOf(address(AaveV3Optimism.COLLECTOR)),
+        0,
+        1,
+        'collector should hold no aTokens'
+      );
+      assertEq(
+        IERC20(tokens[i]).balanceOf(MiscOptimism.AAVE_OPT_ETH_BRIDGE),
+        0,
+        'bridge adapter should hold no tokens'
       );
     }
   }

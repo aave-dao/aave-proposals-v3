@@ -18,7 +18,7 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
   AaveV3Avalanche_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('avalanche'), 101859742);
+    vm.createSelectFork(vm.rpcUrl('avalanche'), 102214316);
     proposal = new AaveV3Avalanche_November2026FundingUpdate_20261118();
   }
 
@@ -44,21 +44,25 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
   }
 
   function test_afcAllowances() public {
-    address[6] memory tokens = [
+    address[8] memory tokens = [
       AaveV2AvalancheAssets.DAIe_UNDERLYING,
       AaveV2AvalancheAssets.USDCe_UNDERLYING,
       AaveV2AvalancheAssets.USDTe_UNDERLYING,
       AaveV3AvalancheAssets.USDC_UNDERLYING,
       AaveV3AvalancheAssets.USDt_UNDERLYING,
-      AaveV2AvalancheAssets.WETHe_UNDERLYING
+      AaveV3AvalancheAssets.WETHe_UNDERLYING,
+      AaveV3AvalancheAssets.WBTCe_UNDERLYING,
+      AaveV3AvalancheAssets.BTCb_UNDERLYING
     ];
-    uint256[6] memory allowances = [
+    uint256[8] memory allowances = [
       proposal.AFC_DAIE_ALLOWANCE(),
       proposal.AFC_USDCE_ALLOWANCE(),
       proposal.AFC_USDTE_ALLOWANCE(),
       proposal.AFC_USDC_ALLOWANCE(),
       proposal.AFC_USDT_ALLOWANCE(),
-      proposal.AFC_WETHE_ALLOWANCE()
+      proposal.AFC_WETHE_ALLOWANCE(),
+      proposal.AFC_WBTCE_ALLOWANCE(),
+      proposal.AFC_BTCB_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
