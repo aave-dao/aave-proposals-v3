@@ -2,7 +2,7 @@ import {ConfigFile} from '../../generator/types';
 export const config: ConfigFile = {
   rootOptions: {
     markets: ['AaveV3Ethereum'],
-    title: 'Aave Institutional - OTC Facilitator',
+    title: 'Aave Institutional - GHO Direct Facilitator',
     shortName: 'AaveInstitutionalOTCFacilitator',
     date: '20261027',
     author: 'TokenLogic',

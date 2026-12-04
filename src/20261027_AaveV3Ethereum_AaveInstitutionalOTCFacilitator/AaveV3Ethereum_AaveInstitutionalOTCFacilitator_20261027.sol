@@ -8,7 +8,7 @@ import {IGhoDirectFacilitator} from 'src/interfaces/IGhoDirectFacilitator.sol';
 import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
 
 /**
- * @title Aave Institutional - OTC Facilitator
+ * @title Aave Institutional - GHO Direct Facilitator
  * @author TokenLogic
  * - Snapshot: https://snapshot.org/#/s:aavedao.eth/proposal/0x194bd11500117aa7e0940bd0886a421a7658888af2cd04d82e07848afb8e3b79
  * - Discussion: https://governance.aave.com/t/arfc-aave-institutional/25692
@@ -20,7 +20,7 @@ contract AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027 is IProposalGen
     0x647bf6b636ED76cE44d33eebF9C86d96Dfd004E9;
 
   string public constant AAVE_INSTITUTIONAL_FACILITATOR_NAME =
-    'Aave Institutional - OTC Facilitator';
+    'GhoDirectFacilitator Aave Institutional';
 
   uint128 public constant AAVE_INSTITUTIONAL_FACILITATOR_CAPACITY = 25_000_000e18;
 
