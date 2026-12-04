@@ -101,11 +101,11 @@ Isolated: False
 | Liquidation Threshold | 92.00%    | \-   | \-    | \-  | \-     |
 | Liquidation Bonus     | 4.00%     | \-   | \-    | \-  | \-     |
 
-\*_USDG would be added as a borrowable asset in this E-Mode, subject to the approval and execution of the ongoing [\[Direct-to-AIP\] Asset Listing USDG Arbitrum](https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arbitrum/25811) proposal._
+\*_USDG will be added as a borrowable asset in this E-Mode, subject to the approval and execution of the ongoing [\[Direct-to-AIP\] Asset Listing USDG Arbitrum](https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arbitrum/25811) proposal._
 
 ## Oracle
 
-syrupUSDG would be priced through a Dynamic CAPO adapter. The adapter multiplies the syrupUSDG/USDG exchange rate by a capped USDG/USD price.
+syrupUSDG will be priced through a Dynamic CAPO adapter. The adapter multiplies the syrupUSDG/USDG exchange rate by a capped USDG/USD price.
 
 The adapter has two components, both based on Chainlink feeds already live on Arbitrum:
 
