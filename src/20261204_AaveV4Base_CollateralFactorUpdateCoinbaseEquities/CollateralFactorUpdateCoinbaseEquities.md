@@ -66,7 +66,7 @@ The update applies to the [Mag-7 Spoke](https://basescan.org/address/0x17905Db0e
 | Base  | Equities Hub | Mag-7 Spoke | NVDAc   |                    70.00% |                     65.00% |                 5.50% |          10.00% |
 | Base  | Equities Hub | Mag-7 Spoke | SPCXc   |                    55.00% |                     53.00% |                 6.50% |          10.00% |
 
-The ARFC's [addendum](https://governance.aave.com/t/arfc-collateral-factor-update-for-coinbase-tokenized-equities-on-base/26482/3) also covers NFLXc, MSTRc, and ANTc. These reserves are not yet listed on the Mag-7 Spoke, so this proposal includes only the six reserves above; the addendum's parameters are intended to apply to the three reserves when they are onboarded.
+The ARFC's [addendum](https://governance.aave.com/t/arfc-collateral-factor-update-for-coinbase-tokenized-equities-on-base/26482/3) also sets parameters for NFLXc, MSTRc, and ANTc. These reserves are not yet listed on the Mag-7 Spoke, so their parameters cannot be updated by this proposal. They will be applied at listing by the AIP implementing the [ARFC to expand Coinbase tokenized equities on Base](https://governance.aave.com/t/arfc-expand-coinbase-tokenized-equities-on-base/26441), so these reserves go live with the addendum's values.
 
 ## References
 
