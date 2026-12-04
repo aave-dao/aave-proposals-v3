@@ -5,7 +5,7 @@ import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Avalanche} from 'aave-address-book/AaveV3Avalanche.sol';
 import {GhoAvalanche} from 'aave-address-book/GhoAvalanche.sol';
 import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
-import {IUpgradeableBurnMintTokenPool, IRateLimiter} from 'src/interfaces/ccip/IUpgradeableBurnMintTokenPool.sol';
+import {IUpgradeableBurnMintTokenPool} from 'src/interfaces/ccip/IUpgradeableBurnMintTokenPool.sol';
 import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
 
@@ -13,7 +13,7 @@ import {AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1} from './Aav
 import {PermissionedGSMUSATAvalancheSetup as Setup} from './setup/PermissionedGSMUSATAvalancheSetup.sol';
 import {EXPECTED_TEMP_BRIDGE_CAPACITY, EXPECTED_TEMP_BRIDGE_RATE} from './setup/PermissionedGSMUSATAvalancheExpected.sol';
 import {AvalancheCcipDelivery} from './setup/AvalancheCcipDelivery.sol';
-import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/SupportedChainsCheck.sol';
+import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 
 /**
  * @dev Test for AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1
@@ -21,8 +21,7 @@ import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/Supported
  */
 contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
   ProtocolV3TestBase,
-  AvalancheCcipDelivery,
-  SupportedChainsCheck
+  AvalancheCcipDelivery
 {
   uint256 internal constant FORK_BLOCK = 101345000;
 
@@ -48,7 +47,7 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
   }
 
   function test_inboundRateLimiter() public {
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
@@ -57,16 +56,16 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
 
     executePayload(vm, address(proposal));
 
-    IRateLimiter.TokenBucket memory bucket = pool.getCurrentInboundRateLimiterState(
-      CCIPChainSelectors.ETHEREUM
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
+      pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
+      true,
+      EXPECTED_TEMP_BRIDGE_CAPACITY,
+      EXPECTED_TEMP_BRIDGE_RATE
     );
-    assertTrue(bucket.isEnabled);
-    assertEq(bucket.capacity, EXPECTED_TEMP_BRIDGE_CAPACITY);
-    assertEq(bucket.rate, EXPECTED_TEMP_BRIDGE_RATE);
   }
 
   function test_outboundRateLimiterUnchanged() public {
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,
@@ -75,7 +74,7 @@ contract AaveV3Avalanche_PermissionedGSMUSATAvalanche_20261109_Part1_Test is
 
     executePayload(vm, address(proposal));
 
-    _assertRateLimiterConfig(
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
       pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.ETHEREUM),
       true,
       Setup.DEFAULT_RATE_LIMITER_CAPACITY,

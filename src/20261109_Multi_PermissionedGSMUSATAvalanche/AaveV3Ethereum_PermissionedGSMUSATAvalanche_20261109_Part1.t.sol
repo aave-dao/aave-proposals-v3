@@ -10,6 +10,7 @@ import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSele
 import {AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1} from './AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1.sol';
 import {PermissionedGSMUSATAvalancheSetup as Setup} from './setup/PermissionedGSMUSATAvalancheSetup.sol';
 import {EXPECTED_BUCKET_CAPACITY, EXPECTED_TEMP_BRIDGE_CAPACITY, EXPECTED_TEMP_BRIDGE_RATE} from './setup/PermissionedGSMUSATAvalancheExpected.sol';
+import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 
 /**
  * @dev Test for AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1
@@ -57,9 +58,12 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is Prot
     executePayload(vm, address(proposal));
 
     bucket = pool.getCurrentOutboundRateLimiterState(CCIPChainSelectors.AVALANCHE);
-    assertEq(bucket.capacity, EXPECTED_TEMP_BRIDGE_CAPACITY);
-    assertEq(bucket.rate, EXPECTED_TEMP_BRIDGE_RATE);
-    assertTrue(bucket.isEnabled);
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
+      bucket,
+      true,
+      EXPECTED_TEMP_BRIDGE_CAPACITY,
+      EXPECTED_TEMP_BRIDGE_RATE
+    );
     assertEq(bucket.tokens, tokensBefore, 'tokens do not refill in the execution second');
 
     vm.warp(block.timestamp + 1);
@@ -70,18 +74,20 @@ contract AaveV3Ethereum_PermissionedGSMUSATAvalanche_20261109_Part1_Test is Prot
   }
 
   function test_inboundRateLimiterUnchanged() public {
-    IRateLimiter.TokenBucket memory bucket = pool.getCurrentInboundRateLimiterState(
-      CCIPChainSelectors.AVALANCHE
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
+      pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.AVALANCHE),
+      true,
+      Setup.DEFAULT_RATE_LIMITER_CAPACITY,
+      Setup.DEFAULT_LIMITER_RATE
     );
-    assertTrue(bucket.isEnabled, 'pre: inbound enabled');
-    assertEq(bucket.capacity, Setup.DEFAULT_RATE_LIMITER_CAPACITY, 'pre: inbound capacity');
-    assertEq(bucket.rate, Setup.DEFAULT_LIMITER_RATE, 'pre: inbound rate');
 
     executePayload(vm, address(proposal));
 
-    bucket = pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.AVALANCHE);
-    assertTrue(bucket.isEnabled);
-    assertEq(bucket.capacity, Setup.DEFAULT_RATE_LIMITER_CAPACITY);
-    assertEq(bucket.rate, Setup.DEFAULT_LIMITER_RATE);
+    GhoCCIPLaneTestUtils.assertRateLimiterConfig(
+      pool.getCurrentInboundRateLimiterState(CCIPChainSelectors.AVALANCHE),
+      true,
+      Setup.DEFAULT_RATE_LIMITER_CAPACITY,
+      Setup.DEFAULT_LIMITER_RATE
+    );
   }
 }
