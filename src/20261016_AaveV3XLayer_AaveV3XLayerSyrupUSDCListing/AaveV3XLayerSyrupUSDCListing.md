@@ -107,7 +107,7 @@ Isolated: False
 
 ## Oracle
 
-syrupUSDC would be priced through a Dynamic CAPO adapter. The adapter takes the syrupUSDC/USDC exchange rate and multiplies it by a capped USDC/USD price.
+syrupUSDC will be priced through a Dynamic CAPO adapter. The adapter takes the syrupUSDC/USDC exchange rate and multiplies it by a capped USDC/USD price.
 
 The adapter has two components:
 
