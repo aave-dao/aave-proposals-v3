@@ -55,7 +55,7 @@ The parameters below follow the [LlamaRisk recommendation](https://governance.aa
 | Flashloanable            | Yes        |
 | eModes                   | -          |
 
-If LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) is already active, the payload starts the 21-day USDG onboarding period, so the first cut does not lower the listing borrow cap.
+If LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) is already active, the payload starts the 21-day USDG onboarding period: cuts wait 21 days while the cap stays at most the listing cap.
 
 The configuration excludes USDG from collateral use, consistent with its listings on the other Aave instances. It sets a 10% reserve factor, matching USDC and USD₮0 on Arbitrum and USDG on X Layer and Ink.
 
@@ -90,8 +90,8 @@ TokenLogic and associated entities have no undisclosed material conflicts of int
 
 ## References
 
-- Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/753004a0e982eaa06ffbef380be2db7bafa0ebf4/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol)
-- Tests: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/753004a0e982eaa06ffbef380be2db7bafa0ebf4/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.t.sol)
+- Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol)
+- Tests: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.t.sol)
 - [Discussion](https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arbitrum/25811)
 
 ## Copyright
