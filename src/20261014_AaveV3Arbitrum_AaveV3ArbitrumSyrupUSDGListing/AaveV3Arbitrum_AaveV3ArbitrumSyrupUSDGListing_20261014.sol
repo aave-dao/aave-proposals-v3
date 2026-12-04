@@ -25,7 +25,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
   address public constant syrupUSDG = 0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762;
   uint256 public constant syrupUSDG_SEED_AMOUNT = 150e6;
   uint256 public constant syrupUSDG_BORROW_CAP = 1;
-  // $15M at the syrupUSDG oracle price of $1.021488 (4 Dec 2026), as in the LlamaGuard Caps activation
+  // floor($15M / $1.02148760), the syrupUSDG oracle answer on 4 Dec 2026, as in the LlamaGuard Caps activation
   uint64 public constant syrupUSDG_CAPS_MAX_HEADROOM = 14_684_466;
   // match the LlamaGuard Caps activation payload
   uint16 public constant CAPS_ALPHA_BPS = 10_00;
@@ -38,11 +38,12 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       AaveV3Arbitrum.POOL.getReserveData(USDG).aTokenAddress != address(0),
       'USDG_LISTING_NOT_EXECUTED'
     );
-    // the module accepts entries only after the caps payload sets its Bounds
+    // the module accepts the entry only within the Bounds that the caps payload sets
+    IRvm.Bounds memory bounds = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE).getBounds(
+      IRvm.CapKind.BORROW
+    );
     require(
-      IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE)
-        .getBounds(IRvm.CapKind.BORROW)
-        .alphaBpsLimit != 0,
+      bounds.alphaBpsLimit >= CAPS_ALPHA_BPS && bounds.cutBandBpsLimit >= CAPS_CUT_BAND_BPS,
       'CAPS_ACTIVATION_NOT_EXECUTED'
     );
   }

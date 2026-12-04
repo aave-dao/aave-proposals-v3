@@ -20,6 +20,7 @@ import {AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008} from '../20261008_Aav
 import {AaveV3Arbitrum_CapsRateLimiterActivation_20261126} from '../20261126_AaveV3Arbitrum_CapsRateLimiterActivation/AaveV3Arbitrum_CapsRateLimiterActivation_20261126.sol';
 import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
+import {GovernanceV3Arbitrum} from 'aave-address-book/GovernanceV3Arbitrum.sol';
 import {AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014} from './AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014.sol';
 import {IPriceCapAdapter} from '../interfaces/IPriceCapAdapter.sol';
 import {IPriceCapAdapterStable} from '../interfaces/IPriceCapAdapterStable.sol';
@@ -145,6 +146,37 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
 
     vm.expectRevert(bytes('CAPS_ACTIVATION_NOT_EXECUTED'));
     syrupListing.execute();
+  }
+
+  /// @dev Bounds below the entry's 10% buffer share would make the module reject the entry.
+  function test_revertsIfCapsBoundsBelowEntry() public {
+    IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    IRvm.Bounds memory bounds = rvm.getBounds(IRvm.CapKind.BORROW);
+    bounds.alphaBpsLimit = 5_00;
+    vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
+    rvm.setBounds(IRvm.CapKind.BORROW, bounds);
+
+    vm.expectRevert(bytes('CAPS_ACTIVATION_NOT_EXECUTED'));
+    proposal.execute();
+  }
+
+  /// @dev Through the executor the inner reason is lost, so this checks the outcome: the listing fails and
+  ///      syrupUSDG stays unlisted while the caps activation has not executed.
+  function test_listingFailsThroughExecutorWithoutCapsActivation() public {
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), FORK_BLOCK);
+    GovV3Helpers.executePayload(
+      vm,
+      address(new AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008())
+    );
+    address syrupListing = address(new AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014());
+
+    vm.expectRevert();
+    this.executeExternally(syrupListing);
+    assertEq(AaveV3Arbitrum.POOL.getReserveAToken(EXPECTED_ASSET), address(0), 'syrupUSDG listed');
+  }
+
+  function executeExternally(address payload) external {
+    GovV3Helpers.executePayload(vm, payload);
   }
 
   function test_dustBinHasSyrupUSDGFunds() public {
