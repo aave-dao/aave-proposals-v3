@@ -18,12 +18,18 @@ import {IMainnetSwapSteward} from 'src/interfaces/IMainnetSwapSteward.sol';
  */
 contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   // https://etherscan.io/address/0x0DDE46b923eB74F1860727914f179e82b9eE47B9
-  address public constant BUGBOUNTY_RECEIVER = 0x0DDE46b923eB74F1860727914f179e82b9eE47B9;
+  address public constant BUGBOUNTY_RECEIVER_1 = 0x0DDE46b923eB74F1860727914f179e82b9eE47B9;
+
+  // https://etherscan.io/address/0x4992C8A2D62E72fc1aB81435dE39097491E6FD8F
+  address public constant BUGBOUNTY_RECEIVER_2 = 0x4992C8A2D62E72fc1aB81435dE39097491E6FD8F;
+
+  // https://etherscan.io/address/0xD766faAde3914974B49a5D971Bb5871881d7Afa7
+  address public constant BUGBOUNTY_RECEIVER_3 = 0xD766faAde3914974B49a5D971Bb5871881d7Afa7;
 
   // https://etherscan.io/address/0x7119f398b6C06095c6E8964C1f58e7C1BAa79E18
   address public constant IMMUNEFI = 0x7119f398b6C06095c6E8964C1f58e7C1BAa79E18;
   uint256 public constant BUGBOUNTY_AMOUNT = 1_000e6;
-  uint256 public constant BUGBOUNTY_FEE = 100e6;
+  uint256 public constant BUGBOUNTY_FEE = 300e6;
 
   // https://etherscan.io/address/0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2
   address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
@@ -69,7 +75,9 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   }
 
   function _bugBounty() internal {
-    _payUsdc(BUGBOUNTY_RECEIVER, BUGBOUNTY_AMOUNT);
+    _payUsdc(BUGBOUNTY_RECEIVER_1, BUGBOUNTY_AMOUNT);
+    _payUsdc(BUGBOUNTY_RECEIVER_2, BUGBOUNTY_AMOUNT);
+    _payUsdc(BUGBOUNTY_RECEIVER_3, BUGBOUNTY_AMOUNT);
     _payUsdc(IMMUNEFI, BUGBOUNTY_FEE);
   }
 

@@ -152,24 +152,30 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   function test_bugBounty() public {
     IERC20 usdc = IERC20(AaveV3EthereumAssets.USDC_UNDERLYING);
     IERC20 aUsdc = IERC20(AaveV3EthereumAssets.USDC_A_TOKEN);
+    address[3] memory receivers = [
+      proposal.BUGBOUNTY_RECEIVER_1(),
+      proposal.BUGBOUNTY_RECEIVER_2(),
+      proposal.BUGBOUNTY_RECEIVER_3()
+    ];
+    uint256 totalPaid = receivers.length * proposal.BUGBOUNTY_AMOUNT() + proposal.BUGBOUNTY_FEE();
     uint256 aUsdcCollectorBefore = aUsdc.balanceOf(address(AaveV3Ethereum.COLLECTOR));
-    assertGe(
-      aUsdcCollectorBefore,
-      proposal.BUGBOUNTY_AMOUNT() + proposal.BUGBOUNTY_FEE(),
-      'collector should hold enough aUSDC'
-    );
-    uint256 balanceBeforeRecipient = usdc.balanceOf(proposal.BUGBOUNTY_RECEIVER());
+    assertGe(aUsdcCollectorBefore, totalPaid, 'collector should hold enough aUSDC');
+    uint256[3] memory receiverBalancesBefore;
+    for (uint256 i = 0; i < receivers.length; i++) {
+      receiverBalancesBefore[i] = usdc.balanceOf(receivers[i]);
+    }
     uint256 balanceBeforeImmunefi = usdc.balanceOf(proposal.IMMUNEFI());
 
     executePayload(vm, address(proposal));
 
-    // aToken rounding can add a few wei to the withdrawn amount
-    assertApproxEqAbs(
-      usdc.balanceOf(proposal.BUGBOUNTY_RECEIVER()),
-      balanceBeforeRecipient + proposal.BUGBOUNTY_AMOUNT(),
-      10,
-      'researcher should receive the bug bounty in USDC'
-    );
+    for (uint256 i = 0; i < receivers.length; i++) {
+      assertApproxEqAbs(
+        usdc.balanceOf(receivers[i]),
+        receiverBalancesBefore[i] + proposal.BUGBOUNTY_AMOUNT(),
+        10,
+        'researcher should receive the bug bounty in USDC'
+      );
+    }
     assertApproxEqAbs(
       usdc.balanceOf(proposal.IMMUNEFI()),
       balanceBeforeImmunefi + proposal.BUGBOUNTY_FEE(),
@@ -178,8 +184,8 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     );
     assertApproxEqAbs(
       aUsdc.balanceOf(address(AaveV3Ethereum.COLLECTOR)),
-      aUsdcCollectorBefore - proposal.BUGBOUNTY_AMOUNT() - proposal.BUGBOUNTY_FEE(),
-      10,
+      aUsdcCollectorBefore - totalPaid,
+      40,
       'collector aUSDC should decrease by the paid amount'
     );
   }
