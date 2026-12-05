@@ -30,7 +30,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Arbitrum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 530231462);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 530556746);
     proposal = new AaveV3Arbitrum_November2026FundingUpdate_20261118();
 
     ArbSysMock arbsys = new ArbSysMock();

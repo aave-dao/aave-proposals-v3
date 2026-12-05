@@ -31,7 +31,7 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   AaveV3Plasma_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('plasma'), 39444476);
+    vm.createSelectFork(vm.rpcUrl('plasma'), 39526577);
     proposal = new AaveV3Plasma_November2026FundingUpdate_20261118();
   }
 

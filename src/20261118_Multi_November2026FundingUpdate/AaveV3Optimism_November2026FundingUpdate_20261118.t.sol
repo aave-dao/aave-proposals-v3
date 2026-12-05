@@ -19,7 +19,7 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Optimism_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('optimism'), 160410688);
+    vm.createSelectFork(vm.rpcUrl('optimism'), 160451735);
     proposal = new AaveV3Optimism_November2026FundingUpdate_20261118();
   }
 

@@ -19,7 +19,7 @@ contract AaveV3Polygon_November2026FundingUpdate_20261118_Test is ProtocolV3Test
   AaveV3Polygon_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('polygon'), 98476443);
+    vm.createSelectFork(vm.rpcUrl('polygon'), 98531173);
     proposal = new AaveV3Polygon_November2026FundingUpdate_20261118();
   }
 

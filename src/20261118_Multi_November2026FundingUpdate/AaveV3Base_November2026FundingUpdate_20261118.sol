@@ -15,10 +15,10 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  */
 contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   uint256 public constant AFC_WETH_ALLOWANCE = 520 ether;
-  uint256 public constant AFC_WEETH_ALLOWANCE = 15 ether;
+  uint256 public constant AFC_WEETH_ALLOWANCE = 20 ether;
   uint256 public constant AFC_CBETH_ALLOWANCE = 10 ether;
   uint256 public constant AFC_WSTETH_ALLOWANCE = 6 ether;
-  uint256 public constant AFC_CBBTC_ALLOWANCE = 5e8;
+  uint256 public constant AFC_CBBTC_ALLOWANCE = 7e8;
   uint256 public constant AFC_USDC_ALLOWANCE = 560_000e6;
   uint256 public constant AFC_GHO_ALLOWANCE = 96_000 ether;
 

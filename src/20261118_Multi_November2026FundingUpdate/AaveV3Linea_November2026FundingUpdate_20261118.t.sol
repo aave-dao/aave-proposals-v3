@@ -17,7 +17,7 @@ contract AaveV3Linea_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
   AaveV3Linea_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('linea'), 32795618);
+    vm.createSelectFork(vm.rpcUrl('linea'), 32810231);
     proposal = new AaveV3Linea_November2026FundingUpdate_20261118();
   }
 

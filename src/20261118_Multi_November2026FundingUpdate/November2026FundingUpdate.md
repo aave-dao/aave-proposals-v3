@@ -134,7 +134,7 @@ Add the following tokens to the `MainnetSwapSteward` with GHO as the acquirable 
 Create the following Allowances for Ahab to consolidate the Collector's ETH and BTC holdings. The AFC will first withdraw the supplied balances via the PoolExposureSteward. Ahab receives the Collector's WETH through its existing WETH Allowance and will leave enough aEthWETH on the Collector to fund Umbrella rewards.
 
 Asset: wstETH `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0`
-Amount: 80
+Amount: 300
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: cbETH `0xBe9895146f7AF43049ca1c1AE358B0541Ea49704`
@@ -150,19 +150,19 @@ Amount: 10
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: WBTC `0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599`
-Amount: 100
+Amount: 130
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: cbBTC `0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf`
-Amount: 10
+Amount: 20
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: tBTC `0x18084fbA666a33d37592fA2633fD49a74DD93a88`
-Amount: 2
+Amount: 3
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: LBTC `0x8236a87084f8B84306f72007F36F2618A5634494`
-Amount: 0.3
+Amount: 0.5
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: eBTC `0x657e8C867D8B37dCC18fA4Caead9C45EB088C642`
@@ -172,11 +172,15 @@ Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 Update the following existing Allowances:
 
 Asset: weETH `0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee`
-Amount: 12
+Amount: 100
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Asset: rETH `0xae78736Cd615f374D3085123A210448E74Fc6393`
-Amount: 12
+Amount: 40
+Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
+
+Asset: WETH `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`
+Amount: 30k
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
 Cancel the following Allowance:
@@ -226,15 +230,15 @@ Amount: 30k
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: USDC `0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E`
-Amount: 203k
+Amount: 220k
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: USDt `0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7`
-Amount: 93k
+Amount: 100k
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: WETH.e `0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB`
-Amount: 19
+Amount: 25
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: WBTC.e `0x50b7545627a5162F82A992c33b87aDc75187B218`
@@ -242,7 +246,7 @@ Amount: 1.2
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: BTC.b `0x152b9d0FdC40C096757F570A51E494bd4b943E50`
-Amount: 0.6
+Amount: 1.5
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 ### Base
@@ -263,7 +267,7 @@ Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 Note: replaces the existing WETH Allowance
 
 Asset: weETH `0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A`
-Amount: 15
+Amount: 20
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: cbETH `0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22`
@@ -275,7 +279,7 @@ Amount: 6
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: cbBTC `0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf`
-Amount: 5
+Amount: 7
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
@@ -494,7 +498,7 @@ Amount: 36
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: BTCB `0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c`
-Amount: 1.6
+Amount: 3
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
 Asset: USDT `0x55d398326f99059fF775485246999027B3197955`

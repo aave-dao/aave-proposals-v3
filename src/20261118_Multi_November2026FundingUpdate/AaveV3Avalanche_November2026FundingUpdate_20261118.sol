@@ -17,11 +17,11 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118 is IProposalGenericE
   uint256 public constant AFC_DAIE_ALLOWANCE = 233_000 ether;
   uint256 public constant AFC_USDCE_ALLOWANCE = 52_000e6;
   uint256 public constant AFC_USDTE_ALLOWANCE = 30_000e6;
-  uint256 public constant AFC_USDC_ALLOWANCE = 203_000e6;
-  uint256 public constant AFC_USDT_ALLOWANCE = 93_000e6;
-  uint256 public constant AFC_WETHE_ALLOWANCE = 19 ether;
+  uint256 public constant AFC_USDC_ALLOWANCE = 220_000e6;
+  uint256 public constant AFC_USDT_ALLOWANCE = 100_000e6;
+  uint256 public constant AFC_WETHE_ALLOWANCE = 25 ether;
   uint256 public constant AFC_WBTCE_ALLOWANCE = 1.2e8;
-  uint256 public constant AFC_BTCB_ALLOWANCE = 0.6e8;
+  uint256 public constant AFC_BTCB_ALLOWANCE = 1.5e8;
 
   function execute() external {
     _approveAfc(AaveV2AvalancheAssets.DAIe_UNDERLYING, AFC_DAIE_ALLOWANCE);

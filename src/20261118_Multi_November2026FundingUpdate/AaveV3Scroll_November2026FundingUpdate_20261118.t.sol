@@ -17,7 +17,7 @@ contract AaveV3Scroll_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   AaveV3Scroll_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('scroll'), 36297014);
+    vm.createSelectFork(vm.rpcUrl('scroll'), 36338060);
     proposal = new AaveV3Scroll_November2026FundingUpdate_20261118();
   }
 

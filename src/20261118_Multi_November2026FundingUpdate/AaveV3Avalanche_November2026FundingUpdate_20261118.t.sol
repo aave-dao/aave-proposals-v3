@@ -18,7 +18,7 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
   AaveV3Avalanche_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('avalanche'), 102225238);
+    vm.createSelectFork(vm.rpcUrl('avalanche'), 102321960);
     proposal = new AaveV3Avalanche_November2026FundingUpdate_20261118();
   }
 

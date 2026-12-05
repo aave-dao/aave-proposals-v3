@@ -19,7 +19,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Ethereum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26559519);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26566343);
     proposal = new AaveV3Ethereum_November2026FundingUpdate_20261118();
   }
 
@@ -208,7 +208,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_ethConsolidation() public {
-    address[11] memory tokens = [
+    address[12] memory tokens = [
       AaveV3EthereumAssets.wstETH_UNDERLYING,
       AaveV3EthereumAssets.cbETH_UNDERLYING,
       AaveV3EthereumAssets.osETH_UNDERLYING,
@@ -219,9 +219,10 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       AaveV3EthereumAssets.LBTC_UNDERLYING,
       AaveV3EthereumAssets.eBTC_UNDERLYING,
       AaveV3EthereumAssets.weETH_UNDERLYING,
-      AaveV3EthereumAssets.rETH_UNDERLYING
+      AaveV3EthereumAssets.rETH_UNDERLYING,
+      AaveV3EthereumAssets.WETH_UNDERLYING
     ];
-    uint256[11] memory allowances = [
+    uint256[12] memory allowances = [
       proposal.AHAB_WSTETH_ALLOWANCE(),
       proposal.AHAB_CBETH_ALLOWANCE(),
       proposal.AHAB_OSETH_ALLOWANCE(),
@@ -232,7 +233,8 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       proposal.AHAB_LBTC_ALLOWANCE(),
       proposal.AHAB_EBTC_ALLOWANCE(),
       proposal.AHAB_WEETH_ALLOWANCE(),
-      proposal.AHAB_RETH_ALLOWANCE()
+      proposal.AHAB_RETH_ALLOWANCE(),
+      proposal.AHAB_WETH_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {

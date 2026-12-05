@@ -35,17 +35,18 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
   uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 4_280_000e6;
 
-  uint256 public constant AHAB_WSTETH_ALLOWANCE = 80 ether;
+  uint256 public constant AHAB_WSTETH_ALLOWANCE = 300 ether;
   uint256 public constant AHAB_CBETH_ALLOWANCE = 15 ether;
   uint256 public constant AHAB_OSETH_ALLOWANCE = 10 ether;
   uint256 public constant AHAB_ETHX_ALLOWANCE = 10 ether;
-  uint256 public constant AHAB_WBTC_ALLOWANCE = 100e8;
-  uint256 public constant AHAB_CBBTC_ALLOWANCE = 10e8;
-  uint256 public constant AHAB_TBTC_ALLOWANCE = 2 ether;
-  uint256 public constant AHAB_LBTC_ALLOWANCE = 0.3e8;
+  uint256 public constant AHAB_WBTC_ALLOWANCE = 130e8;
+  uint256 public constant AHAB_CBBTC_ALLOWANCE = 20e8;
+  uint256 public constant AHAB_TBTC_ALLOWANCE = 3 ether;
+  uint256 public constant AHAB_LBTC_ALLOWANCE = 0.5e8;
   uint256 public constant AHAB_EBTC_ALLOWANCE = 0.1e8;
-  uint256 public constant AHAB_WEETH_ALLOWANCE = 12 ether;
-  uint256 public constant AHAB_RETH_ALLOWANCE = 12 ether;
+  uint256 public constant AHAB_WEETH_ALLOWANCE = 100 ether;
+  uint256 public constant AHAB_RETH_ALLOWANCE = 40 ether;
+  uint256 public constant AHAB_WETH_ALLOWANCE = 30_000 ether;
 
   uint256 public constant AHAB_USDC_ALLOWANCE = 300_000e6;
   uint256 public constant INCENTIVE_BUDGET_USDT_ALLOWANCE = 100_000e6;
@@ -146,6 +147,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     _approveAhab(AaveV3EthereumAssets.eBTC_UNDERLYING, AHAB_EBTC_ALLOWANCE);
     _approveAhab(AaveV3EthereumAssets.weETH_UNDERLYING, AHAB_WEETH_ALLOWANCE);
     _approveAhab(AaveV3EthereumAssets.rETH_UNDERLYING, AHAB_RETH_ALLOWANCE);
+    _approveAhab(AaveV3EthereumAssets.WETH_UNDERLYING, AHAB_WETH_ALLOWANCE);
 
     _approveAhab(AaveV3EthereumAssets.WBTC_A_TOKEN, 0);
   }

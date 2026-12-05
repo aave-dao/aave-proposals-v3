@@ -14,7 +14,7 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  */
 contract AaveV3BNB_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   uint256 public constant AFC_ETH_ALLOWANCE = 36 ether;
-  uint256 public constant AFC_BTCB_ALLOWANCE = 1.6 ether;
+  uint256 public constant AFC_BTCB_ALLOWANCE = 3 ether;
   uint256 public constant AFC_USDT_ALLOWANCE = 310_000 ether;
   uint256 public constant AFC_USDC_ALLOWANCE = 85_000 ether;
 

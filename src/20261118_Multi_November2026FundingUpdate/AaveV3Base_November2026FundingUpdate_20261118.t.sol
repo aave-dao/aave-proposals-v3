@@ -17,7 +17,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
   AaveV3Base_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('base'), 66148890);
+    vm.createSelectFork(vm.rpcUrl('base'), 66559403);
     proposal = new AaveV3Base_November2026FundingUpdate_20261118();
   }
 
