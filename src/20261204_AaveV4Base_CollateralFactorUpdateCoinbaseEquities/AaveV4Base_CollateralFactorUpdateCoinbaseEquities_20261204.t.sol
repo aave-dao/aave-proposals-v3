@@ -142,6 +142,45 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
     }
   }
 
+  /// @dev live borrowers at the fork block: one using all seven equity collaterals, one using
+  /// AAPLc only at its current 78% CF. The update must not change their health factor or move
+  /// them off their current dynamic config key.
+  function test_existingPositionsUnaffected() public {
+    ISpoke spoke = ISpoke(address(AaveV4BaseSpokes.MAG7_SPOKE));
+    address[2] memory users = [
+      0xC4CaF38D2bE0aC5ae5d1c256984461046A4d632e,
+      0xbC5Fc6c2B5F85B5040354a24777a14647095695E
+    ];
+    Expected[6] memory e = _updated();
+    ISpoke.UserAccountData[2] memory before;
+    for (uint256 u; u < users.length; ++u) {
+      before[u] = spoke.getUserAccountData(users[u]);
+      assertGt(before[u].borrowCount, 0, 'user has no debt');
+    }
+
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    for (uint256 u; u < users.length; ++u) {
+      ISpoke.UserAccountData memory afterData = spoke.getUserAccountData(users[u]);
+      assertEq(afterData.healthFactor, before[u].healthFactor, 'health factor changed');
+      assertEq(
+        afterData.avgCollateralFactor,
+        before[u].avgCollateralFactor,
+        'avg collateral factor changed'
+      );
+      for (uint256 i; i < e.length; ++i) {
+        uint256 reserveId = _reserveId(e[i].underlying);
+        (bool isCollateral, ) = spoke.getUserReserveStatus(reserveId, users[u]);
+        if (!isCollateral) continue;
+        assertEq(
+          uint256(spoke.getUserPosition(reserveId, users[u]).dynamicConfigKey),
+          0,
+          'user moved off previous key'
+        );
+      }
+    }
+  }
+
   function test_untouchedReserves() public {
     ISpoke spoke = ISpoke(address(AaveV4BaseSpokes.MAG7_SPOKE));
     address[3] memory untouched = [

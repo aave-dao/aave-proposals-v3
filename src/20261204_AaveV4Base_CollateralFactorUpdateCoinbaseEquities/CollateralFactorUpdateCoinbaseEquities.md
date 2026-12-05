@@ -7,7 +7,7 @@ snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xc477e52b43154d7cd9fa7
 
 ## Simple Summary
 
-This ARFC proposes to update the collateral factors of the Coinbase tokenized equities on the Aave V4 Equities Hub on Base to the latest market data, under the current version of the collateral factor methodology. Most of the listed stocks have become more volatile since the start of 2026, and six of the eight reserves would move to a lower collateral factor. METAc and TSLAc would keep their current values. Maximum liquidation bonuses, liquidation fees, collateral risk, caps, and the USDC interest rate curve are unchanged.
+This AIP proposes to update the collateral factors of the Coinbase tokenized equities on the Aave V4 Equities Hub on Base to the latest market data, under the current version of the collateral factor methodology. Most of the listed stocks have become more volatile since the start of 2026, and six of the eight reserves would move to a lower collateral factor. METAc and TSLAc would keep their current values. Maximum liquidation bonuses, liquidation fees, collateral risk, caps, and the USDC interest rate curve are unchanged.
 
 | Reserve | Recent volatility, annualized | Current Collateral Factor | Proposed Collateral Factor |
 | ------- | ----------------------------: | ------------------------: | -------------------------: |
@@ -67,6 +67,12 @@ The update applies to the [Mag-7 Spoke](https://basescan.org/address/0x17905Db0e
 | Base  | Equities Hub | Mag-7 Spoke | SPCXc   |                    55.00% |                     53.00% |                 6.50% |          10.00% |
 
 The ARFC's [addendum](https://governance.aave.com/t/arfc-collateral-factor-update-for-coinbase-tokenized-equities-on-base/26482/3) also sets parameters for NFLXc, MSTRc, and ANTc. These reserves are not yet listed on the Mag-7 Spoke, so their parameters cannot be updated by this proposal. They will be applied at listing by the AIP implementing the [ARFC to expand Coinbase tokenized equities on Base](https://governance.aave.com/t/arfc-expand-coinbase-tokenized-equities-on-base/26441), so these reserves go live with the addendum's values.
+
+## Disclaimer
+
+This review was independently prepared by LlamaRisk, a DeFi risk service provider funded in part by the Aave DAO. LlamaRisk is not directly affiliated with the protocol(s) reviewed in this assessment and did not receive any compensation from the protocol(s) or their affiliated entities for this work.
+
+The information provided should not be construed as legal, financial, tax, or professional advice.
 
 ## References
 
