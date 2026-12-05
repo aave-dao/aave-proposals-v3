@@ -1,0 +1,41 @@
+## Event logs
+
+#### 0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f (AaveV3Linea.ASSETS.WETH.UNDERLYING)
+
+| index | event |
+| --- | --- |
+| 0 | Approval(owner: 0x86E2938daE289763D4e09a7e42c5cCcA62Cf9809, spender: 0x22740deBa78d5a0c24C58C740e3715ec29de1bFa, value: 18 [18000000000000000000, 18 decimals]) |
+
+#### 0x8c2d95FE7aeB57b86961F3abB296A54f0ADb7F88 (AaveV3Linea.ACL_ADMIN, GovernanceV3Linea.EXECUTOR_LVL_1)
+
+| index | event |
+| --- | --- |
+| 1 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796502205, withDelegatecall: true, resultData: 0x) |
+
+#### 0x3BcE23a1363728091bc57A58a226CF2940C2e074 (GovernanceV3Linea.PAYLOADS_CONTROLLER)
+
+| index | event |
+| --- | --- |
+| 2 | PayloadExecuted(payloadId: 37) |
+
+## Raw storage changes
+
+### 0x3bce23a1363728091bc57a58a226cf2940c2e074 (GovernanceV3Linea.PAYLOADS_CONTROLLER)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0x37e56e4c2b6ed73b31a7a63e641bfee67245b50921806a650aa65bb58a213ba7 | 0x006b1472bc000000000002000000000000000000000000000000000000000000 | 0x006b1472bc000000000003000000000000000000000000000000000000000000 |
+| 0x37e56e4c2b6ed73b31a7a63e641bfee67245b50921806a650aa65bb58a213ba8 | 0x000000000000000000093a800000000000006b42973d00000000000000000000 | 0x000000000000000000093a800000000000006b42973d0000000000006b1472bd |
+
+### 0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f (AaveV3Linea.ASSETS.WETH.UNDERLYING)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0x90ad38a5b266cd33ba76fad2f55a0c0684a5acbee5b91deb6928e5ab1d4b9039 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x000000000000000000000000000000000000000000000000f9ccd8a1c5080000 |
+
+
+## Raw diff
+
+```json
+{}
+```
