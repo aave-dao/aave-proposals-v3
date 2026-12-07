@@ -155,58 +155,71 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   function test_bugBounty() public {
     IERC20 usdc = IERC20(AaveV3EthereumAssets.USDC_UNDERLYING);
     IERC20 aUsdc = IERC20(AaveV3EthereumAssets.USDC_A_TOKEN);
-    address[3] memory receivers = [
+    address[5] memory receivers = [
+      proposal.OCTOBER_BUGBOUNTY_RECEIVER(),
       proposal.BUGBOUNTY_RECEIVER_1(),
       proposal.BUGBOUNTY_RECEIVER_2(),
-      proposal.BUGBOUNTY_RECEIVER_3()
+      proposal.BUGBOUNTY_RECEIVER_3(),
+      proposal.IMMUNEFI()
     ];
-    uint256 totalPaid = receivers.length * proposal.BUGBOUNTY_AMOUNT() + proposal.BUGBOUNTY_FEE();
+    uint256[5] memory amounts = [
+      proposal.OCTOBER_BUGBOUNTY_AMOUNT(),
+      proposal.BUGBOUNTY_AMOUNT(),
+      proposal.BUGBOUNTY_AMOUNT(),
+      proposal.BUGBOUNTY_AMOUNT(),
+      proposal.BUGBOUNTY_FEE()
+    ];
+    uint256 totalPaid;
+    uint256[5] memory balancesBefore;
+    for (uint256 i = 0; i < receivers.length; i++) {
+      totalPaid += amounts[i];
+      balancesBefore[i] = usdc.balanceOf(receivers[i]);
+    }
     uint256 aUsdcCollectorBefore = aUsdc.balanceOf(address(AaveV3Ethereum.COLLECTOR));
     assertGe(aUsdcCollectorBefore, totalPaid, 'collector should hold enough aUSDC');
-    uint256[3] memory receiverBalancesBefore;
-    for (uint256 i = 0; i < receivers.length; i++) {
-      receiverBalancesBefore[i] = usdc.balanceOf(receivers[i]);
-    }
-    uint256 balanceBeforeImmunefi = usdc.balanceOf(proposal.IMMUNEFI());
 
     executePayload(vm, address(proposal));
 
     for (uint256 i = 0; i < receivers.length; i++) {
-      assertApproxEqAbs(
+      assertEq(
         usdc.balanceOf(receivers[i]),
-        receiverBalancesBefore[i] + proposal.BUGBOUNTY_AMOUNT(),
-        10,
-        'researcher should receive the bug bounty in USDC'
+        balancesBefore[i] + amounts[i],
+        'unexpected bug bounty payment'
       );
     }
     assertApproxEqAbs(
-      usdc.balanceOf(proposal.IMMUNEFI()),
-      balanceBeforeImmunefi + proposal.BUGBOUNTY_FEE(),
-      10,
-      'Immunefi should receive the fee in USDC'
-    );
-    assertApproxEqAbs(
       aUsdc.balanceOf(address(AaveV3Ethereum.COLLECTOR)),
       aUsdcCollectorBefore - totalPaid,
-      40,
+      2,
       'collector aUSDC should decrease by the paid amount'
     );
   }
 
   function test_aaveLabsPayment() public {
-    IERC20 usdt = IERC20(AaveV3EthereumAssets.USDT_UNDERLYING);
+    IERC20 aUsdc = IERC20(AaveV3EthereumAssets.USDC_A_TOKEN);
+    IERC20 aUsdt = IERC20(AaveV3EthereumAssets.USDT_A_TOKEN);
     assertEq(
-      usdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
       0,
-      'Aave Labs should have no allowance before execution'
+      'Aave Labs should have no aEthUSDC allowance before execution'
+    );
+    assertEq(
+      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      0,
+      'Aave Labs should have no aEthUSDT allowance before execution'
     );
 
     executePayload(vm, address(proposal));
 
     assertEq(
-      usdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      proposal.AAVE_LABS_USDC_ALLOWANCE(),
+      'unexpected Aave Labs aEthUSDC allowance'
+    );
+    assertEq(
+      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
       proposal.AAVE_LABS_USDT_ALLOWANCE(),
-      'unexpected Aave Labs USDT allowance'
+      'unexpected Aave Labs aEthUSDT allowance'
     );
   }
 

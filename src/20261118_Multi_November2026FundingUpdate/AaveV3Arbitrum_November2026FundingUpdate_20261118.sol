@@ -22,14 +22,20 @@ import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSele
 contract AaveV3Arbitrum_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   using SafeERC20 for IERC20;
 
-  uint256 public constant AFC_USDC_ALLOWANCE = 475_000e6;
-  uint256 public constant AFC_USDT0_ALLOWANCE = 130_000e6;
+  uint256 public constant AFC_USDC_ALLOWANCE = 283_000e6;
+  uint256 public constant AFC_USDT0_ALLOWANCE = 74_000e6;
 
   // https://arbiscan.io/address/0x6c411aD3E74De3E7Bd422b94A27770f5B86C623B
   address public constant WETH_GATEWAY = 0x6c411aD3E74De3E7Bd422b94A27770f5B86C623B;
 
   // https://arbiscan.io/address/0x09e9222E96E7B4AE2a407B98d48e330053351EEe
   address public constant STANDARD_GATEWAY = 0x09e9222E96E7B4AE2a407B98d48e330053351EEe;
+
+  // https://arbiscan.io/address/0x467194771dAe2967Aef3ECbEDD3Bf9a310C76C65
+  address public constant DAI_GATEWAY = 0x467194771dAe2967Aef3ECbEDD3Bf9a310C76C65;
+
+  // https://arbiscan.io/address/0x096760F208390250649E3e8763348E783AEF5562
+  address public constant USDC_GATEWAY = 0x096760F208390250649E3e8763348E783AEF5562;
 
   function execute() external {
     _bridgeGho();
@@ -43,6 +49,12 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118 is IProposalGenericEx
       AaveV3ArbitrumAssets.WBTC_UNDERLYING,
       AaveV3EthereumAssets.WBTC_UNDERLYING,
       STANDARD_GATEWAY
+    );
+    _bridge(AaveV3ArbitrumAssets.DAI_UNDERLYING, AaveV3EthereumAssets.DAI_UNDERLYING, DAI_GATEWAY);
+    _bridge(
+      AaveV3ArbitrumAssets.USDCe_UNDERLYING,
+      AaveV3EthereumAssets.USDC_UNDERLYING,
+      USDC_GATEWAY
     );
 
     _approveAfc(AaveV3ArbitrumAssets.USDCn_UNDERLYING, AFC_USDC_ALLOWANCE);

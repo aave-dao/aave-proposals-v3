@@ -43,8 +43,18 @@ contract AaveV3Scroll_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   }
 
   function test_afcAllowances() public {
-    address[1] memory tokens = [AaveV3ScrollAssets.weETH_UNDERLYING];
-    uint256[1] memory allowances = [proposal.AFC_WEETH_ALLOWANCE()];
+    address[4] memory tokens = [
+      AaveV3ScrollAssets.USDC_UNDERLYING,
+      AaveV3ScrollAssets.WETH_UNDERLYING,
+      AaveV3ScrollAssets.weETH_UNDERLYING,
+      AaveV3ScrollAssets.wstETH_UNDERLYING
+    ];
+    uint256[4] memory allowances = [
+      proposal.AFC_USDC_ALLOWANCE(),
+      proposal.AFC_WETH_ALLOWANCE(),
+      proposal.AFC_WEETH_ALLOWANCE(),
+      proposal.AFC_WSTETH_ALLOWANCE()
+    ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
       assertNotEq(

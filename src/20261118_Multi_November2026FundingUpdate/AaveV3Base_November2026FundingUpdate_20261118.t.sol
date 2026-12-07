@@ -53,20 +53,22 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
   }
 
   function test_afcAllowances() public {
-    address[6] memory tokens = [
+    address[7] memory tokens = [
       AaveV3BaseAssets.WETH_UNDERLYING,
       AaveV3BaseAssets.weETH_UNDERLYING,
       AaveV3BaseAssets.cbETH_UNDERLYING,
       AaveV3BaseAssets.wstETH_UNDERLYING,
       AaveV3BaseAssets.cbBTC_UNDERLYING,
+      AaveV3BaseAssets.USDbC_UNDERLYING,
       AaveV3BaseAssets.USDC_UNDERLYING
     ];
-    uint256[6] memory allowances = [
+    uint256[7] memory allowances = [
       proposal.AFC_WETH_ALLOWANCE(),
       proposal.AFC_WEETH_ALLOWANCE(),
       proposal.AFC_CBETH_ALLOWANCE(),
       proposal.AFC_WSTETH_ALLOWANCE(),
       proposal.AFC_CBBTC_ALLOWANCE(),
+      proposal.AFC_USDBC_ALLOWANCE(),
       proposal.AFC_USDC_ALLOWANCE()
     ];
 

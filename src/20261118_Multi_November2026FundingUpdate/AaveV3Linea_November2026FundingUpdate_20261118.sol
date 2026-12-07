@@ -13,7 +13,7 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Linea_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  uint256 public constant AFC_WETH_ALLOWANCE = 18 ether;
+  uint256 public constant AFC_WETH_ALLOWANCE = 17 ether;
 
   function execute() external {
     _approveAfc(AaveV3LineaAssets.WETH_UNDERLYING, AFC_WETH_ALLOWANCE);

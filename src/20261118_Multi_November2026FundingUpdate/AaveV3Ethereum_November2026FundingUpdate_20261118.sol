@@ -20,6 +20,10 @@ import {IMainnetSwapSteward} from 'src/interfaces/IMainnetSwapSteward.sol';
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
+  // https://etherscan.io/address/0xf648b13390BBfC37924CdAFCa4DED0893587BF39
+  address public constant OCTOBER_BUGBOUNTY_RECEIVER = 0xf648b13390BBfC37924CdAFCa4DED0893587BF39;
+  uint256 public constant OCTOBER_BUGBOUNTY_AMOUNT = 5_000e6;
+
   // https://etherscan.io/address/0x0DDE46b923eB74F1860727914f179e82b9eE47B9
   address public constant BUGBOUNTY_RECEIVER_1 = 0x0DDE46b923eB74F1860727914f179e82b9eE47B9;
 
@@ -32,18 +36,19 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   // https://etherscan.io/address/0x7119f398b6C06095c6E8964C1f58e7C1BAa79E18
   address public constant IMMUNEFI = 0x7119f398b6C06095c6E8964C1f58e7C1BAa79E18;
   uint256 public constant BUGBOUNTY_AMOUNT = 1_000e6;
-  uint256 public constant BUGBOUNTY_FEE = 300e6;
+  uint256 public constant BUGBOUNTY_FEE = 800e6;
 
   // https://etherscan.io/address/0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2
   address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
-  uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 4_280_000e6;
+  uint256 public constant AAVE_LABS_USDC_ALLOWANCE = 2_104_435e6;
+  uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 2_104_435e6;
 
   uint256 public constant AHAB_WSTETH_ALLOWANCE = 300 ether;
   uint256 public constant AHAB_CBETH_ALLOWANCE = 15 ether;
   uint256 public constant AHAB_OSETH_ALLOWANCE = 10 ether;
   uint256 public constant AHAB_ETHX_ALLOWANCE = 10 ether;
-  uint256 public constant AHAB_WBTC_ALLOWANCE = 130e8;
-  uint256 public constant AHAB_CBBTC_ALLOWANCE = 20e8;
+  uint256 public constant AHAB_WBTC_ALLOWANCE = 35e8;
+  uint256 public constant AHAB_CBBTC_ALLOWANCE = 10e8;
   uint256 public constant AHAB_TBTC_ALLOWANCE = 3 ether;
   uint256 public constant AHAB_LBTC_ALLOWANCE = 0.5e8;
   uint256 public constant AHAB_EBTC_ALLOWANCE = 0.1e8;
@@ -77,14 +82,19 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
 
   function _aaveLabsPayment() internal {
     AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.USDT_UNDERLYING),
+      IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
+      AAVE_LABS,
+      AAVE_LABS_USDC_ALLOWANCE
+    );
+    AaveV3Ethereum.COLLECTOR.approve(
+      IERC20(AaveV3EthereumAssets.USDT_A_TOKEN),
       AAVE_LABS,
       AAVE_LABS_USDT_ALLOWANCE
     );
   }
 
   function _bugBounty() internal {
-    uint256 totalAmount = 3 * BUGBOUNTY_AMOUNT + BUGBOUNTY_FEE;
+    uint256 totalAmount = OCTOBER_BUGBOUNTY_AMOUNT + 3 * BUGBOUNTY_AMOUNT + BUGBOUNTY_FEE;
     AaveV3Ethereum.COLLECTOR.transfer(
       IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
       address(this),
@@ -93,6 +103,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     AaveV3Ethereum.POOL.withdraw(AaveV3EthereumAssets.USDC_UNDERLYING, totalAmount, address(this));
 
     IERC20 usdc = IERC20(AaveV3EthereumAssets.USDC_UNDERLYING);
+    usdc.transfer(OCTOBER_BUGBOUNTY_RECEIVER, OCTOBER_BUGBOUNTY_AMOUNT);
     usdc.transfer(BUGBOUNTY_RECEIVER_1, BUGBOUNTY_AMOUNT);
     usdc.transfer(BUGBOUNTY_RECEIVER_2, BUGBOUNTY_AMOUNT);
     usdc.transfer(BUGBOUNTY_RECEIVER_3, BUGBOUNTY_AMOUNT);

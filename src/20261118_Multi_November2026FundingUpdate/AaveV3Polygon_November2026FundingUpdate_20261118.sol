@@ -14,8 +14,8 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Polygon_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  uint256 public constant AFC_USDT0_ALLOWANCE = 450_000e6;
-  uint256 public constant AFC_USDC_ALLOWANCE = 230_000e6;
+  uint256 public constant AFC_USDT0_ALLOWANCE = 335_000e6;
+  uint256 public constant AFC_USDC_ALLOWANCE = 169_000e6;
 
   function execute() external {
     _bridge(AaveV3PolygonAssets.USDCe_UNDERLYING);

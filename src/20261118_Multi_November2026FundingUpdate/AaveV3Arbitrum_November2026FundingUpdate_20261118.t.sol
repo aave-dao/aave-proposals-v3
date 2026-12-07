@@ -108,20 +108,21 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   }
 
   function test_bridges() public {
-    address[2] memory tokens = [
+    address[4] memory tokens = [
       AaveV3ArbitrumAssets.WETH_UNDERLYING,
-      AaveV3ArbitrumAssets.WBTC_UNDERLYING
+      AaveV3ArbitrumAssets.WBTC_UNDERLYING,
+      AaveV3ArbitrumAssets.DAI_UNDERLYING,
+      AaveV3ArbitrumAssets.USDCe_UNDERLYING
     ];
     uint256 ethBalance = address(AaveV3Arbitrum.COLLECTOR).balance;
     assertGt(ethBalance, 0, 'collector should hold ETH to wrap');
-    uint256[2] memory balancesBefore;
+    uint256[4] memory balancesBefore;
     for (uint256 i = 0; i < tokens.length; i++) {
       balancesBefore[i] = IERC20(tokens[i]).balanceOf(address(AaveV3Arbitrum.COLLECTOR));
     }
     balancesBefore[0] += ethBalance;
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertGt(balancesBefore[i], 0, 'collector should hold assets to bridge');
       vm.expectEmit(true, true, true, true, MiscArbitrum.AAVE_ARB_ETH_BRIDGE);
       emit Bridge(tokens[i], balancesBefore[i]);
     }

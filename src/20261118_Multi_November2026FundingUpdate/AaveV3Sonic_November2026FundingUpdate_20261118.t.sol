@@ -43,24 +43,35 @@ contract AaveV3Sonic_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
   }
 
   function test_afcAllowances() public {
-    assertEq(
-      IERC20(AaveV3SonicAssets.USDC_A_TOKEN).allowance(
-        address(AaveV3Sonic.COLLECTOR),
-        MiscSonic.AFC_SAFE
-      ),
-      0,
-      'AFC should have no allowance before execution'
-    );
+    address[4] memory tokens = [
+      AaveV3SonicAssets.USDC_UNDERLYING,
+      AaveV3SonicAssets.wS_UNDERLYING,
+      AaveV3SonicAssets.stS_UNDERLYING,
+      AaveV3SonicAssets.WETH_UNDERLYING
+    ];
+    uint256[4] memory allowances = [
+      proposal.AFC_USDC_ALLOWANCE(),
+      proposal.AFC_WS_ALLOWANCE(),
+      proposal.AFC_STS_ALLOWANCE(),
+      proposal.AFC_WETH_ALLOWANCE()
+    ];
+
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertNotEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Sonic.COLLECTOR), MiscSonic.AFC_SAFE),
+        allowances[i],
+        'AFC allowance should change with this payload'
+      );
+    }
 
     executePayload(vm, address(proposal));
 
-    assertEq(
-      IERC20(AaveV3SonicAssets.USDC_A_TOKEN).allowance(
-        address(AaveV3Sonic.COLLECTOR),
-        MiscSonic.AFC_SAFE
-      ),
-      proposal.AFC_USDC_ALLOWANCE(),
-      'unexpected AFC allowance'
-    );
+    for (uint256 i = 0; i < tokens.length; i++) {
+      assertEq(
+        IERC20(tokens[i]).allowance(address(AaveV3Sonic.COLLECTOR), MiscSonic.AFC_SAFE),
+        allowances[i],
+        'unexpected AFC allowance'
+      );
+    }
   }
 }

@@ -4,7 +4,6 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Avalanche, AaveV3AvalancheAssets} from 'aave-address-book/AaveV3Avalanche.sol';
 import {AaveV2AvalancheAssets} from 'aave-address-book/AaveV2Avalanche.sol';
-import {MiscAvalanche} from 'aave-address-book/MiscAvalanche.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -43,33 +42,35 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
     reserveConfigChangesTest(AaveV3Avalanche.POOL, address(proposal), updatedAssets);
   }
 
-  function test_afcAllowances() public {
-    address[8] memory tokens = [
+  function test_aaveLabsAllowances() public {
+    address[9] memory tokens = [
       AaveV2AvalancheAssets.DAIe_UNDERLYING,
       AaveV2AvalancheAssets.USDCe_UNDERLYING,
-      AaveV2AvalancheAssets.USDTe_UNDERLYING,
       AaveV3AvalancheAssets.USDC_UNDERLYING,
+      AaveV2AvalancheAssets.USDTe_UNDERLYING,
       AaveV3AvalancheAssets.USDt_UNDERLYING,
       AaveV3AvalancheAssets.WETHe_UNDERLYING,
       AaveV3AvalancheAssets.WBTCe_UNDERLYING,
-      AaveV3AvalancheAssets.BTCb_UNDERLYING
+      AaveV3AvalancheAssets.BTCb_UNDERLYING,
+      AaveV3AvalancheAssets.GHO_UNDERLYING
     ];
-    uint256[8] memory allowances = [
-      proposal.AFC_DAIE_ALLOWANCE(),
-      proposal.AFC_USDCE_ALLOWANCE(),
-      proposal.AFC_USDTE_ALLOWANCE(),
-      proposal.AFC_USDC_ALLOWANCE(),
-      proposal.AFC_USDT_ALLOWANCE(),
-      proposal.AFC_WETHE_ALLOWANCE(),
-      proposal.AFC_WBTCE_ALLOWANCE(),
-      proposal.AFC_BTCB_ALLOWANCE()
+    uint256[9] memory allowances = [
+      proposal.AAVE_LABS_DAIE_ALLOWANCE(),
+      proposal.AAVE_LABS_USDCE_ALLOWANCE(),
+      proposal.AAVE_LABS_USDC_ALLOWANCE(),
+      proposal.AAVE_LABS_USDTE_ALLOWANCE(),
+      proposal.AAVE_LABS_USDT_ALLOWANCE(),
+      proposal.AAVE_LABS_WETHE_ALLOWANCE(),
+      proposal.AAVE_LABS_WBTCE_ALLOWANCE(),
+      proposal.AAVE_LABS_BTCB_ALLOWANCE(),
+      proposal.AAVE_LABS_GHO_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
       assertNotEq(
-        IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), MiscAvalanche.AFC_SAFE),
+        IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), proposal.AAVE_LABS()),
         allowances[i],
-        'AFC allowance should change with this payload'
+        'Aave Labs allowance should change with this payload'
       );
     }
 
@@ -77,9 +78,9 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
 
     for (uint256 i = 0; i < tokens.length; i++) {
       assertEq(
-        IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), MiscAvalanche.AFC_SAFE),
+        IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), proposal.AAVE_LABS()),
         allowances[i],
-        'unexpected AFC allowance'
+        'unexpected Aave Labs allowance'
       );
     }
   }

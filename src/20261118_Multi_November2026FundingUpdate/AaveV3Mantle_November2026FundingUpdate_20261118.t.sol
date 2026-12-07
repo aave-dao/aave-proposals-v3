@@ -43,8 +43,18 @@ contract AaveV3Mantle_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
   }
 
   function test_afcAllowances() public {
-    address[2] memory tokens = [AaveV3MantleAssets.USDT0_A_TOKEN, AaveV3MantleAssets.WETH_A_TOKEN];
-    uint256[2] memory allowances = [proposal.AFC_USDT0_ALLOWANCE(), proposal.AFC_WETH_ALLOWANCE()];
+    address[4] memory tokens = [
+      AaveV3MantleAssets.USDT0_A_TOKEN,
+      AaveV3MantleAssets.WETH_A_TOKEN,
+      AaveV3MantleAssets.USDe_A_TOKEN,
+      AaveV3MantleAssets.USDC_A_TOKEN
+    ];
+    uint256[4] memory allowances = [
+      proposal.AFC_USDT0_ALLOWANCE(),
+      proposal.AFC_WETH_ALLOWANCE(),
+      proposal.AFC_USDE_ALLOWANCE(),
+      proposal.AFC_USDC_ALLOWANCE()
+    ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
       assertNotEq(

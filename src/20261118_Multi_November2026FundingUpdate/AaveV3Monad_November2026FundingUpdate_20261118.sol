@@ -23,8 +23,8 @@ import {IGsm} from 'src/interfaces/IGsm.sol';
 contract AaveV3Monad_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   using SafeERC20 for IERC20;
 
-  uint256 public constant AFC_USDC_ALLOWANCE = 425_000e6;
-  uint256 public constant AFC_USDT0_ALLOWANCE = 205_000e6;
+  uint256 public constant AFC_USDC_ALLOWANCE = 268_500e6;
+  uint256 public constant AFC_USDT0_ALLOWANCE = 131_000e6;
 
   // https://monadscan.com/address/0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A
   address public constant WMON = 0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A;

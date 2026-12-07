@@ -41,15 +41,15 @@ contract AaveV3BNB_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase
   function test_afcAllowances() public {
     address[4] memory tokens = [
       AaveV3BNBAssets.ETH_UNDERLYING,
-      AaveV3BNBAssets.BTCB_UNDERLYING,
+      AaveV3BNBAssets.USDC_UNDERLYING,
       AaveV3BNBAssets.USDT_UNDERLYING,
-      AaveV3BNBAssets.USDC_UNDERLYING
+      AaveV3BNBAssets.BTCB_UNDERLYING
     ];
     uint256[4] memory allowances = [
       proposal.AFC_ETH_ALLOWANCE(),
-      proposal.AFC_BTCB_ALLOWANCE(),
+      proposal.AFC_USDC_ALLOWANCE(),
       proposal.AFC_USDT_ALLOWANCE(),
-      proposal.AFC_USDC_ALLOWANCE()
+      proposal.AFC_BTCB_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {

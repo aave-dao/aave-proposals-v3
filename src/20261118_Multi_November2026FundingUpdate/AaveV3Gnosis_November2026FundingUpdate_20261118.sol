@@ -13,16 +13,16 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Gnosis_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  uint256 public constant AFC_WXDAI_ALLOWANCE = 305_000 ether;
+  uint256 public constant AFC_WXDAI_ALLOWANCE = 302_000 ether;
   uint256 public constant AFC_USDC_ALLOWANCE = 90_000e6;
-  uint256 public constant AFC_USDCE_ALLOWANCE = 43_000e6;
-  uint256 public constant AFC_WETH_ALLOWANCE = 15 ether;
+  uint256 public constant AFC_WETH_ALLOWANCE = 14 ether;
+  uint256 public constant AFC_USDCE_ALLOWANCE = 41_000e6;
 
   function execute() external {
-    _approveAfc(AaveV3GnosisAssets.WXDAI_A_TOKEN, AFC_WXDAI_ALLOWANCE);
-    _approveAfc(AaveV3GnosisAssets.USDC_A_TOKEN, AFC_USDC_ALLOWANCE);
-    _approveAfc(AaveV3GnosisAssets.USDCe_A_TOKEN, AFC_USDCE_ALLOWANCE);
-    _approveAfc(AaveV3GnosisAssets.WETH_A_TOKEN, AFC_WETH_ALLOWANCE);
+    _approveAfc(AaveV3GnosisAssets.WXDAI_UNDERLYING, AFC_WXDAI_ALLOWANCE);
+    _approveAfc(AaveV3GnosisAssets.USDC_UNDERLYING, AFC_USDC_ALLOWANCE);
+    _approveAfc(AaveV3GnosisAssets.WETH_UNDERLYING, AFC_WETH_ALLOWANCE);
+    _approveAfc(AaveV3GnosisAssets.USDCe_UNDERLYING, AFC_USDCE_ALLOWANCE);
   }
 
   function _approveAfc(address token, uint256 amount) internal {

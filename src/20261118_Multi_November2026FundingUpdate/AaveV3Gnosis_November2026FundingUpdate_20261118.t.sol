@@ -44,16 +44,16 @@ contract AaveV3Gnosis_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
 
   function test_afcAllowances() public {
     address[4] memory tokens = [
-      AaveV3GnosisAssets.WXDAI_A_TOKEN,
-      AaveV3GnosisAssets.USDC_A_TOKEN,
-      AaveV3GnosisAssets.USDCe_A_TOKEN,
-      AaveV3GnosisAssets.WETH_A_TOKEN
+      AaveV3GnosisAssets.WXDAI_UNDERLYING,
+      AaveV3GnosisAssets.USDC_UNDERLYING,
+      AaveV3GnosisAssets.WETH_UNDERLYING,
+      AaveV3GnosisAssets.USDCe_UNDERLYING
     ];
     uint256[4] memory allowances = [
       proposal.AFC_WXDAI_ALLOWANCE(),
       proposal.AFC_USDC_ALLOWANCE(),
-      proposal.AFC_USDCE_ALLOWANCE(),
-      proposal.AFC_WETH_ALLOWANCE()
+      proposal.AFC_WETH_ALLOWANCE(),
+      proposal.AFC_USDCE_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {

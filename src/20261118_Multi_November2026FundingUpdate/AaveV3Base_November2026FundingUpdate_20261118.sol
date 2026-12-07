@@ -23,12 +23,13 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
   // https://basescan.org/address/0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2
   address public constant GHO_CCIP_BRIDGE = 0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2;
 
-  uint256 public constant AFC_WETH_ALLOWANCE = 520 ether;
-  uint256 public constant AFC_WEETH_ALLOWANCE = 20 ether;
-  uint256 public constant AFC_CBETH_ALLOWANCE = 10 ether;
-  uint256 public constant AFC_WSTETH_ALLOWANCE = 6 ether;
-  uint256 public constant AFC_CBBTC_ALLOWANCE = 7e8;
-  uint256 public constant AFC_USDC_ALLOWANCE = 560_000e6;
+  uint256 public constant AFC_WETH_ALLOWANCE = 450 ether;
+  uint256 public constant AFC_WEETH_ALLOWANCE = 16 ether;
+  uint256 public constant AFC_CBETH_ALLOWANCE = 9.35 ether;
+  uint256 public constant AFC_WSTETH_ALLOWANCE = 5.56 ether;
+  uint256 public constant AFC_CBBTC_ALLOWANCE = 5.45e8;
+  uint256 public constant AFC_USDBC_ALLOWANCE = 18_000e6;
+  uint256 public constant AFC_USDC_ALLOWANCE = 212_100e6;
 
   function execute() external {
     _bridgeGho();
@@ -39,6 +40,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
     _approveAfc(AaveV3BaseAssets.cbETH_UNDERLYING, AFC_CBETH_ALLOWANCE);
     _approveAfc(AaveV3BaseAssets.wstETH_UNDERLYING, AFC_WSTETH_ALLOWANCE);
     _approveAfc(AaveV3BaseAssets.cbBTC_UNDERLYING, AFC_CBBTC_ALLOWANCE);
+    _approveAfc(AaveV3BaseAssets.USDbC_UNDERLYING, AFC_USDBC_ALLOWANCE);
     _approveAfc(AaveV3BaseAssets.USDC_UNDERLYING, AFC_USDC_ALLOWANCE);
 
     _approveAfc(AaveV3BaseAssets.USDC_A_TOKEN, 0);

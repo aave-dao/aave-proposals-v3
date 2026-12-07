@@ -15,10 +15,10 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Optimism_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  uint256 public constant AFC_WETH_ALLOWANCE = 35 ether;
+  uint256 public constant AFC_WETH_ALLOWANCE = 31 ether;
   uint256 public constant AFC_WSTETH_ALLOWANCE = 16 ether;
-  uint256 public constant AFC_USDC_ALLOWANCE = 105_000e6;
-  uint256 public constant AFC_DAI_ALLOWANCE = 25_000 ether;
+  uint256 public constant AFC_USDC_ALLOWANCE = 86_500e6;
+  uint256 public constant AFC_DAI_ALLOWANCE = 20_500 ether;
 
   function execute() external {
     _bridge(AaveV3OptimismAssets.WBTC_UNDERLYING, AaveV3EthereumAssets.WBTC_UNDERLYING);
