@@ -425,13 +425,7 @@ Amount: All ETH held on Collector at the time of Execution
 
 #### Programmatic Bridge
 
-Bridge the following asset to the Ethereum Collector via the Aave GHO CCIP bridge `0x812fBcd390A3C6c01C65B767413Dea6f6e24FDD0`. The bridge fee is paid in GHO.
-
-| Token | Amount           | Address                                      |
-| ----- | ---------------- | -------------------------------------------- |
-| GHO   | All (~80,325.48) | `0x7dfF72693f6A4149b17e7C6314655f6A9F7c8B33` |
-
-Using the Bridge Adapter to Arbitrum’s canonical bridge `0x0335ffa9af5CE05590d6C9A75B645470e07744a9`, move the following assets from Arbitrum to Ethereum:
+Using the Bridge Adapter to Arbitrum’s canonical bridge, move the following assets from Arbitrum to Ethereum:
 
 | Token            | Amount           | Address                                      |
 | ---------------- | ---------------- | -------------------------------------------- |
@@ -439,6 +433,16 @@ Using the Bridge Adapter to Arbitrum’s canonical bridge `0x0335ffa9af5CE05590d
 | WBTC             | All (~9.18)      | `0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f` |
 | DAI              | All (~23,577.03) | `0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1` |
 | USDC.e (bridged) | All (~63,113.06) | `0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8` |
+
+Arbitrum Canonical Bridge Adapter: `0x0335ffa9af5CE05590d6C9A75B645470e07744a9`
+
+#### GHO CCIP Bridge
+
+Bridge the following asset to the Ethereum Collector via the Aave GHO CCIP bridge `0x812fBcd390A3C6c01C65B767413Dea6f6e24FDD0`. The bridge fee is paid in GHO.
+
+| Token | Amount           | Address                                      |
+| ----- | ---------------- | -------------------------------------------- |
+| GHO   | All (~80,325.48) | `0x7dfF72693f6A4149b17e7C6314655f6A9F7c8B33` |
 
 #### Manual Bridge
 
