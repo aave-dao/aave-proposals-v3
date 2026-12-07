@@ -13,6 +13,16 @@ import {ISpoke} from 'aave-v4/spoke/interfaces/ISpoke.sol';
  * - Discussion: https://governance.aave.com/t/arfc-collateral-factor-update-for-coinbase-tokenized-equities-on-base/26482
  */
 contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4PayloadBase {
+  /// @dev new collateral factor of AAPLc, AMZNc, GOOGLc, MSFTc and NVDAc
+  uint16 public constant COLLATERAL_FACTOR = 65_00;
+  /// @dev current maximum liquidation bonus of AAPLc, AMZNc, GOOGLc, MSFTc and NVDAc, unchanged
+  uint32 public constant MAX_LIQUIDATION_BONUS = 105_50;
+  uint16 public constant SPCXc_COLLATERAL_FACTOR = 53_00;
+  /// @dev current maximum liquidation bonus of SPCXc, unchanged
+  uint32 public constant SPCXc_MAX_LIQUIDATION_BONUS = 106_50;
+  /// @dev current liquidation fee of all six reserves, unchanged
+  uint16 public constant LIQUIDATION_FEE = 10_00;
+
   function spokeDynamicReserveConfigAdditions()
     public
     pure
@@ -27,9 +37,9 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4Pay
       hub: address(AaveV4BaseHubs.EQUITIES_HUB),
       underlying: AaveV4BaseAssets.AAPLc_UNDERLYING,
       dynamicConfig: ISpoke.DynamicReserveConfig({
-        collateralFactor: uint16(65_00),
-        maxLiquidationBonus: uint32(105_50),
-        liquidationFee: uint16(10_00)
+        collateralFactor: COLLATERAL_FACTOR,
+        maxLiquidationBonus: MAX_LIQUIDATION_BONUS,
+        liquidationFee: LIQUIDATION_FEE
       })
     });
     items[1] = IConfigEngine.DynamicReserveConfigAddition({
@@ -38,9 +48,9 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4Pay
       hub: address(AaveV4BaseHubs.EQUITIES_HUB),
       underlying: AaveV4BaseAssets.AMZNc_UNDERLYING,
       dynamicConfig: ISpoke.DynamicReserveConfig({
-        collateralFactor: uint16(65_00),
-        maxLiquidationBonus: uint32(105_50),
-        liquidationFee: uint16(10_00)
+        collateralFactor: COLLATERAL_FACTOR,
+        maxLiquidationBonus: MAX_LIQUIDATION_BONUS,
+        liquidationFee: LIQUIDATION_FEE
       })
     });
     items[2] = IConfigEngine.DynamicReserveConfigAddition({
@@ -49,9 +59,9 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4Pay
       hub: address(AaveV4BaseHubs.EQUITIES_HUB),
       underlying: AaveV4BaseAssets.GOOGLc_UNDERLYING,
       dynamicConfig: ISpoke.DynamicReserveConfig({
-        collateralFactor: uint16(65_00),
-        maxLiquidationBonus: uint32(105_50),
-        liquidationFee: uint16(10_00)
+        collateralFactor: COLLATERAL_FACTOR,
+        maxLiquidationBonus: MAX_LIQUIDATION_BONUS,
+        liquidationFee: LIQUIDATION_FEE
       })
     });
     items[3] = IConfigEngine.DynamicReserveConfigAddition({
@@ -60,9 +70,9 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4Pay
       hub: address(AaveV4BaseHubs.EQUITIES_HUB),
       underlying: AaveV4BaseAssets.MSFTc_UNDERLYING,
       dynamicConfig: ISpoke.DynamicReserveConfig({
-        collateralFactor: uint16(65_00),
-        maxLiquidationBonus: uint32(105_50),
-        liquidationFee: uint16(10_00)
+        collateralFactor: COLLATERAL_FACTOR,
+        maxLiquidationBonus: MAX_LIQUIDATION_BONUS,
+        liquidationFee: LIQUIDATION_FEE
       })
     });
     items[4] = IConfigEngine.DynamicReserveConfigAddition({
@@ -71,9 +81,9 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4Pay
       hub: address(AaveV4BaseHubs.EQUITIES_HUB),
       underlying: AaveV4BaseAssets.NVDAc_UNDERLYING,
       dynamicConfig: ISpoke.DynamicReserveConfig({
-        collateralFactor: uint16(65_00),
-        maxLiquidationBonus: uint32(105_50),
-        liquidationFee: uint16(10_00)
+        collateralFactor: COLLATERAL_FACTOR,
+        maxLiquidationBonus: MAX_LIQUIDATION_BONUS,
+        liquidationFee: LIQUIDATION_FEE
       })
     });
     items[5] = IConfigEngine.DynamicReserveConfigAddition({
@@ -82,9 +92,9 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 is AaveV4Pay
       hub: address(AaveV4BaseHubs.EQUITIES_HUB),
       underlying: AaveV4BaseAssets.SPCXc_UNDERLYING,
       dynamicConfig: ISpoke.DynamicReserveConfig({
-        collateralFactor: uint16(53_00),
-        maxLiquidationBonus: uint32(106_50),
-        liquidationFee: uint16(10_00)
+        collateralFactor: SPCXc_COLLATERAL_FACTOR,
+        maxLiquidationBonus: SPCXc_MAX_LIQUIDATION_BONUS,
+        liquidationFee: LIQUIDATION_FEE
       })
     });
     return items;

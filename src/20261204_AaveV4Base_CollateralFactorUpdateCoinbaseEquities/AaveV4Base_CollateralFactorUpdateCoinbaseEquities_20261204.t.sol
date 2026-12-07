@@ -20,10 +20,41 @@ import {AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204} from './Aave
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261204_AaveV4Base_CollateralFactorUpdateCoinbaseEquities/AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204.t.sol -vv
  */
 contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is ProtocolV4TestBaseBase {
+  struct Expected {
+    address underlying;
+    uint16 currentCf;
+    uint16 newCf;
+    uint32 maxLiquidationBonus;
+  }
+
+  uint256 internal constant FORK_BLOCK = 66006107;
+
+  uint16 internal constant AAPLc_CURRENT_CF = 78_00;
+  uint16 internal constant AMZNc_CURRENT_CF = 73_00;
+  uint16 internal constant GOOGLc_CURRENT_CF = 76_00;
+  uint16 internal constant MSFTc_CURRENT_CF = 79_00;
+  uint16 internal constant NVDAc_CURRENT_CF = 70_00;
+  uint16 internal constant SPCXc_CURRENT_CF = 55_00;
+
+  /// @dev new collateral factor of AAPLc, AMZNc, GOOGLc, MSFTc and NVDAc
+  uint16 internal constant NEW_CF = 65_00;
+  uint16 internal constant SPCXc_NEW_CF = 53_00;
+  /// @dev collateral factor of METAc and TSLAc, not changed by the payload
+  uint16 internal constant UNCHANGED_CF = 65_00;
+
+  uint32 internal constant MAX_LIQUIDATION_BONUS = 105_50;
+  uint32 internal constant SPCXc_MAX_LIQUIDATION_BONUS = 106_50;
+  uint16 internal constant LIQUIDATION_FEE = 10_00;
+
+  /// @dev live borrower at the fork block using all eight equity collaterals
+  address internal constant USER_ALL_EQUITIES = 0xC4CaF38D2bE0aC5ae5d1c256984461046A4d632e;
+  /// @dev live borrower at the fork block using AAPLc only
+  address internal constant USER_AAPLc_ONLY = 0xbC5Fc6c2B5F85B5040354a24777a14647095695E;
+
   AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('base'), 66006107);
+    vm.createSelectFork(vm.rpcUrl('base'), FORK_BLOCK);
     proposal = new AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204();
   }
 
@@ -47,23 +78,37 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
     e2eTestAllTokenizationSpokes(_getTokenizationSpokes());
   }
 
-  struct Expected {
-    address underlying;
-    uint16 currentCf;
-    uint16 newCf;
-    uint32 maxLiquidationBonus;
-  }
-
-  uint16 internal constant LIQUIDATION_FEE = 10_00;
-
   function _updated() internal pure returns (Expected[6] memory) {
     return [
-      Expected(AaveV4BaseAssets.AAPLc_UNDERLYING, 78_00, 65_00, 105_50),
-      Expected(AaveV4BaseAssets.AMZNc_UNDERLYING, 73_00, 65_00, 105_50),
-      Expected(AaveV4BaseAssets.GOOGLc_UNDERLYING, 76_00, 65_00, 105_50),
-      Expected(AaveV4BaseAssets.MSFTc_UNDERLYING, 79_00, 65_00, 105_50),
-      Expected(AaveV4BaseAssets.NVDAc_UNDERLYING, 70_00, 65_00, 105_50),
-      Expected(AaveV4BaseAssets.SPCXc_UNDERLYING, 55_00, 53_00, 106_50)
+      Expected(AaveV4BaseAssets.AAPLc_UNDERLYING, AAPLc_CURRENT_CF, NEW_CF, MAX_LIQUIDATION_BONUS),
+      Expected(AaveV4BaseAssets.AMZNc_UNDERLYING, AMZNc_CURRENT_CF, NEW_CF, MAX_LIQUIDATION_BONUS),
+      Expected(
+        AaveV4BaseAssets.GOOGLc_UNDERLYING,
+        GOOGLc_CURRENT_CF,
+        NEW_CF,
+        MAX_LIQUIDATION_BONUS
+      ),
+      Expected(AaveV4BaseAssets.MSFTc_UNDERLYING, MSFTc_CURRENT_CF, NEW_CF, MAX_LIQUIDATION_BONUS),
+      Expected(AaveV4BaseAssets.NVDAc_UNDERLYING, NVDAc_CURRENT_CF, NEW_CF, MAX_LIQUIDATION_BONUS),
+      Expected(
+        AaveV4BaseAssets.SPCXc_UNDERLYING,
+        SPCXc_CURRENT_CF,
+        SPCXc_NEW_CF,
+        SPCXc_MAX_LIQUIDATION_BONUS
+      )
+    ];
+  }
+
+  function _equities() internal pure returns (address[8] memory) {
+    return [
+      AaveV4BaseAssets.AAPLc_UNDERLYING,
+      AaveV4BaseAssets.AMZNc_UNDERLYING,
+      AaveV4BaseAssets.GOOGLc_UNDERLYING,
+      AaveV4BaseAssets.METAc_UNDERLYING,
+      AaveV4BaseAssets.MSFTc_UNDERLYING,
+      AaveV4BaseAssets.NVDAc_UNDERLYING,
+      AaveV4BaseAssets.TSLAc_UNDERLYING,
+      AaveV4BaseAssets.SPCXc_UNDERLYING
     ];
   }
 
@@ -142,20 +187,30 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
     }
   }
 
-  /// @dev live borrowers at the fork block: one using all seven equity collaterals, one using
+  /// @dev live borrowers at the fork block: one using all eight equity collaterals, one using
   /// AAPLc only at its current 78% CF. The update must not change their health factor or move
   /// them off their current dynamic config key.
   function test_existingPositionsUnaffected() public {
     ISpoke spoke = ISpoke(address(AaveV4BaseSpokes.MAG7_SPOKE));
-    address[2] memory users = [
-      0xC4CaF38D2bE0aC5ae5d1c256984461046A4d632e,
-      0xbC5Fc6c2B5F85B5040354a24777a14647095695E
-    ];
-    Expected[6] memory e = _updated();
+    address[2] memory users = [USER_ALL_EQUITIES, USER_AAPLc_ONLY];
+    uint256[2] memory expectedCollaterals = [uint256(8), 1];
+    address[8] memory equities = _equities();
     ISpoke.UserAccountData[2] memory before;
+    uint32[8][2] memory keysBefore;
     for (uint256 u; u < users.length; ++u) {
       before[u] = spoke.getUserAccountData(users[u]);
       assertGt(before[u].borrowCount, 0, 'user has no debt');
+      uint256 collaterals;
+      for (uint256 i; i < equities.length; ++i) {
+        uint256 reserveId = _reserveId(equities[i]);
+        (bool isCollateral, ) = spoke.getUserReserveStatus(reserveId, users[u]);
+        if (!isCollateral) {
+          continue;
+        }
+        ++collaterals;
+        keysBefore[u][i] = spoke.getUserPosition(reserveId, users[u]).dynamicConfigKey;
+      }
+      assertEq(collaterals, expectedCollaterals[u], 'unexpected collateral count');
     }
 
     GovV3Helpers.executePayload(vm, address(proposal));
@@ -168,13 +223,15 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
         before[u].avgCollateralFactor,
         'avg collateral factor changed'
       );
-      for (uint256 i; i < e.length; ++i) {
-        uint256 reserveId = _reserveId(e[i].underlying);
+      for (uint256 i; i < equities.length; ++i) {
+        uint256 reserveId = _reserveId(equities[i]);
         (bool isCollateral, ) = spoke.getUserReserveStatus(reserveId, users[u]);
-        if (!isCollateral) continue;
+        if (!isCollateral) {
+          continue;
+        }
         assertEq(
           uint256(spoke.getUserPosition(reserveId, users[u]).dynamicConfigKey),
-          0,
+          uint256(keysBefore[u][i]),
           'user moved off previous key'
         );
       }
@@ -204,6 +261,19 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
         'untouched reserve key changed'
       );
     }
+    // METAc and TSLAc keep their collateral factor
+    for (uint256 i; i < 2; ++i) {
+      uint256 reserveId = _reserveId(untouched[i]);
+      ISpoke.DynamicReserveConfig memory dyn = spoke.getDynamicReserveConfig(
+        reserveId,
+        spoke.getReserve(reserveId).dynamicConfigKey
+      );
+      assertEq(
+        uint256(dyn.collateralFactor),
+        uint256(UNCHANGED_CF),
+        'untouched reserve CF changed'
+      );
+    }
   }
 
   function test_spokeDynamicReserveConfigAddition_MAG7_SPOKE_AAPLc() public {
@@ -217,9 +287,13 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
       reserveId,
       reserve.dynamicConfigKey
     );
-    assertEq(uint256(dyn.collateralFactor), uint256(65_00), 'collateralFactor mismatch');
-    assertEq(uint256(dyn.maxLiquidationBonus), uint256(105_50), 'maxLiquidationBonus mismatch');
-    assertEq(uint256(dyn.liquidationFee), uint256(10_00), 'liquidationFee mismatch');
+    assertEq(uint256(dyn.collateralFactor), uint256(NEW_CF), 'collateralFactor mismatch');
+    assertEq(
+      uint256(dyn.maxLiquidationBonus),
+      uint256(MAX_LIQUIDATION_BONUS),
+      'maxLiquidationBonus mismatch'
+    );
+    assertEq(uint256(dyn.liquidationFee), uint256(LIQUIDATION_FEE), 'liquidationFee mismatch');
   }
 
   function test_spokeDynamicReserveConfigAddition_MAG7_SPOKE_AMZNc() public {
@@ -233,9 +307,13 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
       reserveId,
       reserve.dynamicConfigKey
     );
-    assertEq(uint256(dyn.collateralFactor), uint256(65_00), 'collateralFactor mismatch');
-    assertEq(uint256(dyn.maxLiquidationBonus), uint256(105_50), 'maxLiquidationBonus mismatch');
-    assertEq(uint256(dyn.liquidationFee), uint256(10_00), 'liquidationFee mismatch');
+    assertEq(uint256(dyn.collateralFactor), uint256(NEW_CF), 'collateralFactor mismatch');
+    assertEq(
+      uint256(dyn.maxLiquidationBonus),
+      uint256(MAX_LIQUIDATION_BONUS),
+      'maxLiquidationBonus mismatch'
+    );
+    assertEq(uint256(dyn.liquidationFee), uint256(LIQUIDATION_FEE), 'liquidationFee mismatch');
   }
 
   function test_spokeDynamicReserveConfigAddition_MAG7_SPOKE_GOOGLc() public {
@@ -249,9 +327,13 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
       reserveId,
       reserve.dynamicConfigKey
     );
-    assertEq(uint256(dyn.collateralFactor), uint256(65_00), 'collateralFactor mismatch');
-    assertEq(uint256(dyn.maxLiquidationBonus), uint256(105_50), 'maxLiquidationBonus mismatch');
-    assertEq(uint256(dyn.liquidationFee), uint256(10_00), 'liquidationFee mismatch');
+    assertEq(uint256(dyn.collateralFactor), uint256(NEW_CF), 'collateralFactor mismatch');
+    assertEq(
+      uint256(dyn.maxLiquidationBonus),
+      uint256(MAX_LIQUIDATION_BONUS),
+      'maxLiquidationBonus mismatch'
+    );
+    assertEq(uint256(dyn.liquidationFee), uint256(LIQUIDATION_FEE), 'liquidationFee mismatch');
   }
 
   function test_spokeDynamicReserveConfigAddition_MAG7_SPOKE_MSFTc() public {
@@ -265,9 +347,13 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
       reserveId,
       reserve.dynamicConfigKey
     );
-    assertEq(uint256(dyn.collateralFactor), uint256(65_00), 'collateralFactor mismatch');
-    assertEq(uint256(dyn.maxLiquidationBonus), uint256(105_50), 'maxLiquidationBonus mismatch');
-    assertEq(uint256(dyn.liquidationFee), uint256(10_00), 'liquidationFee mismatch');
+    assertEq(uint256(dyn.collateralFactor), uint256(NEW_CF), 'collateralFactor mismatch');
+    assertEq(
+      uint256(dyn.maxLiquidationBonus),
+      uint256(MAX_LIQUIDATION_BONUS),
+      'maxLiquidationBonus mismatch'
+    );
+    assertEq(uint256(dyn.liquidationFee), uint256(LIQUIDATION_FEE), 'liquidationFee mismatch');
   }
 
   function test_spokeDynamicReserveConfigAddition_MAG7_SPOKE_NVDAc() public {
@@ -281,9 +367,13 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
       reserveId,
       reserve.dynamicConfigKey
     );
-    assertEq(uint256(dyn.collateralFactor), uint256(65_00), 'collateralFactor mismatch');
-    assertEq(uint256(dyn.maxLiquidationBonus), uint256(105_50), 'maxLiquidationBonus mismatch');
-    assertEq(uint256(dyn.liquidationFee), uint256(10_00), 'liquidationFee mismatch');
+    assertEq(uint256(dyn.collateralFactor), uint256(NEW_CF), 'collateralFactor mismatch');
+    assertEq(
+      uint256(dyn.maxLiquidationBonus),
+      uint256(MAX_LIQUIDATION_BONUS),
+      'maxLiquidationBonus mismatch'
+    );
+    assertEq(uint256(dyn.liquidationFee), uint256(LIQUIDATION_FEE), 'liquidationFee mismatch');
   }
 
   function test_spokeDynamicReserveConfigAddition_MAG7_SPOKE_SPCXc() public {
@@ -297,8 +387,12 @@ contract AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204_Test is Prot
       reserveId,
       reserve.dynamicConfigKey
     );
-    assertEq(uint256(dyn.collateralFactor), uint256(53_00), 'collateralFactor mismatch');
-    assertEq(uint256(dyn.maxLiquidationBonus), uint256(106_50), 'maxLiquidationBonus mismatch');
-    assertEq(uint256(dyn.liquidationFee), uint256(10_00), 'liquidationFee mismatch');
+    assertEq(uint256(dyn.collateralFactor), uint256(SPCXc_NEW_CF), 'collateralFactor mismatch');
+    assertEq(
+      uint256(dyn.maxLiquidationBonus),
+      uint256(SPCXc_MAX_LIQUIDATION_BONUS),
+      'maxLiquidationBonus mismatch'
+    );
+    assertEq(uint256(dyn.liquidationFee), uint256(LIQUIDATION_FEE), 'liquidationFee mismatch');
   }
 }
