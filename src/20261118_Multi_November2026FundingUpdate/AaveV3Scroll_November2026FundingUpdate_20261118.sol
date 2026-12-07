@@ -15,8 +15,8 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
 contract AaveV3Scroll_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   uint256 public constant AFC_USDC_ALLOWANCE = 14_500e6;
   uint256 public constant AFC_WETH_ALLOWANCE = 2 ether;
-  uint256 public constant AFC_WEETH_ALLOWANCE = 84 ether;
-  uint256 public constant AFC_WSTETH_ALLOWANCE = 13 ether;
+  uint256 public constant AFC_WEETH_ALLOWANCE = 17 ether;
+  uint256 public constant AFC_WSTETH_ALLOWANCE = 5 ether;
 
   function execute() external {
     _approveAfc(AaveV3ScrollAssets.USDC_UNDERLYING, AFC_USDC_ALLOWANCE);

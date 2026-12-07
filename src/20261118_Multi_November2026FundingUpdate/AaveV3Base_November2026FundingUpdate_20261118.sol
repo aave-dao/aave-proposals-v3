@@ -23,7 +23,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
   // https://basescan.org/address/0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2
   address public constant GHO_CCIP_BRIDGE = 0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2;
 
-  uint256 public constant AFC_WETH_ALLOWANCE = 450 ether;
+  uint256 public constant AFC_WETH_ALLOWANCE = 452 ether;
   uint256 public constant AFC_WEETH_ALLOWANCE = 16 ether;
   uint256 public constant AFC_CBETH_ALLOWANCE = 9.35 ether;
   uint256 public constant AFC_WSTETH_ALLOWANCE = 5.56 ether;

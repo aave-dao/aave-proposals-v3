@@ -280,7 +280,7 @@ Create the following Allowances for the AFC to bridge the assets to Ethereum. ET
 
 | Token           | Amount  | Address                                      |
 | --------------- | ------- | -------------------------------------------- |
-| WETH            | 450     | `0x4200000000000000000000000000000000000006` |
+| WETH            | 452     | `0x4200000000000000000000000000000000000006` |
 | USDbC (Bridged) | 18,000  | `0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA` |
 | USDC (Native)   | 212,100 | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 | weETH           | 16.00   | `0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A` |
@@ -607,8 +607,8 @@ Create the following Allowances for the AFC to transfer funds from the Collector
 | ------ | ------ | -------------------------------------------- |
 | USDC   | 14,500 | `0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4` |
 | WETH   | 2      | `0x5300000000000000000000000000000000000004` |
-| weETH  | 84     | `0x01f0a31698C4d065659b9bdC21B3610292a1c506` |
-| wstETH | 13     | `0xf610A9dfB7C89644979b4A0f27063E9e7d7Cda32` |
+| weETH  | 17     | `0x01f0a31698C4d065659b9bdC21B3610292a1c506` |
+| wstETH | 5      | `0xf610A9dfB7C89644979b4A0f27063E9e7d7Cda32` |
 
 Spender: AFC `0x22740deBa78d5a0c24C58C740e3715ec29de1bFa`
 
