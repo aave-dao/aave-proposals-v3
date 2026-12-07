@@ -3,7 +3,10 @@ pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Base, AaveV3BaseAssets} from 'aave-address-book/AaveV3Base.sol';
+import {GovernanceV3Base} from 'aave-address-book/GovernanceV3Base.sol';
 import {MiscBase} from 'aave-address-book/MiscBase.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -14,10 +17,17 @@ import {AaveV3Base_November2026FundingUpdate_20261118} from './AaveV3Base_Novemb
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261118_Multi_November2026FundingUpdate/AaveV3Base_November2026FundingUpdate_20261118.t.sol -vv
  */
 contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
+  event BridgeMessageInitiated(
+    bytes32 indexed messageId,
+    uint64 indexed destinationChainSelector,
+    address indexed from,
+    uint256 amount
+  );
+
   AaveV3Base_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('base'), 66559403);
+    vm.createSelectFork(vm.rpcUrl('base'), 67419136);
     proposal = new AaveV3Base_November2026FundingUpdate_20261118();
   }
 
@@ -43,23 +53,21 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
   }
 
   function test_afcAllowances() public {
-    address[7] memory tokens = [
+    address[6] memory tokens = [
       AaveV3BaseAssets.WETH_UNDERLYING,
       AaveV3BaseAssets.weETH_UNDERLYING,
       AaveV3BaseAssets.cbETH_UNDERLYING,
       AaveV3BaseAssets.wstETH_UNDERLYING,
       AaveV3BaseAssets.cbBTC_UNDERLYING,
-      AaveV3BaseAssets.USDC_UNDERLYING,
-      AaveV3BaseAssets.GHO_UNDERLYING
+      AaveV3BaseAssets.USDC_UNDERLYING
     ];
-    uint256[7] memory allowances = [
+    uint256[6] memory allowances = [
       proposal.AFC_WETH_ALLOWANCE(),
       proposal.AFC_WEETH_ALLOWANCE(),
       proposal.AFC_CBETH_ALLOWANCE(),
       proposal.AFC_WSTETH_ALLOWANCE(),
       proposal.AFC_CBBTC_ALLOWANCE(),
-      proposal.AFC_USDC_ALLOWANCE(),
-      proposal.AFC_GHO_ALLOWANCE()
+      proposal.AFC_USDC_ALLOWANCE()
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
@@ -123,5 +131,28 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
       proposal.AFC_WETH_ALLOWANCE(),
       'WETH allowance should cover the wrapped balance'
     );
+  }
+
+  function test_bridgeGho() public {
+    IERC20 gho = IERC20(AaveV3BaseAssets.GHO_UNDERLYING);
+    uint256 balance = gho.balanceOf(address(AaveV3Base.COLLECTOR));
+    assertGt(balance, 0, 'collector should hold GHO to bridge');
+    uint256 fee = IAaveGhoCcipBridge(proposal.GHO_CCIP_BRIDGE()).quoteBridge(
+      CCIPChainSelectors.ETHEREUM,
+      balance,
+      address(gho)
+    );
+
+    vm.expectEmit(false, true, true, true, proposal.GHO_CCIP_BRIDGE());
+    emit BridgeMessageInitiated(
+      bytes32(0),
+      CCIPChainSelectors.ETHEREUM,
+      GovernanceV3Base.EXECUTOR_LVL_1,
+      balance - fee
+    );
+
+    executePayload(vm, address(proposal));
+
+    assertEq(gho.balanceOf(address(AaveV3Base.COLLECTOR)), 0, 'collector should hold no GHO');
   }
 }

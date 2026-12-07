@@ -36,7 +36,7 @@ export const config: ConfigFile = {
     AaveV3Gnosis: {configs: {OTHERS: {}}, cache: {blockNumber: 49345689}},
     AaveV3Sonic: {configs: {OTHERS: {}}, cache: {blockNumber: 83664005}},
     AaveV3Avalanche: {configs: {OTHERS: {}}, cache: {blockNumber: 102321960}},
-    AaveV3Base: {configs: {OTHERS: {}}, cache: {blockNumber: 66559403}},
+    AaveV3Base: {configs: {OTHERS: {}}, cache: {blockNumber: 67419136}},
     AaveV3Optimism: {configs: {OTHERS: {}}, cache: {blockNumber: 160451735}},
     AaveV3Polygon: {configs: {OTHERS: {}}, cache: {blockNumber: 98531173}},
     AaveV3BNB: {configs: {OTHERS: {}}, cache: {blockNumber: 137634410}},

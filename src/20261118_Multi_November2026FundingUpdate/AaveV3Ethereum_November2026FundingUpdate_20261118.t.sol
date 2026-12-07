@@ -4,7 +4,10 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
+import {GhoEthereum} from 'aave-address-book/GhoEthereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 import {IMainnetSwapSteward} from 'src/interfaces/IMainnetSwapSteward.sol';
 
 import 'forge-std/Test.sol';
@@ -304,5 +307,20 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       proposal.INCENTIVE_BUDGET_USDT_ALLOWANCE(),
       'unexpected Incentive Budget Safe USDT allowance'
     );
+  }
+
+  function test_setBaseBridgeDestination() public {
+    IAaveGhoCcipBridge bridge = IAaveGhoCcipBridge(GhoEthereum.GHO_CCIP_BRIDGE);
+    IAaveGhoCcipBridge.RemoteChainConfig memory config = bridge.getDestinationRemoteConfig(
+      CCIPChainSelectors.BASE
+    );
+    assertEq(config.destination, new bytes(0));
+
+    executePayload(vm, address(proposal));
+
+    config = bridge.getDestinationRemoteConfig(CCIPChainSelectors.BASE);
+    assertEq(config.destination, abi.encode(proposal.BASE_BRIDGE_DESTINATION()));
+    assertEq(config.extraArgsOverride, new bytes(0));
+    assertEq(config.gasLimit, proposal.BASE_BRIDGE_GAS_LIMIT());
   }
 }

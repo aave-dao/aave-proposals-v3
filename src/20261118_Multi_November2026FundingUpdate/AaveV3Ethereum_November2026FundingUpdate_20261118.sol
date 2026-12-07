@@ -4,10 +4,13 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
+import {GhoEthereum} from 'aave-address-book/GhoEthereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IWrappedTokenGatewayV3} from 'aave-v3-origin/contracts/helpers/interfaces/IWrappedTokenGatewayV3.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
 
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 import {IMainnetSwapSteward} from 'src/interfaces/IMainnetSwapSteward.sol';
 
 /**
@@ -58,6 +61,10 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   uint256 public constant EURC_SWAP_BUDGET = 230_000e6;
   uint256 public constant SUSDE_SWAP_BUDGET = 130_000 ether;
 
+  // https://basescan.org/address/0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2
+  address public constant BASE_BRIDGE_DESTINATION = 0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2;
+  uint32 public constant BASE_BRIDGE_GAS_LIMIT = 450_000;
+
   function execute() external {
     _aaveLabsPayment();
     _bugBounty();
@@ -65,6 +72,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     _expandSwapSteward();
     _ethConsolidation();
     _allowances();
+    _setBaseBridgeDestination();
   }
 
   function _aaveLabsPayment() internal {
@@ -174,6 +182,15 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
       IERC20(AaveV3EthereumAssets.GHO_A_TOKEN),
       MiscEthereum.AHAB_SAFE,
       0
+    );
+  }
+
+  function _setBaseBridgeDestination() internal {
+    IAaveGhoCcipBridge(GhoEthereum.GHO_CCIP_BRIDGE).setDestinationChain(
+      CCIPChainSelectors.BASE,
+      abi.encode(BASE_BRIDGE_DESTINATION),
+      bytes(''),
+      BASE_BRIDGE_GAS_LIMIT
     );
   }
 

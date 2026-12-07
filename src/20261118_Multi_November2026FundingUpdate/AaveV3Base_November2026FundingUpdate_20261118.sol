@@ -2,10 +2,14 @@
 pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
+import {SafeERC20} from 'openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol';
 import {IWETH} from 'aave-v3-origin/contracts/helpers/interfaces/IWETH.sol';
 import {AaveV3Base, AaveV3BaseAssets} from 'aave-address-book/AaveV3Base.sol';
 import {MiscBase} from 'aave-address-book/MiscBase.sol';
+import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
+
+import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 
 /**
  * @title November 2026 Funding Update
@@ -14,15 +18,20 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
+  using SafeERC20 for IERC20;
+
+  // https://basescan.org/address/0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2
+  address public constant GHO_CCIP_BRIDGE = 0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2;
+
   uint256 public constant AFC_WETH_ALLOWANCE = 520 ether;
   uint256 public constant AFC_WEETH_ALLOWANCE = 20 ether;
   uint256 public constant AFC_CBETH_ALLOWANCE = 10 ether;
   uint256 public constant AFC_WSTETH_ALLOWANCE = 6 ether;
   uint256 public constant AFC_CBBTC_ALLOWANCE = 7e8;
   uint256 public constant AFC_USDC_ALLOWANCE = 560_000e6;
-  uint256 public constant AFC_GHO_ALLOWANCE = 96_000 ether;
 
   function execute() external {
+    _bridgeGho();
     _wrapEth();
 
     _approveAfc(AaveV3BaseAssets.WETH_UNDERLYING, AFC_WETH_ALLOWANCE);
@@ -31,9 +40,22 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
     _approveAfc(AaveV3BaseAssets.wstETH_UNDERLYING, AFC_WSTETH_ALLOWANCE);
     _approveAfc(AaveV3BaseAssets.cbBTC_UNDERLYING, AFC_CBBTC_ALLOWANCE);
     _approveAfc(AaveV3BaseAssets.USDC_UNDERLYING, AFC_USDC_ALLOWANCE);
-    _approveAfc(AaveV3BaseAssets.GHO_UNDERLYING, AFC_GHO_ALLOWANCE);
 
     _approveAfc(AaveV3BaseAssets.USDC_A_TOKEN, 0);
+  }
+
+  function _bridgeGho() internal {
+    IERC20 gho = IERC20(AaveV3BaseAssets.GHO_UNDERLYING);
+    IAaveGhoCcipBridge bridge = IAaveGhoCcipBridge(GHO_CCIP_BRIDGE);
+
+    uint256 balance = gho.balanceOf(address(AaveV3Base.COLLECTOR));
+    AaveV3Base.COLLECTOR.transfer(gho, address(this), balance);
+
+    uint256 fee = bridge.quoteBridge(CCIPChainSelectors.ETHEREUM, balance, address(gho));
+    uint256 amount = balance - fee;
+    gho.safeTransfer(address(bridge), fee);
+    gho.forceApprove(address(bridge), amount);
+    bridge.send(CCIPChainSelectors.ETHEREUM, amount, address(gho));
   }
 
   function _wrapEth() internal {
