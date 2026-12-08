@@ -30,7 +30,7 @@ contract AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027_Test is Protoco
   function setUp() public {
     vm.createSelectFork(vm.rpcUrl('mainnet'), 26287087);
     proposal = new AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027();
-    facilitator = IGhoDirectFacilitator(proposal.AAVE_INSTITUTIONAL_FACILITATOR());
+    facilitator = IGhoDirectFacilitator(GhoEthereum.GHO_DIRECT_FACILITATOR_AAVE_INSTITUTIONAL);
     recipient = makeAddr('recipient');
   }
 

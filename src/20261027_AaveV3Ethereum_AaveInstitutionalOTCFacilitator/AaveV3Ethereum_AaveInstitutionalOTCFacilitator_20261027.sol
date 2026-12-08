@@ -14,11 +14,6 @@ import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
  * - Discussion: https://governance.aave.com/t/arfc-aave-institutional/25692
  */
 contract AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027 is IProposalGenericExecutor {
-  // GhoDirectFacilitator, aave-dao/gho-origin
-  // https://etherscan.io/address/0x647bf6b636ED76cE44d33eebF9C86d96Dfd004E9
-  address public constant AAVE_INSTITUTIONAL_FACILITATOR =
-    0x647bf6b636ED76cE44d33eebF9C86d96Dfd004E9;
-
   string public constant AAVE_INSTITUTIONAL_FACILITATOR_NAME =
     'GhoDirectFacilitator Aave Institutional';
 
@@ -26,16 +21,18 @@ contract AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027 is IProposalGen
 
   function execute() external {
     IGhoToken(GhoEthereum.GHO_TOKEN).addFacilitator(
-      AAVE_INSTITUTIONAL_FACILITATOR,
+      GhoEthereum.GHO_DIRECT_FACILITATOR_AAVE_INSTITUTIONAL,
       AAVE_INSTITUTIONAL_FACILITATOR_NAME,
       AAVE_INSTITUTIONAL_FACILITATOR_CAPACITY
     );
 
     address[] memory facilitators = new address[](1);
-    facilitators[0] = AAVE_INSTITUTIONAL_FACILITATOR;
+    facilitators[0] = GhoEthereum.GHO_DIRECT_FACILITATOR_AAVE_INSTITUTIONAL;
     IGhoBucketSteward(GhoEthereum.GHO_BUCKET_STEWARD).setControlledFacilitator(facilitators, true);
 
-    IGhoDirectFacilitator facilitator = IGhoDirectFacilitator(AAVE_INSTITUTIONAL_FACILITATOR);
+    IGhoDirectFacilitator facilitator = IGhoDirectFacilitator(
+      GhoEthereum.GHO_DIRECT_FACILITATOR_AAVE_INSTITUTIONAL
+    );
     facilitator.grantRole(facilitator.MINTER_ROLE(), GhoEthereum.RISK_COUNCIL);
     facilitator.grantRole(facilitator.BURNER_ROLE(), GhoEthereum.RISK_COUNCIL);
   }
