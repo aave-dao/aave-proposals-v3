@@ -55,7 +55,7 @@ The parameters below follow the [LlamaRisk recommendation](https://governance.aa
 | Flashloanable            | Yes        |
 | eModes                   | -          |
 
-If LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) is already active, the payload starts the 21-day USDG onboarding period: cuts wait 21 days while the cap stays at most the listing cap.
+LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) is active on Arbitrum, so the payload starts the 21-day USDG onboarding period: cuts wait 21 days while the cap stays at most the listing cap.
 
 The configuration excludes USDG from collateral use, consistent with its listings on the other Aave instances. It sets a 10% reserve factor, matching USDC and USD₮0 on Arbitrum and USDG on X Layer and Ink.
 
