@@ -23,13 +23,6 @@ import {AaveV3Monad_November2026FundingUpdate_20261118} from './AaveV3Monad_Nove
  * forge-config: default.hardfork = "monad:MonadTen"
  */
 contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
-  event BridgeMessageInitiated(
-    bytes32 indexed messageId,
-    uint64 indexed destinationChainSelector,
-    address indexed from,
-    uint256 amount
-  );
-
   AaveV3Monad_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -67,9 +60,11 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
       balance,
       address(gho)
     );
+    assertGt(fee, 0, 'bridge fee should be paid in GHO');
+    assertGt(balance - fee, 0, 'should bridge GHO');
 
     vm.expectEmit(false, true, true, true, GhoMonad.GHO_CCIP_BRIDGE);
-    emit BridgeMessageInitiated(
+    emit IAaveGhoCcipBridge.BridgeMessageInitiated(
       bytes32(0),
       CCIPChainSelectors.ETHEREUM,
       GovernanceV3Monad.EXECUTOR_LVL_1,
@@ -89,10 +84,10 @@ contract AaveV3Monad_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
     uint256[2] memory allowances = [proposal.AFC_USDC_ALLOWANCE(), proposal.AFC_USDT0_ALLOWANCE()];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Monad.COLLECTOR), MiscMonad.AFC_SAFE),
-        allowances[i],
-        'AFC allowance should change with this payload'
+        0,
+        'AFC should have no allowance before execution'
       );
     }
 

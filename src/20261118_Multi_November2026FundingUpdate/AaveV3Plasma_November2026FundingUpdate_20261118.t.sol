@@ -21,13 +21,6 @@ import {AaveV3Plasma_November2026FundingUpdate_20261118} from './AaveV3Plasma_No
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261118_Multi_November2026FundingUpdate/AaveV3Plasma_November2026FundingUpdate_20261118.t.sol -vv
  */
 contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
-  event BridgeMessageInitiated(
-    bytes32 indexed messageId,
-    uint64 indexed destinationChainSelector,
-    address indexed from,
-    uint256 amount
-  );
-
   AaveV3Plasma_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -65,9 +58,11 @@ contract AaveV3Plasma_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
       balance,
       address(gho)
     );
+    assertGt(fee, 0, 'bridge fee should be paid in GHO');
+    assertGt(balance - fee, 0, 'should bridge GHO');
 
     vm.expectEmit(false, true, true, true, GhoPlasma.GHO_CCIP_BRIDGE);
-    emit BridgeMessageInitiated(
+    emit IAaveGhoCcipBridge.BridgeMessageInitiated(
       bytes32(0),
       CCIPChainSelectors.ETHEREUM,
       GovernanceV3Plasma.EXECUTOR_LVL_1,

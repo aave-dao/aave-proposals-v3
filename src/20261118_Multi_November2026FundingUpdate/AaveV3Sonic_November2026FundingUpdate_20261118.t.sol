@@ -57,10 +57,10 @@ contract AaveV3Sonic_November2026FundingUpdate_20261118_Test is ProtocolV3TestBa
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Sonic.COLLECTOR), MiscSonic.AFC_SAFE),
-        allowances[i],
-        'AFC allowance should change with this payload'
+        0,
+        'AFC should have no allowance before execution'
       );
     }
 

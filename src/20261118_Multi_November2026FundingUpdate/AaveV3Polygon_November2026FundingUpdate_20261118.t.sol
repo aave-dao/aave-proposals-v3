@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Polygon, AaveV3PolygonAssets} from 'aave-address-book/AaveV3Polygon.sol';
 import {MiscPolygon} from 'aave-address-book/MiscPolygon.sol';
+import {AavePolEthERC20Bridge} from 'aave-helpers/src/bridges/polygon/AavePolEthERC20Bridge.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -14,8 +15,6 @@ import {AaveV3Polygon_November2026FundingUpdate_20261118} from './AaveV3Polygon_
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261118_Multi_November2026FundingUpdate/AaveV3Polygon_November2026FundingUpdate_20261118.t.sol -vv
  */
 contract AaveV3Polygon_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
-  event Bridge(address token, uint256 amount);
-
   AaveV3Polygon_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -52,10 +51,10 @@ contract AaveV3Polygon_November2026FundingUpdate_20261118_Test is ProtocolV3Test
     uint256[2] memory allowances = [proposal.AFC_USDT0_ALLOWANCE(), proposal.AFC_USDC_ALLOWANCE()];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Polygon.COLLECTOR), MiscPolygon.AFC_SAFE),
-        allowances[i],
-        'AFC allowance should change with this payload'
+        0,
+        'AFC should have no allowance before execution'
       );
     }
 
@@ -85,7 +84,7 @@ contract AaveV3Polygon_November2026FundingUpdate_20261118_Test is ProtocolV3Test
     for (uint256 i = 0; i < tokens.length; i++) {
       assertGt(balancesBefore[i], 0, 'collector should hold assets to bridge');
       vm.expectEmit(true, true, true, true, MiscPolygon.AAVE_POL_ETH_BRIDGE);
-      emit Bridge(tokens[i], balancesBefore[i]);
+      emit AavePolEthERC20Bridge.Bridge(tokens[i], balancesBefore[i]);
     }
 
     executePayload(vm, address(proposal));

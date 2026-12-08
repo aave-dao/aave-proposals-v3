@@ -157,16 +157,16 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     IERC20 aUsdc = IERC20(AaveV3EthereumAssets.USDC_A_TOKEN);
     address[5] memory receivers = [
       proposal.OCTOBER_BUGBOUNTY_RECEIVER(),
-      proposal.BUGBOUNTY_RECEIVER_1(),
-      proposal.BUGBOUNTY_RECEIVER_2(),
-      proposal.BUGBOUNTY_RECEIVER_3(),
+      proposal.NOVEMBER_BUGBOUNTY_RECEIVER_1(),
+      proposal.NOVEMBER_BUGBOUNTY_RECEIVER_2(),
+      proposal.NOVEMBER_BUGBOUNTY_RECEIVER_3(),
       proposal.IMMUNEFI()
     ];
     uint256[5] memory amounts = [
       proposal.OCTOBER_BUGBOUNTY_AMOUNT(),
-      proposal.BUGBOUNTY_AMOUNT(),
-      proposal.BUGBOUNTY_AMOUNT(),
-      proposal.BUGBOUNTY_AMOUNT(),
+      proposal.NOVEMBER_BUGBOUNTY_AMOUNT(),
+      proposal.NOVEMBER_BUGBOUNTY_AMOUNT(),
+      proposal.NOVEMBER_BUGBOUNTY_AMOUNT(),
       proposal.BUGBOUNTY_FEE()
     ];
     uint256 totalPaid;
@@ -176,6 +176,11 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       balancesBefore[i] = usdc.balanceOf(receivers[i]);
     }
     uint256 aUsdcCollectorBefore = aUsdc.balanceOf(address(AaveV3Ethereum.COLLECTOR));
+    assertEq(
+      totalPaid,
+      proposal.BUGBOUNTY_TOTAL_AMOUNT(),
+      'total should match the sum of payments'
+    );
     assertGe(aUsdcCollectorBefore, totalPaid, 'collector should hold enough aUSDC');
 
     executePayload(vm, address(proposal));
@@ -223,7 +228,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     );
   }
 
-  function test_ethConsolidation() public {
+  function test_ethAndBtcConsolidation() public {
     address[12] memory tokens = [
       AaveV3EthereumAssets.wstETH_UNDERLYING,
       AaveV3EthereumAssets.cbETH_UNDERLYING,
@@ -252,12 +257,26 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       proposal.AHAB_RETH_ALLOWANCE(),
       proposal.AHAB_WETH_ALLOWANCE()
     ];
+    uint256[12] memory allowancesBefore = [
+      uint256(2),
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      81796484764840570125,
+      8371782453682483331,
+      18_070 ether
+    ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AHAB_SAFE),
-        allowances[i],
-        'Ahab allowance should change with this payload'
+        allowancesBefore[i],
+        'unexpected Ahab allowance before execution'
       );
     }
 

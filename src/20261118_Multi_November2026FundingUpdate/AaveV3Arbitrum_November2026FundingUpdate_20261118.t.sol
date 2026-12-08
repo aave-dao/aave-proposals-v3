@@ -6,6 +6,7 @@ import {AaveV3Arbitrum, AaveV3ArbitrumAssets} from 'aave-address-book/AaveV3Arbi
 import {GhoArbitrum} from 'aave-address-book/GhoArbitrum.sol';
 import {GovernanceV3Arbitrum} from 'aave-address-book/GovernanceV3Arbitrum.sol';
 import {MiscArbitrum} from 'aave-address-book/MiscArbitrum.sol';
+import {IAaveArbEthERC20Bridge} from 'aave-helpers/src/bridges/arbitrum/IAaveArbEthERC20Bridge.sol';
 import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
 
@@ -19,14 +20,6 @@ import {AaveV3Arbitrum_November2026FundingUpdate_20261118} from './AaveV3Arbitru
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261118_Multi_November2026FundingUpdate/AaveV3Arbitrum_November2026FundingUpdate_20261118.t.sol -vv
  */
 contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
-  event Bridge(address indexed token, uint256 amount);
-  event BridgeMessageInitiated(
-    bytes32 indexed messageId,
-    uint64 indexed destinationChainSelector,
-    address indexed from,
-    uint256 amount
-  );
-
   AaveV3Arbitrum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -66,10 +59,10 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     uint256[2] memory allowances = [proposal.AFC_USDC_ALLOWANCE(), proposal.AFC_USDT0_ALLOWANCE()];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Arbitrum.COLLECTOR), MiscArbitrum.AFC_SAFE),
-        allowances[i],
-        'AFC allowance should change with this payload'
+        0,
+        'AFC should have no allowance before execution'
       );
     }
 
@@ -93,9 +86,11 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
       balance,
       address(gho)
     );
+    assertGt(fee, 0, 'bridge fee should be paid in GHO');
+    assertGt(balance - fee, 0, 'should bridge GHO');
 
     vm.expectEmit(false, true, true, true, GhoArbitrum.GHO_CCIP_BRIDGE);
-    emit BridgeMessageInitiated(
+    emit IAaveGhoCcipBridge.BridgeMessageInitiated(
       bytes32(0),
       CCIPChainSelectors.ETHEREUM,
       GovernanceV3Arbitrum.EXECUTOR_LVL_1,
@@ -124,7 +119,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
 
     for (uint256 i = 0; i < tokens.length; i++) {
       vm.expectEmit(true, true, true, true, MiscArbitrum.AAVE_ARB_ETH_BRIDGE);
-      emit Bridge(tokens[i], balancesBefore[i]);
+      emit IAaveArbEthERC20Bridge.Bridge(tokens[i], balancesBefore[i]);
     }
 
     executePayload(vm, address(proposal));

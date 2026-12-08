@@ -57,10 +57,10 @@ contract AaveV3Mantle_November2026FundingUpdate_20261118_Test is ProtocolV3TestB
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Mantle.COLLECTOR), MiscMantle.AFC_SAFE),
-        allowances[i],
-        'AFC allowance should change with this payload'
+        0,
+        'AFC should have no allowance before execution'
       );
     }
 

@@ -67,10 +67,10 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), proposal.AAVE_LABS()),
-        allowances[i],
-        'Aave Labs allowance should change with this payload'
+        0,
+        'Aave Labs should have no allowance before execution'
       );
     }
 

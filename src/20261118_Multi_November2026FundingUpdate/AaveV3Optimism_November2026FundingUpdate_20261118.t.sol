@@ -5,6 +5,8 @@ import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Optimism, AaveV3OptimismAssets} from 'aave-address-book/AaveV3Optimism.sol';
 import {MiscOptimism} from 'aave-address-book/MiscOptimism.sol';
 
+import {IAaveOpEthERC20BridgeOld} from 'src/interfaces/IAaveOpEthERC20BridgeOld.sol';
+
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Optimism_November2026FundingUpdate_20261118} from './AaveV3Optimism_November2026FundingUpdate_20261118.sol';
@@ -14,8 +16,6 @@ import {AaveV3Optimism_November2026FundingUpdate_20261118} from './AaveV3Optimis
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261118_Multi_November2026FundingUpdate/AaveV3Optimism_November2026FundingUpdate_20261118.t.sol -vv
  */
 contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3TestBase {
-  event Bridge(address indexed token, uint256 amount);
-
   AaveV3Optimism_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
@@ -59,10 +59,10 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     ];
 
     for (uint256 i = 0; i < tokens.length; i++) {
-      assertNotEq(
+      assertEq(
         IERC20(tokens[i]).allowance(address(AaveV3Optimism.COLLECTOR), MiscOptimism.AFC_SAFE),
-        allowances[i],
-        'AFC allowance should change with this payload'
+        0,
+        'AFC should have no allowance before execution'
       );
     }
 
@@ -91,7 +91,7 @@ contract AaveV3Optimism_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     for (uint256 i = 0; i < tokens.length; i++) {
       assertGt(balancesBefore[i], 0, 'collector should hold assets to bridge');
       vm.expectEmit(true, true, true, true, MiscOptimism.AAVE_OPT_ETH_BRIDGE);
-      emit Bridge(tokens[i], balancesBefore[i]);
+      emit IAaveOpEthERC20BridgeOld.Bridge(tokens[i], balancesBefore[i]);
     }
 
     executePayload(vm, address(proposal));

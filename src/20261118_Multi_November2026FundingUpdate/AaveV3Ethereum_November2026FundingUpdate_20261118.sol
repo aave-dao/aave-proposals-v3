@@ -25,18 +25,22 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   uint256 public constant OCTOBER_BUGBOUNTY_AMOUNT = 5_000e6;
 
   // https://etherscan.io/address/0x0DDE46b923eB74F1860727914f179e82b9eE47B9
-  address public constant BUGBOUNTY_RECEIVER_1 = 0x0DDE46b923eB74F1860727914f179e82b9eE47B9;
+  address public constant NOVEMBER_BUGBOUNTY_RECEIVER_1 =
+    0x0DDE46b923eB74F1860727914f179e82b9eE47B9;
 
   // https://etherscan.io/address/0x4992C8A2D62E72fc1aB81435dE39097491E6FD8F
-  address public constant BUGBOUNTY_RECEIVER_2 = 0x4992C8A2D62E72fc1aB81435dE39097491E6FD8F;
+  address public constant NOVEMBER_BUGBOUNTY_RECEIVER_2 =
+    0x4992C8A2D62E72fc1aB81435dE39097491E6FD8F;
 
   // https://etherscan.io/address/0xD766faAde3914974B49a5D971Bb5871881d7Afa7
-  address public constant BUGBOUNTY_RECEIVER_3 = 0xD766faAde3914974B49a5D971Bb5871881d7Afa7;
+  address public constant NOVEMBER_BUGBOUNTY_RECEIVER_3 =
+    0xD766faAde3914974B49a5D971Bb5871881d7Afa7;
 
   // https://etherscan.io/address/0x7119f398b6C06095c6E8964C1f58e7C1BAa79E18
   address public constant IMMUNEFI = 0x7119f398b6C06095c6E8964C1f58e7C1BAa79E18;
-  uint256 public constant BUGBOUNTY_AMOUNT = 1_000e6;
+  uint256 public constant NOVEMBER_BUGBOUNTY_AMOUNT = 1_000e6;
   uint256 public constant BUGBOUNTY_FEE = 800e6;
+  uint256 public constant BUGBOUNTY_TOTAL_AMOUNT = 8_800e6;
 
   // https://etherscan.io/address/0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2
   address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
@@ -75,7 +79,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     _bugBounty();
     _depositEth();
     _expandSwapSteward();
-    _ethConsolidation();
+    _ethAndBtcConsolidation();
     _allowances();
     _setBaseBridgeDestination();
   }
@@ -94,19 +98,22 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   }
 
   function _bugBounty() internal {
-    uint256 totalAmount = OCTOBER_BUGBOUNTY_AMOUNT + 3 * BUGBOUNTY_AMOUNT + BUGBOUNTY_FEE;
     AaveV3Ethereum.COLLECTOR.transfer(
       IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
       address(this),
-      totalAmount
+      BUGBOUNTY_TOTAL_AMOUNT
     );
-    AaveV3Ethereum.POOL.withdraw(AaveV3EthereumAssets.USDC_UNDERLYING, totalAmount, address(this));
+    AaveV3Ethereum.POOL.withdraw(
+      AaveV3EthereumAssets.USDC_UNDERLYING,
+      BUGBOUNTY_TOTAL_AMOUNT,
+      address(this)
+    );
 
     IERC20 usdc = IERC20(AaveV3EthereumAssets.USDC_UNDERLYING);
     usdc.transfer(OCTOBER_BUGBOUNTY_RECEIVER, OCTOBER_BUGBOUNTY_AMOUNT);
-    usdc.transfer(BUGBOUNTY_RECEIVER_1, BUGBOUNTY_AMOUNT);
-    usdc.transfer(BUGBOUNTY_RECEIVER_2, BUGBOUNTY_AMOUNT);
-    usdc.transfer(BUGBOUNTY_RECEIVER_3, BUGBOUNTY_AMOUNT);
+    usdc.transfer(NOVEMBER_BUGBOUNTY_RECEIVER_1, NOVEMBER_BUGBOUNTY_AMOUNT);
+    usdc.transfer(NOVEMBER_BUGBOUNTY_RECEIVER_2, NOVEMBER_BUGBOUNTY_AMOUNT);
+    usdc.transfer(NOVEMBER_BUGBOUNTY_RECEIVER_3, NOVEMBER_BUGBOUNTY_AMOUNT);
     usdc.transfer(IMMUNEFI, BUGBOUNTY_FEE);
   }
 
@@ -154,7 +161,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     steward.increaseTokenBudget(token, budget);
   }
 
-  function _ethConsolidation() internal {
+  function _ethAndBtcConsolidation() internal {
     _approveAhab(AaveV3EthereumAssets.wstETH_UNDERLYING, AHAB_WSTETH_ALLOWANCE);
     _approveAhab(AaveV3EthereumAssets.cbETH_UNDERLYING, AHAB_CBETH_ALLOWANCE);
     _approveAhab(AaveV3EthereumAssets.osETH_UNDERLYING, AHAB_OSETH_ALLOWANCE);
@@ -172,11 +179,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   }
 
   function _allowances() internal {
-    AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.USDC_UNDERLYING),
-      MiscEthereum.AHAB_SAFE,
-      AHAB_USDC_ALLOWANCE
-    );
+    _approveAhab(AaveV3EthereumAssets.USDC_UNDERLYING, AHAB_USDC_ALLOWANCE);
     AaveV3Ethereum.COLLECTOR.approve(
       IERC20(AaveV3EthereumAssets.USDT_UNDERLYING),
       MiscEthereum.BUDGET_INCENTIVE_SAFE,
@@ -189,11 +192,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
       V4_AUDIT_GHO_ALLOWANCE
     );
 
-    AaveV3Ethereum.COLLECTOR.approve(
-      IERC20(AaveV3EthereumAssets.GHO_A_TOKEN),
-      MiscEthereum.AHAB_SAFE,
-      0
-    );
+    _approveAhab(AaveV3EthereumAssets.GHO_A_TOKEN, 0);
   }
 
   function _setBaseBridgeDestination() internal {
