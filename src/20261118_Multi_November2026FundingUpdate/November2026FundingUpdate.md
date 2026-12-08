@@ -152,7 +152,7 @@ Create the following Allowances for Ahab to consolidate the Collector's ETH and 
 | tBTC   | 3      | `0x18084fbA666a33d37592fA2633fD49a74DD93a88` |
 | LBTC   | 0.5    | `0x8236a87084f8B84306f72007F36F2618A5634494` |
 | eBTC   | 0.1    | `0x657e8C867D8B37dCC18fA4Caead9C45EB088C642` |
-| WBTC   | 35     | `0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599` |
+| WBTC   | 45     | `0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599` |
 | cbBTC  | 10     | `0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf` |
 
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`

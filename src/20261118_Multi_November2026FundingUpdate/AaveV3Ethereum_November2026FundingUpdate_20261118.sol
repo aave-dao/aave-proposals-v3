@@ -47,7 +47,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   uint256 public constant AHAB_CBETH_ALLOWANCE = 15 ether;
   uint256 public constant AHAB_OSETH_ALLOWANCE = 10 ether;
   uint256 public constant AHAB_ETHX_ALLOWANCE = 10 ether;
-  uint256 public constant AHAB_WBTC_ALLOWANCE = 35e8;
+  uint256 public constant AHAB_WBTC_ALLOWANCE = 45e8;
   uint256 public constant AHAB_CBBTC_ALLOWANCE = 10e8;
   uint256 public constant AHAB_TBTC_ALLOWANCE = 3 ether;
   uint256 public constant AHAB_LBTC_ALLOWANCE = 0.5e8;
