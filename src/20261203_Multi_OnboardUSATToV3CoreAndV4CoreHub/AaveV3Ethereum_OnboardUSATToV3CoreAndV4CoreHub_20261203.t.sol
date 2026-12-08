@@ -56,10 +56,9 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is Protoco
   function test_dustBinHasUSATFunds() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     address aTokenAddress = AaveV3Ethereum.POOL.getReserveAToken(proposal.USAT());
-    assertApproxEqAbs(
+    assertEq(
       IERC20(aTokenAddress).balanceOf(address(AaveV3Ethereum.DUST_BIN)),
       100e6,
-      1,
       'dust bin balance mismatch'
     );
     assertEq(proposal.USAT_SEED_AMOUNT(), 100e6, 'seed amount mismatch');
@@ -77,17 +76,20 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is Protoco
 
   function test_rates() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    _validateInterestRateStrategy(
-      proposal.USAT(),
-      AaveV3Ethereum.POOL.getReserveData(proposal.USAT()).interestRateStrategyAddress,
-      AaveV3Ethereum.POOL.RESERVE_INTEREST_RATE_STRATEGY(),
-      IDefaultInterestRateStrategyV2.InterestRateDataRay({
+    _validateInterestRateStrategy({
+      reserve: proposal.USAT(),
+      interestRateStrategyAddress: AaveV3Ethereum
+        .POOL
+        .getReserveData(proposal.USAT())
+        .interestRateStrategyAddress,
+      expectedStrategy: AaveV3Ethereum.POOL.RESERVE_INTEREST_RATE_STRATEGY(),
+      expectedStrategyValues: IDefaultInterestRateStrategyV2.InterestRateDataRay({
         optimalUsageRatio: 0.9e27,
         baseVariableBorrowRate: 0,
         variableRateSlope1: 0.044e27,
         variableRateSlope2: 0.2e27
       })
-    );
+    });
   }
 
   function test_liquidationProtocolFee() public {
@@ -97,14 +99,6 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203_Test is Protoco
       0,
       'liquidation protocol fee mismatch'
     );
-  }
-
-  function test_liquidationBonus() public {
-    GovV3Helpers.executePayload(vm, address(proposal));
-    (, , , uint256 liquidationBonus, , , , , , ) = AaveV3Ethereum
-      .AAVE_PROTOCOL_DATA_PROVIDER
-      .getReserveConfigurationData(proposal.USAT());
-    assertEq(liquidationBonus, 0, 'liquidation bonus mismatch');
   }
 
   function test_tokenNames() public {

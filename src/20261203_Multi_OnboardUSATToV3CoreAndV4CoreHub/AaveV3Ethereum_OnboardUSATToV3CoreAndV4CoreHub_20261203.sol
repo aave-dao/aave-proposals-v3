@@ -23,16 +23,6 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 is AaveV3Payloa
   // https://etherscan.io/address/0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90
   address public constant USAT_PRICE_FEED = 0xD9428a9151946F7CCbDBb2Cb7809955373aDDa90;
 
-  function _postExecute() internal override {
-    IERC20(USAT).forceApprove(address(AaveV3Ethereum.POOL), USAT_SEED_AMOUNT);
-    AaveV3Ethereum.POOL.supply({
-      asset: USAT,
-      amount: USAT_SEED_AMOUNT,
-      onBehalfOf: AaveV3Ethereum.DUST_BIN,
-      referralCode: 0
-    });
-  }
-
   function newListings() public pure override returns (IAaveV3ConfigEngine.Listing[] memory) {
     IAaveV3ConfigEngine.Listing[] memory listings = new IAaveV3ConfigEngine.Listing[](1);
 
@@ -58,5 +48,15 @@ contract AaveV3Ethereum_OnboardUSATToV3CoreAndV4CoreHub_20261203 is AaveV3Payloa
     });
 
     return listings;
+  }
+
+  function _postExecute() internal override {
+    IERC20(USAT).forceApprove(address(AaveV3Ethereum.POOL), USAT_SEED_AMOUNT);
+    AaveV3Ethereum.POOL.supply({
+      asset: USAT,
+      amount: USAT_SEED_AMOUNT,
+      onBehalfOf: AaveV3Ethereum.DUST_BIN,
+      referralCode: 0
+    });
   }
 }
