@@ -3,7 +3,9 @@ pragma solidity ^0.8.0;
 
 import {console2} from 'forge-std/console2.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
+import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
 import {EthereumScript} from 'solidity-utils/contracts/utils/ScriptUtils.sol';
+import {AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208} from './AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208.sol';
 import {AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208} from './AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.sol';
 
 /**
@@ -13,16 +15,17 @@ import {AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208} from './AaveV3Ethe
  */
 contract DeployEthereum is EthereumScript {
   function run() external broadcast {
+    address trialPayload = GovV3Helpers.deployDeterministic(
+      type(AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208).creationCode
+    );
     address payload = GovV3Helpers.deployDeterministic(
       type(AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208).creationCode
     );
 
-    console2.log('Recovery Guardian Safe transaction (operation: 1, DELEGATECALL)');
-    console2.log('to:', payload);
-    console2.log('value: 0');
+    console2.log('Recovery Guardian Safe transactions (value: 0, operation: 1, DELEGATECALL)');
+    console2.log('1. trial coverage to:', trialPayload);
+    console2.log('2. full coverage to:', payload);
     console2.log('data:');
-    console2.logBytes(
-      abi.encodeCall(AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.execute, ())
-    );
+    console2.logBytes(abi.encodeCall(IProposalGenericExecutor.execute, ()));
   }
 }

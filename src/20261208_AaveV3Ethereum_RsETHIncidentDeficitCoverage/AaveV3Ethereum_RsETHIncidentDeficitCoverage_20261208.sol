@@ -9,11 +9,12 @@ import {UmbrellaEthereum} from 'aave-address-book/UmbrellaEthereum.sol';
 /**
  * @title rsETH Incident: WETH Deficit Coverage on Aave V3 Ethereum Core
  * @author Aave Labs
- * @notice Covers the WETH deficit created by the rsETH attacker liquidations on Aave V3 Ethereum
- * Core through Umbrella, restores the pre-incident WETH deficit offset and gives up the Umbrella
- * roles held by the Recovery Guardian.
+ * @notice Covers the remaining WETH deficit created by the rsETH attacker liquidations on Aave V3
+ * Ethereum Core through Umbrella, restores the pre-incident WETH deficit offset and gives up the
+ * Umbrella roles held by the Recovery Guardian.
  * - Discussion: https://governance.aave.com/t/rseth-incident-report-april-20-2026/24580
- * - To be executed by the Recovery Guardian Safe through a delegatecall
+ * - To be executed by the Recovery Guardian Safe through a delegatecall, after
+ * AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208
  * @dev The payload runs in the Recovery Guardian Safe context, so it must stay stateless: it only
  * reads constants and never writes to storage.
  */
