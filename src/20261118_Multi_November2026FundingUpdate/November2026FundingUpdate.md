@@ -268,7 +268,7 @@ Amount: All ETH held on Collector at the time of Execution
 
 Bridge the following asset to the Ethereum Collector via the Aave GHO CCIP bridge `0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2`. The bridge fee is paid in GHO.
 
-Note: the Ethereum bridge only accepts messages from Base once the Base destination is set (see Ethereum, Base GHO CCIP Bridge). The Ethereum payload must execute before the Base payload, or within 10 minutes of it, and execution is to be monitored.
+Note: the Ethereum bridge only accepts messages from Base once the Base destination is set (see Ethereum, Base GHO CCIP Bridge). The Ethereum payload must execute before the Base payload, or within 10 minutes of it, and execution is to be monitored. If this is not respected, the message will fail and the bridged GHO will remain on the Ethereum bridge until its owner, the Ethereum Executor, recovers it to the Collector via `recoverFailedMessageTokens`.
 
 | Token | Amount           | Address                                      |
 | ----- | ---------------- | -------------------------------------------- |
