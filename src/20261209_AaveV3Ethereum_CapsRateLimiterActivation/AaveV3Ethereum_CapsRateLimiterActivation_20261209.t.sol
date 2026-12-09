@@ -33,9 +33,8 @@ interface IRiskOracleSetup {
  * @dev Test for AaveV3Ethereum_CapsRateLimiterActivation_20261209
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol -vv
  *
- * DRAFT: the payload's risk parameters are 0 placeholders pending R&D, so it cannot execute yet. Every test that
- * executes it is skipped until they are set (`whenParametersSet`). The tests that only read the deployed contracts
- * run now.
+ * DRAFT: the payload's risk parameters and the forwarder address are `TODO` placeholders pending R&D, so the payload
+ * and this test do not compile until they are set.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3TestBase {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -48,12 +47,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   ICapsBorrowForwarder internal constant FORWARDER =
     ICapsBorrowForwarder(EthereumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
   /// @dev The forwarder's launch limits, as described in the AIP. TODO(R&D): Arbitrum uses 12 and 36 hours.
-  uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 0;
-  uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 0;
-
-  /// @dev TODO: flip once the deployer EOA has handed the caps RiskOracle to the admin Safe. At block 26,594,313
-  ///      it is still owned by the deployer, with no update type and no authorized sender.
-  bool internal constant RISK_ORACLE_HANDED_OVER = false;
+  uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = TODO;
+  uint256 internal constant FORWARDER_MIN_RAISE_DELAY = TODO;
 
   /// @dev Test borrower: WBTC collateral and a WETH borrow well inside one buffer.
   uint256 internal constant COLLATERAL_AMOUNT = 200e8;
@@ -80,28 +75,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     cutAgentId = startCount + 1;
   }
 
-  /// @dev TODO: drop once R&D has set the parameters. Skips every test that executes the payload while a
-  ///      placeholder is still 0 or the forwarder is not deployed.
-  modifier whenParametersSet() {
-    vm.skip(!_parametersSet(), 'TODO: risk parameters and forwarder address pending R&D');
-    _;
-  }
-
-  function _parametersSet() internal view returns (bool) {
-    return
-      proposal.EXPIRATION_PERIOD() != 0 &&
-      proposal.RAISE_DELAY() != 0 &&
-      proposal.ALPHA_BPS() != 0 &&
-      proposal.CUT_BAND_BPS() != 0 &&
-      proposal.ALPHA_BPS_LIMIT() != 0 &&
-      proposal.CUT_BAND_BPS_LIMIT() != 0 &&
-      proposal.MAX_INCREASE_BPS() != 0 &&
-      proposal.COOLDOWN() != 0 &&
-      address(FORWARDER) != address(0);
-  }
-
   /// forge-config: default.isolate = true
-  function test_defaultProposalExecution() public whenParametersSet {
+  function test_defaultProposalExecution() public {
     defaultTest(
       'AaveV3Ethereum_CapsRateLimiterActivation_20261209',
       AaveV3Ethereum.POOL,
@@ -110,7 +85,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   }
 
   /// @dev The payload registers agents and lists reserves in the module; no reserve configuration moves.
-  function test_reserveConfigChanges() public whenParametersSet {
+  function test_reserveConfigChanges() public {
     ReserveConfig[] memory allConfigsBefore = createConfigurationSnapshot(
       'preAaveV3Ethereum_CapsRateLimiterActivation_20261209',
       AaveV3Ethereum.POOL
@@ -174,9 +149,9 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   }
 
   /// @dev The operator setup that has to happen before the AIP: the admin Safe owns the RiskOracle, which knows
-  ///      the update type and accepts the Router.
-  function test_riskOracleHandedOver() public {
-    vm.skip(!RISK_ORACLE_HANDED_OVER, 'TODO: RiskOracle still owned by the deployer EOA');
+  ///      the update type and accepts the Router. TODO: fails until the deployer EOA hands the RiskOracle over (at
+  ///      block 26,594,313 it still owns it, with no update type and no authorized sender).
+  function test_riskOracleHandedOver() public view {
     assertEq(
       IOwnable(RISK_ORACLE).owner(),
       MiscEthereum.LLAMARISK_RISK_ORACLE_ADMIN_SAFE,
@@ -188,9 +163,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertEq(types[0], proposal.UPDATE_TYPE(), 'update type');
   }
 
-  /// @dev TODO: runs once the forwarder is deployed and its address set in EthereumLlamaGuardCaps.
-  function test_borrowForwarderPredeployedAndWired() public {
-    vm.skip(address(FORWARDER) == address(0), 'TODO: CapsBorrowForwarder not deployed on Ethereum');
+  function test_borrowForwarderPredeployedAndWired() public view {
     assertGt(address(FORWARDER).code.length, 0, 'no forwarder');
     assertEq(IOwnable(address(FORWARDER)).owner(), GovernanceV3Ethereum.EXECUTOR_LVL_1);
     assertEq(FORWARDER.POOL(), address(AaveV3Ethereum.POOL), 'forwarder POOL');
@@ -204,7 +177,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertEq(FORWARDER.minRaiseDelay(), FORWARDER_MIN_RAISE_DELAY, 'forwarder minRaiseDelay');
   }
 
-  function test_agentsRegisteredAndRiskAdminGranted() public whenParametersSet {
+  function test_agentsRegisteredAndRiskAdminGranted() public {
     uint256 countBefore = HUB.getAgentCount();
 
     executePayload(vm, address(proposal));
@@ -230,7 +203,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   }
 
   /// @dev The module's agents, borrow bounds and every listed entry after execution.
-  function test_rangeValidationModuleConfigured() public whenParametersSet {
+  function test_rangeValidationModuleConfigured() public {
     Entry[] memory entries = _entries();
     // The hard maximum of a listed reserve is its borrow cap at execution.
     for (uint256 i; i < entries.length; ++i) {
@@ -269,14 +242,19 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertEq(key.onboardingUntil, 0, string.concat(symbol, ' onboarding'));
     }
 
-    // Every reserve is listed. TODO(R&D): if GHO or the supply-cap-of-1 reserves are left out, drop them from
-    // _entries() and assert they have no entry here instead.
-    assertEq(AaveV3Ethereum.POOL.getReservesList().length, entries.length, 'reserve count');
+    // Every reserve but GHO is listed. TODO(R&D): if supply-cap-of-1 reserves are left out too, drop them from
+    // _entries() and check them below like GHO.
+    assertEq(AaveV3Ethereum.POOL.getReservesList().length, entries.length + 1, 'reserve count');
+    assertEq(
+      rvm.getKeyState(AaveV3EthereumAssets.GHO_UNDERLYING, IRvm.CapKind.BORROW).maxCap,
+      0,
+      'GHO is listed'
+    );
   }
 
   /// @dev If another registration takes id 7 first, the payload must fail rather than wire the
   ///      module to the wrong agents.
-  function test_revertIfAgentIdTaken() public whenParametersSet {
+  function test_revertIfAgentIdTaken() public {
     address[] memory none = new address[](0);
     string memory updateType = proposal.UPDATE_TYPE();
     vm.prank(GovernanceV3Ethereum.EXECUTOR_LVL_1);
@@ -307,7 +285,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
   /// @dev Current caps sit above debt plus one buffer, so cuts are due right after execution. The
   ///      Router can apply them; any other caller is skipped.
-  function test_e2eCutThroughRouter() public whenParametersSet {
+  function test_e2eCutThroughRouter() public {
     executePayload(vm, address(proposal));
 
     uint256[] memory ids = new uint256[](1);
@@ -336,7 +314,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
   /// @dev After a cut and a borrow, a raise one token above debt plus one buffer is refused and a raise to exactly
   ///      debt plus one buffer goes through. Both stay under maxCap, so only the buffer rule decides.
-  function test_raiseAboveTheRuleIsRefused() public whenParametersSet {
+  function test_raiseAboveTheRuleIsRefused() public {
     executePayload(vm, address(proposal));
     _executeDueCuts();
     _setUpRiskOracle();
@@ -368,7 +346,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
   /// @dev The Risk Council raises the WETH cap and borrows for a delegating borrower in one call. The new cap
   ///      stays within the hard maximum and the forwarder keeps nothing.
-  function test_forwarderRaiseCapAndBorrow() public whenParametersSet {
+  function test_forwarderRaiseCapAndBorrow() public {
     executePayload(vm, address(proposal));
     _executeDueCuts();
 
@@ -405,11 +383,11 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertLe(capAfter, key.maxCap, 'cap above the hard maximum');
   }
 
-  /// @dev Every Core reserve, in getReservesList order: borrowable today first, then the rest.
+  /// @dev Every Core reserve but GHO, in getReservesList order: borrowable today first, then the rest.
   ///      TODO(R&D): keep in step with the payload's exclusions.
   function _entries() internal view returns (Entry[] memory entries) {
     AaveV3Ethereum_CapsRateLimiterActivation_20261209 p = proposal;
-    entries = new Entry[](68);
+    entries = new Entry[](67);
     entries[0] = Entry(AaveV3EthereumAssets.WETH_UNDERLYING, 0, p.WETH_MAX_HEADROOM());
     entries[1] = Entry(AaveV3EthereumAssets.wstETH_UNDERLYING, 0, p.WSTETH_MAX_HEADROOM());
     entries[2] = Entry(AaveV3EthereumAssets.WBTC_UNDERLYING, 0, p.WBTC_MAX_HEADROOM());
@@ -417,139 +395,138 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     entries[4] = Entry(AaveV3EthereumAssets.DAI_UNDERLYING, 0, p.DAI_MAX_HEADROOM());
     entries[5] = Entry(AaveV3EthereumAssets.LINK_UNDERLYING, 0, p.LINK_MAX_HEADROOM());
     entries[6] = Entry(AaveV3EthereumAssets.USDT_UNDERLYING, 0, p.USDT_MAX_HEADROOM());
-    entries[7] = Entry(AaveV3EthereumAssets.GHO_UNDERLYING, 0, p.GHO_MAX_HEADROOM());
-    entries[8] = Entry(AaveV3EthereumAssets.PYUSD_UNDERLYING, 0, p.PYUSD_MAX_HEADROOM());
-    entries[9] = Entry(AaveV3EthereumAssets.USDe_UNDERLYING, 0, p.USDE_MAX_HEADROOM());
-    entries[10] = Entry(AaveV3EthereumAssets.cbBTC_UNDERLYING, 0, p.CBBTC_MAX_HEADROOM());
-    entries[11] = Entry(AaveV3EthereumAssets.USDS_UNDERLYING, 0, p.USDS_MAX_HEADROOM());
-    entries[12] = Entry(AaveV3EthereumAssets.RLUSD_UNDERLYING, 0, p.RLUSD_MAX_HEADROOM());
-    entries[13] = Entry(AaveV3EthereumAssets.USDtb_UNDERLYING, 0, p.USDTB_MAX_HEADROOM());
-    entries[14] = Entry(AaveV3EthereumAssets.EURC_UNDERLYING, 0, p.EURC_MAX_HEADROOM());
-    entries[15] = Entry(AaveV3EthereumAssets.USDG_UNDERLYING, 0, p.USDG_MAX_HEADROOM());
-    entries[16] = Entry(AaveV3EthereumAssets.cirBTC_UNDERLYING, 0, p.CIRBTC_MAX_HEADROOM());
-    entries[17] = Entry(
+    entries[7] = Entry(AaveV3EthereumAssets.PYUSD_UNDERLYING, 0, p.PYUSD_MAX_HEADROOM());
+    entries[8] = Entry(AaveV3EthereumAssets.USDe_UNDERLYING, 0, p.USDE_MAX_HEADROOM());
+    entries[9] = Entry(AaveV3EthereumAssets.cbBTC_UNDERLYING, 0, p.CBBTC_MAX_HEADROOM());
+    entries[10] = Entry(AaveV3EthereumAssets.USDS_UNDERLYING, 0, p.USDS_MAX_HEADROOM());
+    entries[11] = Entry(AaveV3EthereumAssets.RLUSD_UNDERLYING, 0, p.RLUSD_MAX_HEADROOM());
+    entries[12] = Entry(AaveV3EthereumAssets.USDtb_UNDERLYING, 0, p.USDTB_MAX_HEADROOM());
+    entries[13] = Entry(AaveV3EthereumAssets.EURC_UNDERLYING, 0, p.EURC_MAX_HEADROOM());
+    entries[14] = Entry(AaveV3EthereumAssets.USDG_UNDERLYING, 0, p.USDG_MAX_HEADROOM());
+    entries[15] = Entry(AaveV3EthereumAssets.cirBTC_UNDERLYING, 0, p.CIRBTC_MAX_HEADROOM());
+    entries[16] = Entry(
       AaveV3EthereumAssets.AAVE_UNDERLYING,
       p.AAVE_MAX_CAP(),
       p.AAVE_MAX_HEADROOM()
     );
-    entries[18] = Entry(AaveV3EthereumAssets.cbETH_UNDERLYING, 0, p.CBETH_MAX_HEADROOM());
-    entries[19] = Entry(AaveV3EthereumAssets.rETH_UNDERLYING, 0, p.RETH_MAX_HEADROOM());
-    entries[20] = Entry(AaveV3EthereumAssets.LUSD_UNDERLYING, 0, p.LUSD_MAX_HEADROOM());
-    entries[21] = Entry(AaveV3EthereumAssets.CRV_UNDERLYING, 0, p.CRV_MAX_HEADROOM());
-    entries[22] = Entry(AaveV3EthereumAssets.MKR_UNDERLYING, 0, p.MKR_MAX_HEADROOM());
-    entries[23] = Entry(AaveV3EthereumAssets.SNX_UNDERLYING, 0, p.SNX_MAX_HEADROOM());
-    entries[24] = Entry(AaveV3EthereumAssets.BAL_UNDERLYING, 0, p.BAL_MAX_HEADROOM());
-    entries[25] = Entry(AaveV3EthereumAssets.UNI_UNDERLYING, 0, p.UNI_MAX_HEADROOM());
-    entries[26] = Entry(AaveV3EthereumAssets.LDO_UNDERLYING, 0, p.LDO_MAX_HEADROOM());
-    entries[27] = Entry(AaveV3EthereumAssets.ENS_UNDERLYING, 0, p.ENS_MAX_HEADROOM());
-    entries[28] = Entry(AaveV3EthereumAssets.ONE_INCH_UNDERLYING, 0, p.ONE_INCH_MAX_HEADROOM());
-    entries[29] = Entry(AaveV3EthereumAssets.FRAX_UNDERLYING, 0, p.FRAX_MAX_HEADROOM());
-    entries[30] = Entry(AaveV3EthereumAssets.RPL_UNDERLYING, 0, p.RPL_MAX_HEADROOM());
-    entries[31] = Entry(AaveV3EthereumAssets.sDAI_UNDERLYING, 0, p.SDAI_MAX_HEADROOM());
-    entries[32] = Entry(AaveV3EthereumAssets.STG_UNDERLYING, 0, p.STG_MAX_HEADROOM());
-    entries[33] = Entry(AaveV3EthereumAssets.KNC_UNDERLYING, 0, p.KNC_MAX_HEADROOM());
-    entries[34] = Entry(AaveV3EthereumAssets.FXS_UNDERLYING, 0, p.FXS_MAX_HEADROOM());
-    entries[35] = Entry(AaveV3EthereumAssets.crvUSD_UNDERLYING, 0, p.CRVUSD_MAX_HEADROOM());
-    entries[36] = Entry(AaveV3EthereumAssets.weETH_UNDERLYING, 0, p.WEETH_MAX_HEADROOM());
-    entries[37] = Entry(AaveV3EthereumAssets.osETH_UNDERLYING, 0, p.OSETH_MAX_HEADROOM());
-    entries[38] = Entry(AaveV3EthereumAssets.ETHx_UNDERLYING, 0, p.ETHX_MAX_HEADROOM());
-    entries[39] = Entry(
+    entries[17] = Entry(AaveV3EthereumAssets.cbETH_UNDERLYING, 0, p.CBETH_MAX_HEADROOM());
+    entries[18] = Entry(AaveV3EthereumAssets.rETH_UNDERLYING, 0, p.RETH_MAX_HEADROOM());
+    entries[19] = Entry(AaveV3EthereumAssets.LUSD_UNDERLYING, 0, p.LUSD_MAX_HEADROOM());
+    entries[20] = Entry(AaveV3EthereumAssets.CRV_UNDERLYING, 0, p.CRV_MAX_HEADROOM());
+    entries[21] = Entry(AaveV3EthereumAssets.MKR_UNDERLYING, 0, p.MKR_MAX_HEADROOM());
+    entries[22] = Entry(AaveV3EthereumAssets.SNX_UNDERLYING, 0, p.SNX_MAX_HEADROOM());
+    entries[23] = Entry(AaveV3EthereumAssets.BAL_UNDERLYING, 0, p.BAL_MAX_HEADROOM());
+    entries[24] = Entry(AaveV3EthereumAssets.UNI_UNDERLYING, 0, p.UNI_MAX_HEADROOM());
+    entries[25] = Entry(AaveV3EthereumAssets.LDO_UNDERLYING, 0, p.LDO_MAX_HEADROOM());
+    entries[26] = Entry(AaveV3EthereumAssets.ENS_UNDERLYING, 0, p.ENS_MAX_HEADROOM());
+    entries[27] = Entry(AaveV3EthereumAssets.ONE_INCH_UNDERLYING, 0, p.ONE_INCH_MAX_HEADROOM());
+    entries[28] = Entry(AaveV3EthereumAssets.FRAX_UNDERLYING, 0, p.FRAX_MAX_HEADROOM());
+    entries[29] = Entry(AaveV3EthereumAssets.RPL_UNDERLYING, 0, p.RPL_MAX_HEADROOM());
+    entries[30] = Entry(AaveV3EthereumAssets.sDAI_UNDERLYING, 0, p.SDAI_MAX_HEADROOM());
+    entries[31] = Entry(AaveV3EthereumAssets.STG_UNDERLYING, 0, p.STG_MAX_HEADROOM());
+    entries[32] = Entry(AaveV3EthereumAssets.KNC_UNDERLYING, 0, p.KNC_MAX_HEADROOM());
+    entries[33] = Entry(AaveV3EthereumAssets.FXS_UNDERLYING, 0, p.FXS_MAX_HEADROOM());
+    entries[34] = Entry(AaveV3EthereumAssets.crvUSD_UNDERLYING, 0, p.CRVUSD_MAX_HEADROOM());
+    entries[35] = Entry(AaveV3EthereumAssets.weETH_UNDERLYING, 0, p.WEETH_MAX_HEADROOM());
+    entries[36] = Entry(AaveV3EthereumAssets.osETH_UNDERLYING, 0, p.OSETH_MAX_HEADROOM());
+    entries[37] = Entry(AaveV3EthereumAssets.ETHx_UNDERLYING, 0, p.ETHX_MAX_HEADROOM());
+    entries[38] = Entry(
       AaveV3EthereumAssets.sUSDe_UNDERLYING,
       p.SUSDE_MAX_CAP(),
       p.SUSDE_MAX_HEADROOM()
     );
-    entries[40] = Entry(AaveV3EthereumAssets.tBTC_UNDERLYING, 0, p.TBTC_MAX_HEADROOM());
-    entries[41] = Entry(AaveV3EthereumAssets.rsETH_UNDERLYING, 0, p.RSETH_MAX_HEADROOM());
-    entries[42] = Entry(AaveV3EthereumAssets.LBTC_UNDERLYING, 0, p.LBTC_MAX_HEADROOM());
-    entries[43] = Entry(AaveV3EthereumAssets.eBTC_UNDERLYING, 0, p.EBTC_MAX_HEADROOM());
-    entries[44] = Entry(
+    entries[39] = Entry(AaveV3EthereumAssets.tBTC_UNDERLYING, 0, p.TBTC_MAX_HEADROOM());
+    entries[40] = Entry(AaveV3EthereumAssets.rsETH_UNDERLYING, 0, p.RSETH_MAX_HEADROOM());
+    entries[41] = Entry(AaveV3EthereumAssets.LBTC_UNDERLYING, 0, p.LBTC_MAX_HEADROOM());
+    entries[42] = Entry(AaveV3EthereumAssets.eBTC_UNDERLYING, 0, p.EBTC_MAX_HEADROOM());
+    entries[43] = Entry(
       AaveV3EthereumAssets.PT_eUSDE_29MAY2025_UNDERLYING,
       0,
       p.PT_EUSDE_29MAY2025_MAX_HEADROOM()
     );
-    entries[45] = Entry(
+    entries[44] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_31JUL2025_UNDERLYING,
       0,
       p.PT_SUSDE_31JUL2025_MAX_HEADROOM()
     );
-    entries[46] = Entry(
+    entries[45] = Entry(
       AaveV3EthereumAssets.PT_USDe_31JUL2025_UNDERLYING,
       0,
       p.PT_USDE_31JUL2025_MAX_HEADROOM()
     );
-    entries[47] = Entry(
+    entries[46] = Entry(
       AaveV3EthereumAssets.PT_eUSDE_14AUG2025_UNDERLYING,
       0,
       p.PT_EUSDE_14AUG2025_MAX_HEADROOM()
     );
-    entries[48] = Entry(AaveV3EthereumAssets.eUSDe_UNDERLYING, 0, p.EUSDE_MAX_HEADROOM());
-    entries[49] = Entry(AaveV3EthereumAssets.FBTC_UNDERLYING, 0, p.FBTC_MAX_HEADROOM());
-    entries[50] = Entry(
+    entries[47] = Entry(AaveV3EthereumAssets.eUSDe_UNDERLYING, 0, p.EUSDE_MAX_HEADROOM());
+    entries[48] = Entry(AaveV3EthereumAssets.FBTC_UNDERLYING, 0, p.FBTC_MAX_HEADROOM());
+    entries[49] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_25SEP2025_UNDERLYING,
       0,
       p.PT_SUSDE_25SEP2025_MAX_HEADROOM()
     );
-    entries[51] = Entry(
+    entries[50] = Entry(
       AaveV3EthereumAssets.PT_USDe_25SEP2025_UNDERLYING,
       0,
       p.PT_USDE_25SEP2025_MAX_HEADROOM()
     );
-    entries[52] = Entry(
+    entries[51] = Entry(
       AaveV3EthereumAssets.tETH_UNDERLYING,
       p.TETH_MAX_CAP(),
       p.TETH_MAX_HEADROOM()
     );
-    entries[53] = Entry(AaveV3EthereumAssets.ezETH_UNDERLYING, 0, p.EZETH_MAX_HEADROOM());
-    entries[54] = Entry(AaveV3EthereumAssets.XAUt_UNDERLYING, 0, p.XAUT_MAX_HEADROOM());
-    entries[55] = Entry(
+    entries[52] = Entry(AaveV3EthereumAssets.ezETH_UNDERLYING, 0, p.EZETH_MAX_HEADROOM());
+    entries[53] = Entry(AaveV3EthereumAssets.XAUt_UNDERLYING, 0, p.XAUT_MAX_HEADROOM());
+    entries[54] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_27NOV2025_UNDERLYING,
       0,
       p.PT_SUSDE_27NOV2025_MAX_HEADROOM()
     );
-    entries[56] = Entry(
+    entries[55] = Entry(
       AaveV3EthereumAssets.PT_USDe_27NOV2025_UNDERLYING,
       0,
       p.PT_USDE_27NOV2025_MAX_HEADROOM()
     );
-    entries[57] = Entry(
+    entries[56] = Entry(
       AaveV3EthereumAssets.PT_USDe_5FEB2026_UNDERLYING,
       0,
       p.PT_USDE_5FEB2026_MAX_HEADROOM()
     );
-    entries[58] = Entry(
+    entries[57] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_5FEB2026_UNDERLYING,
       0,
       p.PT_SUSDE_5FEB2026_MAX_HEADROOM()
     );
-    entries[59] = Entry(AaveV3EthereumAssets.mUSD_UNDERLYING, 0, p.MUSD_MAX_HEADROOM());
-    entries[60] = Entry(AaveV3EthereumAssets.syrupUSDT_UNDERLYING, 0, p.SYRUPUSDT_MAX_HEADROOM());
-    entries[61] = Entry(
+    entries[58] = Entry(AaveV3EthereumAssets.mUSD_UNDERLYING, 0, p.MUSD_MAX_HEADROOM());
+    entries[59] = Entry(AaveV3EthereumAssets.syrupUSDT_UNDERLYING, 0, p.SYRUPUSDT_MAX_HEADROOM());
+    entries[60] = Entry(
       AaveV3EthereumAssets.PT_USDe_7MAY2026_UNDERLYING,
       0,
       p.PT_USDE_7MAY2026_MAX_HEADROOM()
     );
-    entries[62] = Entry(
+    entries[61] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_7MAY2026_UNDERLYING,
       0,
       p.PT_SUSDE_7MAY2026_MAX_HEADROOM()
     );
-    entries[63] = Entry(
+    entries[62] = Entry(
       AaveV3EthereumAssets.PT_srUSDe_2APR2026_UNDERLYING,
       0,
       p.PT_SRUSDE_2APR2026_MAX_HEADROOM()
     );
-    entries[64] = Entry(AaveV3EthereumAssets.BTCb_UNDERLYING, 0, p.BTCB_MAX_HEADROOM());
-    entries[65] = Entry(
+    entries[63] = Entry(AaveV3EthereumAssets.BTCb_UNDERLYING, 0, p.BTCB_MAX_HEADROOM());
+    entries[64] = Entry(
       AaveV3EthereumAssets.PT_srUSDe_25JUN2026_UNDERLYING,
       0,
       p.PT_SRUSDE_25JUN2026_MAX_HEADROOM()
     );
-    entries[66] = Entry(
+    entries[65] = Entry(
       AaveV3EthereumAssets.PT_USDG_28MAY2026_UNDERLYING,
       0,
       p.PT_USDG_28MAY2026_MAX_HEADROOM()
     );
-    entries[67] = Entry(
+    entries[66] = Entry(
       AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING,
       0,
       p.PT_SRUSDE_22OCT2026_MAX_HEADROOM()

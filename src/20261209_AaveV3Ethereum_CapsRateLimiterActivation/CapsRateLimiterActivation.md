@@ -5,17 +5,17 @@ discussions: "https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limite
 snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d"
 ---
 
-> **DRAFT.** Every risk parameter in this document is TODO pending LlamaRisk R&D. Nothing below is final. TODO: link the Ethereum Core forum update (`/26219/<post>`) in `discussions` once posted.
+> **DRAFT.** Every risk parameter in this document is TODO pending LlamaRisk R&D. Nothing below is final.
 
 ## Simple Summary
 
-Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Ethereum Core. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists the Ethereum Core reserves in the caps range validation module (TODO: which reserves, see Exclusions).
+Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Ethereum Core. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Ethereum Core reserve except GHO in the caps range validation module (TODO: other exclusions, see Exclusions).
 
 ## Motivation
 
 A static borrow cap limits how much can be borrowed, not how fast. Its headroom is open to any borrower at any time, so an attacker holding bad collateral can draw all of it in one block. The rate limiter keeps each borrow cap one buffer above debt and refills that buffer at most once every TODO minutes. Everyday borrowing still has instant access to liquidity. A large draw has to wait for each refill, which gives the Protocol Guardian time to respond.
 
-The ARFC passed Snapshot on 20 November 2026 with 371,959 votes for and none against. Arbitrum was the first market (TODO: AIP link). This AIP extends the rate limiter to Ethereum Core, as described in the [Ethereum Core update](https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219) (TODO: post number).
+The ARFC passed Snapshot on 20 November 2026 with 371,959 votes for and none against. Arbitrum was the first market (TODO: AIP link). This AIP extends the rate limiter to Ethereum Core.
 
 ## Specification
 
@@ -38,27 +38,26 @@ The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The w
 
 **3. Configure the range validation module.** `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE` is owned by `GovernanceV3Ethereum.EXECUTOR_LVL_1`. The payload calls `setAgent` for agent 7 (raise) and agent 8 (cut), `setBounds` for the Risk Council limits, and `setRateLimitConfig` once per listed reserve. `setAgent` checks that each agent points to this AgentHub, this module and the Ethereum Core Pool.
 
-| Reserve           | Buffer        | Buffer ceiling | Buffer floor | Cut band | Hard maximum            | Borrow cap today |
-| ----------------- | ------------- | -------------- | ------------ | -------- | ----------------------- | ---------------- |
-| WETH              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 1,950,000        |
-| wstETH            | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 6,000            |
-| WBTC              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 1,000            |
-| USDC              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 2,900,000,000    |
-| DAI               | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 119,000,000      |
-| LINK              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 300,000          |
-| USDT              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 2,100,000,000    |
-| GHO (TODO: list?) | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 105,000,000      |
-| PYUSD             | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| USDe              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 13,000,000       |
-| cbBTC             | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 250              |
-| USDS              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| RLUSD             | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| USDtb             | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 13,500,000       |
-| EURC              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 30,000,000       |
-| USDG              | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| cirBTC            | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 20               |
+| Reserve | Buffer        | Buffer ceiling | Buffer floor | Cut band | Hard maximum            | Borrow cap today |
+| ------- | ------------- | -------------- | ------------ | -------- | ----------------------- | ---------------- |
+| WETH    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 1,950,000        |
+| wstETH  | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 6,000            |
+| WBTC    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 1,000            |
+| USDC    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 2,900,000,000    |
+| DAI     | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 119,000,000      |
+| LINK    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 300,000          |
+| USDT    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 2,100,000,000    |
+| PYUSD   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
+| USDe    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 13,000,000       |
+| cbBTC   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 250              |
+| USDS    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
+| RLUSD   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
+| USDtb   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 13,500,000       |
+| EURC    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 30,000,000       |
+| USDG    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
+| cirBTC  | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 20               |
 
-Amounts are in tokens. These 17 can be borrowed today; wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is TODO (Arbitrum: $15M at Aave oracle prices) and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that (TODO: confirm for Core). A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to TODO% per TODO, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+Amounts are in tokens. These 16 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is TODO (Arbitrum: $15M at Aave oracle prices) and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that (TODO: confirm for Core). A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to TODO% per TODO, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
 
 The other 51 reserves cannot be borrowed today: they are frozen, have borrowing disabled with no eMode allowing it, or have a borrow cap of 1. They are listed so that a reserve re-enabled later is already rate limited. Their hard maximum is their borrow cap today (1 for all but mUSD) until governance raises it with the re-enabling. AAVE, sUSDe and tETH have no borrow cap (0), and a `maxCap` of 0 retires the entry, so their hard maximum is set explicitly (TODO; Arbitrum used 1 for AAVE). Same buffer share and cut band, buffer ceiling TODO.
 
@@ -127,10 +126,11 @@ A raise sets the cap to debt plus one buffer, at most once every TODO minutes pe
 
 The Risk Council can lower any parameter, retire a reserve and hold off cuts for up to 24 hours. Only governance can list a reserve or change these limits.
 
-**Exclusions (TODO, R&D).** The draft lists all 68 Core reserves. Two open questions:
+**Exclusions.** GHO is left out. Its supply cap on Core is 1, and the module bounds a borrow cap by the supply cap, so a raise would stop at 1 and a cut could bring the GHO borrow cap down to its debt, blocking GHO borrowing. GHO's borrow cap is also managed by the GHO Aave Steward (`GhoEthereum.GHO_AAVE_CORE_STEWARD`), which holds RISK_ADMIN under the GHO Risk Council, so it stays with the GHO Steward.
 
-- GHO. Its supply cap on Core is 1, and the module bounds a borrow cap by the supply cap, so a raise stops at 1 and a cut can bring the GHO borrow cap down to its debt. GHO's borrow cap is also written by the GHO Aave Steward (`GhoEthereum.GHO_AAVE_CORE_STEWARD`), which holds RISK_ADMIN under the GHO Risk Council. Either GHO stays with the Risk Stewards, or it is listed and the supply-cap interaction is handled. TODO.
-- The other reserves with a supply cap of 1: LUSD, CRV, MKR, SNX, BAL, UNI, LDO, ENS, 1INCH, FRAX, RPL, sDAI, STG, KNC, FXS, crvUSD, ETHx, tBTC, rsETH, PT-eUSDE-29MAY2025, PT-sUSDE-31JUL2025, PT-USDe-31JUL2025, PT-eUSDE-14AUG2025, eUSDe, FBTC, PT-sUSDE-25SEP2025, PT-USDe-25SEP2025, tETH, ezETH, PT-sUSDE-27NOV2025, PT-USDe-27NOV2025, PT-USDe-5FEB2026, PT-sUSDE-5FEB2026, PT-USDe-7MAY2026, PT-sUSDE-7MAY2026, PT-srUSDe-2APR2026, PT-srUSDe-25JUN2026, PT-USDG-28MAY2026, PT-srUSDe-22OCT2026 (39). All are frozen today, so listing them changes nothing now, but re-enabling one would also need its supply cap raised before the rate limiter can raise its borrow cap. TODO: list or leave out.
+TODO (R&D): the other reserves with a supply cap of 1 are listed in this draft and are still open:
+
+- LUSD, CRV, MKR, SNX, BAL, UNI, LDO, ENS, 1INCH, FRAX, RPL, sDAI, STG, KNC, FXS, crvUSD, ETHx, tBTC, rsETH, PT-eUSDE-29MAY2025, PT-sUSDE-31JUL2025, PT-USDe-31JUL2025, PT-eUSDE-14AUG2025, eUSDe, FBTC, PT-sUSDE-25SEP2025, PT-USDe-25SEP2025, tETH, ezETH, PT-sUSDE-27NOV2025, PT-USDe-27NOV2025, PT-USDe-5FEB2026, PT-sUSDE-5FEB2026, PT-USDe-7MAY2026, PT-sUSDE-7MAY2026, PT-srUSDe-2APR2026, PT-srUSDe-25JUN2026, PT-USDG-28MAY2026, PT-srUSDe-22OCT2026 (39). All are frozen today, so listing them changes nothing now, but re-enabling one would also need its supply cap raised before the rate limiter can raise its borrow cap. TODO: list or leave out.
 
 Supply caps are unchanged.
 
@@ -211,7 +211,7 @@ To the maximum extent permitted by law, this document and the materials and outp
 - Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.sol) (TODO: pin to a commit)
 - Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol) (TODO: pin to a commit)
 - [Snapshot](https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d)
-- [Discussion](https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219) (TODO: Ethereum Core post number)
+- [Discussion](https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219)
 
 ## Copyright
 
