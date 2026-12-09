@@ -53,8 +53,8 @@ Aave Labs is presenting this proposal in its capacity as a contributor to the Aa
 
 ## References
 
-- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261027_AaveV3Ethereum_AaveInstitutionalOTCFacilitator/AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027.sol)
-- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261027_AaveV3Ethereum_AaveInstitutionalOTCFacilitator/AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027.t.sol)
+- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/951ffacc2725799c2e5e19def0184398f38d64fa/src/20261027_AaveV3Ethereum_AaveInstitutionalOTCFacilitator/AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027.sol)
+- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/951ffacc2725799c2e5e19def0184398f38d64fa/src/20261027_AaveV3Ethereum_AaveInstitutionalOTCFacilitator/AaveV3Ethereum_AaveInstitutionalOTCFacilitator_20261027.t.sol)
 - [Snapshot](https://snapshot.org/#/s:aavedao.eth/proposal/0x194bd11500117aa7e0940bd0886a421a7658888af2cd04d82e07848afb8e3b79)
 - [Discussion](https://governance.aave.com/t/arfc-aave-institutional/25692)
 
