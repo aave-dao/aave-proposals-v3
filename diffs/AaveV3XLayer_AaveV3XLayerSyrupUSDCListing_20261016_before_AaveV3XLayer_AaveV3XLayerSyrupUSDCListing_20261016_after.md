@@ -52,7 +52,7 @@
 | ltv | - | 90 % |
 | liquidationThreshold | - | 92 % |
 | liquidationBonus | - | 4 % [10400] |
-| borrowableBitmap | - | USD₮0, USDG, GHO, USDC |
+| borrowableBitmap | - | USDG, GHO, USDC |
 | collateralBitmap | - | syrupUSDC |
 | isolated | - | :x: |
 
@@ -70,8 +70,8 @@
 | index | event |
 | --- | --- |
 | 1 | Initialized(underlyingAsset: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f, pool: 0xE3F3Caefdd7180F884c01E57f65Df979Af84f116, treasury: 0x3E9CfB4FDe8180C48b823C12DD2c4B841843f92E, incentivesController: 0x5404934c8F472818135176C80095283d78EB32D6, aTokenDecimals: 6, aTokenName: Aave XLayer syrupUSDC, aTokenSymbol: aXlrsyrupUSDC, params: 0x) |
-| 24 | Transfer(from: 0x0000000000000000000000000000000000000000, to: 0xF1910d5abaedd330d2C235E6608D519B660097a6, value: 150,000,000 [150000000, 0 decimals]) |
-| 25 | Mint(caller: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, onBehalfOf: 0xF1910d5abaedd330d2C235E6608D519B660097a6, value: 150,000,000 [150000000, 0 decimals], balanceIncrease: 0, index: 1 [1000000000000000000000000000, 27 decimals]) |
+| 23 | Transfer(from: 0x0000000000000000000000000000000000000000, to: 0xF1910d5abaedd330d2C235E6608D519B660097a6, value: 150,000,000 [150000000, 0 decimals]) |
+| 24 | Mint(caller: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, onBehalfOf: 0xF1910d5abaedd330d2C235E6608D519B660097a6, value: 150,000,000 [150000000, 0 decimals], balanceIncrease: 0, index: 1 [1000000000000000000000000000, 27 decimals]) |
 
 #### 0x3FF821bF3a331Be12aB5D312A40C2ee9A14d7D7C
 
@@ -100,38 +100,37 @@
 | 13 | EModeCategoryAdded(categoryId: 11, ltv: 9000, liquidationThreshold: 9200, liquidationBonus: 10400, oracle: 0x0000000000000000000000000000000000000000, label: syrupUSDC__Stablecoins) |
 | 14 | EModeCategoryIsolationChanged(categoryId: 11, isolated: false) |
 | 15 | AssetCollateralInEModeChanged(asset: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f (symbol: syrupUSDC), categoryId: 11, collateral: true) |
-| 16 | AssetBorrowableInEModeChanged(asset: 0x779Ded0c9e1022225f8E0630b35a9b54bE713736 (symbol: USD₮0), categoryId: 11, borrowable: true) |
-| 17 | AssetBorrowableInEModeChanged(asset: 0x4ae46a509F6b1D9056937BA4500cb143933D2dc8 (symbol: USDG), categoryId: 11, borrowable: true) |
-| 18 | AssetBorrowableInEModeChanged(asset: 0xB6CEceAB302E2E4948951eE7843FC24E92933061 (symbol: USDC), categoryId: 11, borrowable: true) |
-| 19 | AssetBorrowableInEModeChanged(asset: 0xDe6539018B095353A40753Dc54C91C68c9487D4E (symbol: GHO), categoryId: 11, borrowable: true) |
+| 16 | AssetBorrowableInEModeChanged(asset: 0x4ae46a509F6b1D9056937BA4500cb143933D2dc8 (symbol: USDG), categoryId: 11, borrowable: true) |
+| 17 | AssetBorrowableInEModeChanged(asset: 0xB6CEceAB302E2E4948951eE7843FC24E92933061 (symbol: USDC), categoryId: 11, borrowable: true) |
+| 18 | AssetBorrowableInEModeChanged(asset: 0xDe6539018B095353A40753Dc54C91C68c9487D4E (symbol: GHO), categoryId: 11, borrowable: true) |
 
 #### 0xE3F3Caefdd7180F884c01E57f65Df979Af84f116 (AaveV3XLayer.POOL)
 
 | index | event |
 | --- | --- |
 | 10 | ReserveDataUpdated(reserve: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f (symbol: syrupUSDC), liquidityRate: 0, stableBorrowRate: 0, variableBorrowRate: 0, liquidityIndex: 1 [1000000000000000000000000000, 27 decimals], variableBorrowIndex: 1 [1000000000000000000000000000, 27 decimals]) |
-| 21 | ReserveDataUpdated(reserve: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f (symbol: syrupUSDC), liquidityRate: 0, stableBorrowRate: 0, variableBorrowRate: 0, liquidityIndex: 1 [1000000000000000000000000000, 27 decimals], variableBorrowIndex: 1 [1000000000000000000000000000, 27 decimals]) |
-| 26 | Supply(reserve: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f (symbol: syrupUSDC), onBehalfOf: 0xF1910d5abaedd330d2C235E6608D519B660097a6, referralCode: 0, user: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, amount: 150 [150000000, 6 decimals]) |
+| 20 | ReserveDataUpdated(reserve: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f (symbol: syrupUSDC), liquidityRate: 0, stableBorrowRate: 0, variableBorrowRate: 0, liquidityIndex: 1 [1000000000000000000000000000, 27 decimals], variableBorrowIndex: 1 [1000000000000000000000000000, 27 decimals]) |
+| 25 | Supply(reserve: 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f (symbol: syrupUSDC), onBehalfOf: 0xF1910d5abaedd330d2C235E6608D519B660097a6, referralCode: 0, user: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, amount: 150 [150000000, 6 decimals]) |
 
 #### 0xD503b0581aa504e75B345bF4Cb8c359D8D1a042f
 
 | index | event |
 | --- | --- |
-| 20 | Approval(owner: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, spender: 0xE3F3Caefdd7180F884c01E57f65Df979Af84f116, value: 150 [150000000, 6 decimals]) |
-| 22 | Approval(owner: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, spender: 0xE3F3Caefdd7180F884c01E57f65Df979Af84f116, value: 0 [0, 6 decimals]) |
-| 23 | Transfer(from: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, to: 0x3aF08642F9b1E1e918f791d5d95f2e686622daB2, value: 150 [150000000, 6 decimals]) |
+| 19 | Approval(owner: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, spender: 0xE3F3Caefdd7180F884c01E57f65Df979Af84f116, value: 150 [150000000, 6 decimals]) |
+| 21 | Approval(owner: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, spender: 0xE3F3Caefdd7180F884c01E57f65Df979Af84f116, value: 0 [0, 6 decimals]) |
+| 22 | Transfer(from: 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19, to: 0x3aF08642F9b1E1e918f791d5d95f2e686622daB2, value: 150 [150000000, 6 decimals]) |
 
 #### 0xE2E8Badc5d50f8a6188577B89f50701cDE2D4e19 (AaveV3XLayer.ACL_ADMIN, GovernanceV3XLayer.EXECUTOR_LVL_1)
 
 | index | event |
 | --- | --- |
-| 27 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796228388, withDelegatecall: true, resultData: 0x) |
+| 26 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796228388, withDelegatecall: true, resultData: 0x) |
 
 #### 0x80e11cB895a23C901a990239E5534054C66476B5 (GovernanceV3XLayer.PAYLOADS_CONTROLLER)
 
 | index | event |
 | --- | --- |
-| 28 | PayloadExecuted(payloadId: 21) |
+| 27 | PayloadExecuted(payloadId: 21) |
 
 ## Raw storage changes
 
@@ -207,7 +206,7 @@
 | 0x000000000000000000000000000000000000000000000000000000000000003b | 0x00000000000000000000000000000000000000000000000d0000000000000000 | 0x00000000000000000000000000000000000000000000000e0000000000000000 |
 | 0x21d3abaf0b58baf827d64a5111853ffc1e6960c8a404e653db18a5a25d5f12bc | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x000000000000000000000000000000000000000000000000200028a023f02328 |
 | 0x21d3abaf0b58baf827d64a5111853ffc1e6960c8a404e653db18a5a25d5f12bd | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x7379727570555344435f5f537461626c65636f696e730000000000000000002c |
-| 0x21d3abaf0b58baf827d64a5111853ffc1e6960c8a404e653db18a5a25d5f12be | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000000000000000000000000503 |
+| 0x21d3abaf0b58baf827d64a5111853ffc1e6960c8a404e653db18a5a25d5f12be | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000000000000000000000000502 |
 | 0x97a61f74b4c0fb0611d674341318fd8aa9f35ff62cb40f98c9ec8bcb48a21c32 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x100000000000000000000003e8002faf08000000000113888106000000000000 |
 | 0x97a61f74b4c0fb0611d674341318fd8aa9f35ff62cb40f98c9ec8bcb48a21c33 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000033b2e3c9fd0803ce8000000 |
 | 0x97a61f74b4c0fb0611d674341318fd8aa9f35ff62cb40f98c9ec8bcb48a21c34 | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000033b2e3c9fd0803ce8000000 |
@@ -276,7 +275,7 @@
     "11": {
       "from": null,
       "to": {
-        "borrowableBitmap": "1283",
+        "borrowableBitmap": "1282",
         "collateralBitmap": "8192",
         "eModeCategory": 11,
         "isolated": false,

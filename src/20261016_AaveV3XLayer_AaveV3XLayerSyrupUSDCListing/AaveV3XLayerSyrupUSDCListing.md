@@ -97,13 +97,13 @@ E-Mode: syrupUSDC / Stablecoins
 
 Isolated: False
 
-| Parameter             | syrupUSDC | USD₮0 | USDG | USDC | GHO |
-| --------------------- | --------- | ----- | ---- | ---- | --- |
-| Collateral            | Yes       | No    | No   | No   | No  |
-| Borrowable            | No        | Yes   | Yes  | Yes  | Yes |
-| Max LTV               | 90.00%    | \-    | \-   | \-   | \-  |
-| Liquidation Threshold | 92.00%    | \-    | \-   | \-   | \-  |
-| Liquidation Bonus     | 4.00%     | \-    | \-   | \-   | \-  |
+| Parameter             | syrupUSDC | USDG | USDC | GHO |
+| --------------------- | --------- | ---- | ---- | --- |
+| Collateral            | Yes       | No   | No   | No  |
+| Borrowable            | No        | Yes  | Yes  | Yes |
+| Max LTV               | 90.00%    | \-   | \-   | \-  |
+| Liquidation Threshold | 92.00%    | \-   | \-   | \-  |
+| Liquidation Bonus     | 4.00%     | \-   | \-   | \-  |
 
 ## Oracle
 

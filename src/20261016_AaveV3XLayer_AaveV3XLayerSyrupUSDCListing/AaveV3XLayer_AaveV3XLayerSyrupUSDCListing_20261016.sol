@@ -65,13 +65,12 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 is AaveV3PayloadXLay
       memory eModeCreations = new IAaveV3ConfigEngine.EModeCategoryCreation[](1);
 
     address[] memory collateralAssets_SyrupUSDC__Stablecoins = new address[](1);
-    address[] memory borrowableAssets_SyrupUSDC__Stablecoins = new address[](4);
+    address[] memory borrowableAssets_SyrupUSDC__Stablecoins = new address[](3);
 
     collateralAssets_SyrupUSDC__Stablecoins[0] = syrupUSDC;
-    borrowableAssets_SyrupUSDC__Stablecoins[0] = AaveV3XLayerAssets.USDT_UNDERLYING;
-    borrowableAssets_SyrupUSDC__Stablecoins[1] = AaveV3XLayerAssets.USDG_UNDERLYING;
-    borrowableAssets_SyrupUSDC__Stablecoins[2] = AaveV3XLayerAssets.USDC_UNDERLYING;
-    borrowableAssets_SyrupUSDC__Stablecoins[3] = AaveV3XLayerAssets.GHO_UNDERLYING;
+    borrowableAssets_SyrupUSDC__Stablecoins[0] = AaveV3XLayerAssets.USDG_UNDERLYING;
+    borrowableAssets_SyrupUSDC__Stablecoins[1] = AaveV3XLayerAssets.USDC_UNDERLYING;
+    borrowableAssets_SyrupUSDC__Stablecoins[2] = AaveV3XLayerAssets.GHO_UNDERLYING;
 
     eModeCreations[0] = IAaveV3ConfigEngine.EModeCategoryCreation({
       ltv: 90_00,

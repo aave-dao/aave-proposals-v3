@@ -197,11 +197,10 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   }
 
   function _expectedBorrowables() internal pure returns (address[] memory borrowables) {
-    borrowables = new address[](4);
-    borrowables[0] = AaveV3XLayerAssets.USDT_UNDERLYING;
-    borrowables[1] = AaveV3XLayerAssets.USDG_UNDERLYING;
-    borrowables[2] = AaveV3XLayerAssets.USDC_UNDERLYING;
-    borrowables[3] = AaveV3XLayerAssets.GHO_UNDERLYING;
+    borrowables = new address[](3);
+    borrowables[0] = AaveV3XLayerAssets.USDG_UNDERLYING;
+    borrowables[1] = AaveV3XLayerAssets.USDC_UNDERLYING;
+    borrowables[2] = AaveV3XLayerAssets.GHO_UNDERLYING;
   }
 
   function test_eModeConfiguration() public {
@@ -255,6 +254,23 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     for (uint256 i = 0; i < borrowables.length; i++) {
       _supplyAndBorrowInEMode(EXPECTED_EMODE_LABEL, EXPECTED_ASSET, borrowables[i]);
     }
+  }
+
+  function test_eMode_USDTNotBorrowable() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    address user = makeAddr('eModeUSDTUser');
+    uint256 supplyAmount = 1_000 * 10 ** IERC20Metadata(EXPECTED_ASSET).decimals();
+    deal(EXPECTED_ASSET, user, supplyAmount);
+
+    vm.startPrank(user);
+    AaveV3XLayer.POOL.setUserEMode(_findEModeCategoryId(EXPECTED_EMODE_LABEL));
+    IERC20(EXPECTED_ASSET).approve(address(AaveV3XLayer.POOL), supplyAmount);
+    AaveV3XLayer.POOL.supply(EXPECTED_ASSET, supplyAmount, user, 0);
+
+    vm.expectRevert(abi.encodeWithSelector(Errors.NotBorrowableInEMode.selector));
+    AaveV3XLayer.POOL.borrow(AaveV3XLayerAssets.USDT_UNDERLYING, 1, 2, 0, user);
+    vm.stopPrank();
   }
 
   function test_syrupUSDCBorrowWithoutEModeReverts() public {
