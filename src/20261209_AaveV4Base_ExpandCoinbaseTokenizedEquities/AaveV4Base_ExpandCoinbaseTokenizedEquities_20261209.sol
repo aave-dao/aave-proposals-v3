@@ -78,9 +78,10 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209 is AaveV4PayloadBas
   uint16 public constant LIQUIDATION_FEE = 10_00;
 
   /// @dev collateral risk of MSTRc and ANTc, the other five reserves carry none
-  uint24 public constant COLLATERAL_RISK = 10_00;
+  uint24 public constant MSTRC_COLLATERAL_RISK = 10_00;
+  uint24 public constant ANTC_COLLATERAL_RISK = 10_00;
 
-  /// @dev add caps on the MAG7 Spoke, in whole tokens
+  /// @dev add caps on the Mag-7 Spoke, in whole tokens
   uint40 public constant NFLXC_ADD_CAP = 79_038;
   uint40 public constant ORCLC_ADD_CAP = 42_378;
   uint40 public constant PLTRC_ADD_CAP = 29_617;
@@ -97,6 +98,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209 is AaveV4PayloadBas
       underlying: NFLXC,
       feeReceiver: address(AaveV4Base.TREASURY_SPOKE),
       liquidityFee: 0,
+      // the hub has one interest rate strategy contract shared by all assets, AAPLc is only its address-book alias
       irStrategy: address(AaveV4BaseIRStrategies.EQUITIES_AAPLc_IR_STRATEGY),
       irData: V4EngineDefaults.nonBorrowableIRData(),
       tokenization: V4EngineDefaults.noTokenization()
@@ -273,7 +275,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209 is AaveV4PayloadBas
       underlying: MSTRC,
       priceSource: MAG7_SPOKE_MSTRC_PRICE_FEED,
       config: ISpoke.ReserveConfig({
-        collateralRisk: COLLATERAL_RISK,
+        collateralRisk: MSTRC_COLLATERAL_RISK,
         paused: false,
         frozen: false,
         borrowable: false,
@@ -292,7 +294,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209 is AaveV4PayloadBas
       underlying: ANTC,
       priceSource: MAG7_SPOKE_ANTC_PRICE_FEED,
       config: ISpoke.ReserveConfig({
-        collateralRisk: COLLATERAL_RISK,
+        collateralRisk: ANTC_COLLATERAL_RISK,
         paused: false,
         frozen: false,
         borrowable: false,

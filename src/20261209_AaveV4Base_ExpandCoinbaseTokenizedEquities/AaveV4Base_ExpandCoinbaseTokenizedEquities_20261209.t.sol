@@ -4,25 +4,20 @@ pragma solidity ^0.8.0;
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {AaveV4BaseHubs, AaveV4Base, AaveV4BaseIRStrategies, AaveV4BaseSpokes, AaveV4BaseAssets} from 'aave-address-book/AaveV4Base.sol';
 import {IAaveV4ConfigEngine as IConfigEngine} from 'aave-address-book/AaveV4.sol';
+import {GovernanceV3Base} from 'aave-address-book/GovernanceV3Base.sol';
+import {Roles} from 'aave-v4/deployments/utils/libraries/Roles.sol';
 import {IHub} from 'aave-v4/hub/interfaces/IHub.sol';
 import {ISpoke} from 'aave-v4/spoke/interfaces/ISpoke.sol';
 import {IAaveOracle} from 'aave-v4/spoke/interfaces/IAaveOracle.sol';
 import {IAssetInterestRateStrategy} from 'aave-v4/hub/interfaces/IAssetInterestRateStrategy.sol';
 import {V4EngineDefaults} from 'aave-helpers/src/v4-config-engine/V4EngineDefaults.sol';
 import {Types} from 'aave-helpers/src/dependencies/v4/Types.sol';
+import {ExtendedAggregatorV2V3Interface} from 'aave-helpers/src/interfaces/ExtendedAggregatorV2V3Interface.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV4TestBaseBase} from 'aave-helpers/src/v4-protocol-test/ProtocolV4TestBaseBase.sol';
 import {AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209} from './AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209.sol';
-
-interface IListingPriceFeed {
-  function decimals() external view returns (uint8);
-
-  function description() external view returns (string memory);
-
-  function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
-}
 
 /**
  * @dev Test for AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209
@@ -46,7 +41,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
 
   uint256 internal constant FORK_BLOCK = 68130315;
 
-  /// @dev assets on the Equities Hub and reserves on the MAG7 Spoke before execution
+  /// @dev assets on the Equities Hub and reserves on the Mag-7 Spoke before execution
   uint256 internal constant EXISTING_COUNT = 9;
   uint256 internal constant NEW_COUNT = 7;
   uint8 internal constant TOKEN_DECIMALS = 8;
@@ -97,9 +92,10 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
   uint16 internal constant LIQUIDATION_FEE = 10_00;
 
   /// @dev collateral risk of MSTRc and ANTc, the other five reserves carry none
-  uint24 internal constant COLLATERAL_RISK = 10_00;
+  uint24 internal constant MSTRC_COLLATERAL_RISK = 10_00;
+  uint24 internal constant ANTC_COLLATERAL_RISK = 10_00;
 
-  /// @dev add caps on the MAG7 Spoke, in whole tokens
+  /// @dev add caps on the Mag-7 Spoke, in whole tokens
   uint40 internal constant NFLXC_ADD_CAP = 79_038;
   uint40 internal constant ORCLC_ADD_CAP = 42_378;
   uint40 internal constant PLTRC_ADD_CAP = 29_617;
@@ -111,6 +107,9 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
   /// @dev collateral supplied and USDC borrowed in the user flow tests
   uint256 internal constant SUPPLY_AMOUNT = 10e8;
   uint256 internal constant BORROW_AMOUNT = 100e6;
+  /// @dev borrow margins around the collateral factor, in bps of the collateral value
+  uint256 internal constant BORROW_MARGIN_UNDER_CF = 10;
+  uint256 internal constant BORROW_MARGIN_OVER_CF = 1_00;
 
   IHub internal constant HUB = IHub(address(AaveV4BaseHubs.EQUITIES_HUB));
   ISpoke internal constant SPOKE = ISpoke(address(AaveV4BaseSpokes.MAG7_SPOKE));
@@ -141,9 +140,15 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     e2eTestAllTokenizationSpokes(_getTokenizationSpokes());
   }
 
-  /// @dev none of the seven tokens is listed, and each token and price feed is the expected one
+  /// @dev none of the seven tokens is listed, each token and price feed is the expected one, and the
+  /// executor still holds the spoke configurator role the payload relies on
   function test_preState() public view {
     assertEq(block.chainid, 8453, 'not Base');
+    (bool isMember, ) = AaveV4Base.ACCESS_MANAGER.hasRole(
+      Roles.SPOKE_CONFIGURATOR_DOMAIN_ADMIN_ROLE,
+      GovernanceV3Base.EXECUTOR_LVL_1
+    );
+    assertTrue(isMember, 'executor lacks spoke configurator role');
     assertEq(HUB.getAssetCount(), EXISTING_COUNT, 'hub asset count');
     assertEq(SPOKE.getReserveCount(), EXISTING_COUNT, 'spoke reserve count');
     assertEq(
@@ -164,7 +169,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       assertTrue(_isB20(l.underlying), 'not a B20 token');
       assertEq(IERC20Metadata(l.underlying).symbol(), l.symbol, 'symbol mismatch');
       assertEq(IERC20Metadata(l.underlying).decimals(), TOKEN_DECIMALS, 'token decimals');
-      IListingPriceFeed feed = IListingPriceFeed(l.priceFeed);
+      ExtendedAggregatorV2V3Interface feed = ExtendedAggregatorV2V3Interface(l.priceFeed);
       assertEq(feed.description(), l.priceFeedDescription, 'price feed description');
       assertEq(feed.decimals(), PRICE_FEED_DECIMALS, 'price feed decimals');
       (uint80 roundId, int256 answer, , uint256 updatedAt, uint80 answeredInRound) = feed
@@ -177,7 +182,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     }
   }
 
-  /// @dev the seven assets and reserves are appended in order, each on the MAG7 Spoke only besides
+  /// @dev the seven assets and reserves are appended in order, each on the Mag-7 Spoke only besides
   /// the Treasury Spoke that receives the hub fees
   function test_postStateCountsAndIds() public {
     GovV3Helpers.executePayload(vm, address(proposal));
@@ -218,7 +223,8 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     Listing[] memory listings = _listings();
     for (uint256 i; i < listings.length; ++i) {
       uint256 reserveId = _reserveId(listings[i].underlying);
-      (, int256 answer, , , ) = IListingPriceFeed(listings[i].priceFeed).latestRoundData();
+      (, int256 answer, , , ) = ExtendedAggregatorV2V3Interface(listings[i].priceFeed)
+        .latestRoundData();
       assertGt(answer, 0, 'price feed answer');
       assertEq(oracle.getReservePrice(reserveId), uint256(answer), 'reserve price mismatch');
     }
@@ -310,8 +316,9 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     }
   }
 
-  /// @dev a borrow of one percentage point above the collateral factor reverts on each new reserve
-  function test_borrowOverCollateralFactor_MAG7_SPOKE() public {
+  /// @dev on each new reserve, a borrow just under the collateral factor passes and a borrow of one
+  /// percentage point above it reverts, each from the same fresh position
+  function test_borrowAtCollateralFactor_MAG7_SPOKE() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     IAaveOracle oracle = IAaveOracle(SPOKE.ORACLE());
     uint256 usdcReserveId = _reserveId(AaveV4BaseAssets.USDC_UNDERLYING);
@@ -320,19 +327,32 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     for (uint256 i; i < listings.length; ++i) {
       address underlying = listings[i].underlying;
       uint256 reserveId = _reserveId(underlying);
-      // collateral value in USDC units, times the collateral factor plus 1%
-      uint256 borrowAmount = (SUPPLY_AMOUNT *
-        oracle.getReservePrice(reserveId) *
-        (uint256(listings[i].collateralFactor) + 1_00) *
-        1e6) / (usdcPrice * 10 ** TOKEN_DECIMALS * 100_00);
-      address user = makeAddr(string.concat('over collateral factor ', listings[i].symbol));
+      uint256 collateralFactor = uint256(listings[i].collateralFactor);
+      // collateral value in USDC units, times the collateral factor less or plus the margin
+      uint256 collateralValue = SUPPLY_AMOUNT * oracle.getReservePrice(reserveId) * 1e6;
+      uint256 denominator = usdcPrice * 10 ** TOKEN_DECIMALS * 100_00;
+      uint256 borrowUnderCf = (collateralValue * (collateralFactor - BORROW_MARGIN_UNDER_CF)) /
+        denominator;
+      uint256 borrowOverCf = (collateralValue * (collateralFactor + BORROW_MARGIN_OVER_CF)) /
+        denominator;
+      address user = makeAddr(string.concat('at collateral factor ', listings[i].symbol));
       deal2(underlying, user, SUPPLY_AMOUNT);
       vm.startPrank(user);
       IERC20Metadata(underlying).approve(address(SPOKE), type(uint256).max);
       SPOKE.supply(reserveId, SUPPLY_AMOUNT, user);
       SPOKE.setUsingAsCollateral(reserveId, true, user);
+
+      uint256 snapshot = vm.snapshotState();
+      SPOKE.borrow(usdcReserveId, borrowUnderCf, user);
+      assertEq(
+        IERC20Metadata(AaveV4BaseAssets.USDC_UNDERLYING).balanceOf(user),
+        borrowUnderCf,
+        'borrow under collateral factor failed'
+      );
+      vm.revertToState(snapshot);
+
       vm.expectRevert(ISpoke.HealthFactorBelowThreshold.selector);
-      SPOKE.borrow(usdcReserveId, borrowAmount, user);
+      SPOKE.borrow(usdcReserveId, borrowOverCf, user);
       vm.stopPrank();
     }
   }
@@ -833,7 +853,11 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(address(reserve.hub), address(hub), 'hub mismatch');
     assertEq(uint256(reserve.assetId), assetId, 'assetId mismatch');
     assertEq(uint256(reserve.decimals), uint256(TOKEN_DECIMALS), 'decimals mismatch');
-    assertEq(uint256(cfg.collateralRisk), uint256(COLLATERAL_RISK), 'collateralRisk mismatch');
+    assertEq(
+      uint256(cfg.collateralRisk),
+      uint256(MSTRC_COLLATERAL_RISK),
+      'collateralRisk mismatch'
+    );
     assertEq(cfg.paused, false, 'paused mismatch');
     assertEq(cfg.frozen, false, 'frozen mismatch');
     assertEq(cfg.borrowable, false, 'borrowable mismatch');
@@ -867,7 +891,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(address(reserve.hub), address(hub), 'hub mismatch');
     assertEq(uint256(reserve.assetId), assetId, 'assetId mismatch');
     assertEq(uint256(reserve.decimals), uint256(TOKEN_DECIMALS), 'decimals mismatch');
-    assertEq(uint256(cfg.collateralRisk), uint256(COLLATERAL_RISK), 'collateralRisk mismatch');
+    assertEq(uint256(cfg.collateralRisk), uint256(ANTC_COLLATERAL_RISK), 'collateralRisk mismatch');
     assertEq(cfg.paused, false, 'paused mismatch');
     assertEq(cfg.frozen, false, 'frozen mismatch');
     assertEq(cfg.borrowable, false, 'borrowable mismatch');
@@ -1080,8 +1104,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
   function test_hubAssetListingsInput() public view {
     IConfigEngine.AssetListing[] memory items = proposal.hubAssetListings();
     assertEq(items.length, 7, 'length');
+    assertEq(
+      address(items[0].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[0].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[0].underlying, proposal.NFLXC(), 'underlying');
+    assertEq(
+      abi.encode(items[0].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[0].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[0].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1097,8 +1131,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(uint256(items[0].irData.baseDrawnRate), 0, 'baseDrawnRate');
     assertEq(uint256(items[0].irData.rateGrowthBeforeOptimal), 0, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[0].irData.rateGrowthAfterOptimal), 0, 'rateGrowthAfterOptimal');
+    assertEq(
+      address(items[1].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[1].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[1].underlying, proposal.ORCLC(), 'underlying');
+    assertEq(
+      abi.encode(items[1].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[1].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[1].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1114,8 +1158,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(uint256(items[1].irData.baseDrawnRate), 0, 'baseDrawnRate');
     assertEq(uint256(items[1].irData.rateGrowthBeforeOptimal), 0, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[1].irData.rateGrowthAfterOptimal), 0, 'rateGrowthAfterOptimal');
+    assertEq(
+      address(items[2].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[2].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[2].underlying, proposal.PLTRC(), 'underlying');
+    assertEq(
+      abi.encode(items[2].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[2].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[2].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1131,8 +1185,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(uint256(items[2].irData.baseDrawnRate), 0, 'baseDrawnRate');
     assertEq(uint256(items[2].irData.rateGrowthBeforeOptimal), 0, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[2].irData.rateGrowthAfterOptimal), 0, 'rateGrowthAfterOptimal');
+    assertEq(
+      address(items[3].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[3].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[3].underlying, proposal.AMDC(), 'underlying');
+    assertEq(
+      abi.encode(items[3].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[3].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[3].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1148,8 +1212,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(uint256(items[3].irData.baseDrawnRate), 0, 'baseDrawnRate');
     assertEq(uint256(items[3].irData.rateGrowthBeforeOptimal), 0, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[3].irData.rateGrowthAfterOptimal), 0, 'rateGrowthAfterOptimal');
+    assertEq(
+      address(items[4].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[4].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[4].underlying, proposal.NOWC(), 'underlying');
+    assertEq(
+      abi.encode(items[4].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[4].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[4].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1165,8 +1239,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(uint256(items[4].irData.baseDrawnRate), 0, 'baseDrawnRate');
     assertEq(uint256(items[4].irData.rateGrowthBeforeOptimal), 0, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[4].irData.rateGrowthAfterOptimal), 0, 'rateGrowthAfterOptimal');
+    assertEq(
+      address(items[5].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[5].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[5].underlying, proposal.MSTRC(), 'underlying');
+    assertEq(
+      abi.encode(items[5].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[5].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[5].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1182,8 +1266,18 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
     assertEq(uint256(items[5].irData.baseDrawnRate), 0, 'baseDrawnRate');
     assertEq(uint256(items[5].irData.rateGrowthBeforeOptimal), 0, 'rateGrowthBeforeOptimal');
     assertEq(uint256(items[5].irData.rateGrowthAfterOptimal), 0, 'rateGrowthAfterOptimal');
+    assertEq(
+      address(items[6].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
     assertEq(items[6].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[6].underlying, proposal.ANTC(), 'underlying');
+    assertEq(
+      abi.encode(items[6].tokenization),
+      abi.encode(V4EngineDefaults.noTokenization()),
+      'tokenization'
+    );
     assertEq(items[6].feeReceiver, address(AaveV4Base.TREASURY_SPOKE), 'feeReceiver');
     assertEq(items[6].liquidityFee, 0, 'liquidityFee');
     assertEq(
@@ -1204,6 +1298,11 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
   function test_spokeReserveListingsInput() public view {
     IConfigEngine.ReserveListing[] memory items = proposal.spokeReserveListings();
     assertEq(items.length, 7, 'length');
+    assertEq(
+      address(items[0].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[0].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[0].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[0].underlying, proposal.NFLXC(), 'underlying');
@@ -1224,6 +1323,11 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       'maxLiquidationBonus'
     );
     assertEq(uint256(items[0].dynamicConfig.liquidationFee), LIQUIDATION_FEE, 'liquidationFee');
+    assertEq(
+      address(items[1].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[1].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[1].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[1].underlying, proposal.ORCLC(), 'underlying');
@@ -1244,6 +1348,11 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       'maxLiquidationBonus'
     );
     assertEq(uint256(items[1].dynamicConfig.liquidationFee), LIQUIDATION_FEE, 'liquidationFee');
+    assertEq(
+      address(items[2].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[2].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[2].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[2].underlying, proposal.PLTRC(), 'underlying');
@@ -1264,6 +1373,11 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       'maxLiquidationBonus'
     );
     assertEq(uint256(items[2].dynamicConfig.liquidationFee), LIQUIDATION_FEE, 'liquidationFee');
+    assertEq(
+      address(items[3].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[3].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[3].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[3].underlying, proposal.AMDC(), 'underlying');
@@ -1284,6 +1398,11 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       'maxLiquidationBonus'
     );
     assertEq(uint256(items[3].dynamicConfig.liquidationFee), LIQUIDATION_FEE, 'liquidationFee');
+    assertEq(
+      address(items[4].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[4].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[4].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[4].underlying, proposal.NOWC(), 'underlying');
@@ -1304,11 +1423,16 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       'maxLiquidationBonus'
     );
     assertEq(uint256(items[4].dynamicConfig.liquidationFee), LIQUIDATION_FEE, 'liquidationFee');
+    assertEq(
+      address(items[5].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[5].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[5].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[5].underlying, proposal.MSTRC(), 'underlying');
     assertEq(items[5].priceSource, proposal.MAG7_SPOKE_MSTRC_PRICE_FEED(), 'priceSource');
-    assertEq(uint256(items[5].config.collateralRisk), COLLATERAL_RISK, 'collateralRisk');
+    assertEq(uint256(items[5].config.collateralRisk), MSTRC_COLLATERAL_RISK, 'collateralRisk');
     assertEq(items[5].config.paused, false, 'paused');
     assertEq(items[5].config.frozen, false, 'frozen');
     assertEq(items[5].config.borrowable, false, 'borrowable');
@@ -1324,11 +1448,16 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       'maxLiquidationBonus'
     );
     assertEq(uint256(items[5].dynamicConfig.liquidationFee), LIQUIDATION_FEE, 'liquidationFee');
+    assertEq(
+      address(items[6].spokeConfigurator),
+      address(AaveV4Base.SPOKE_CONFIGURATOR),
+      'spokeConfigurator'
+    );
     assertEq(items[6].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[6].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[6].underlying, proposal.ANTC(), 'underlying');
     assertEq(items[6].priceSource, proposal.MAG7_SPOKE_ANTC_PRICE_FEED(), 'priceSource');
-    assertEq(uint256(items[6].config.collateralRisk), COLLATERAL_RISK, 'collateralRisk');
+    assertEq(uint256(items[6].config.collateralRisk), ANTC_COLLATERAL_RISK, 'collateralRisk');
     assertEq(items[6].config.paused, false, 'paused');
     assertEq(items[6].config.frozen, false, 'frozen');
     assertEq(items[6].config.borrowable, false, 'borrowable');
@@ -1349,6 +1478,12 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
   function test_hubSpokeToAssetsAdditionsInput() public view {
     IConfigEngine.SpokeToAssetsAddition[] memory items = proposal.hubSpokeToAssetsAdditions();
     assertEq(items.length, 1, 'length');
+    assertEq(
+      address(items[0].hubConfigurator),
+      address(AaveV4Base.HUB_CONFIGURATOR),
+      'hubConfigurator'
+    );
+    assertEq(items[0].hub, address(AaveV4BaseHubs.EQUITIES_HUB), 'hub');
     assertEq(items[0].spoke, address(AaveV4BaseSpokes.MAG7_SPOKE), 'spoke');
     assertEq(items[0].assets.length, 7, 'assets length');
     assertEq(items[0].assets[0].underlying, proposal.NFLXC(), 'underlying');
@@ -1481,7 +1616,7 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
       );
   }
 
-  /// @dev hub config and interest rate data of an asset with its registration on the MAG7 Spoke
+  /// @dev hub config and interest rate data of an asset with its registration on the Mag-7 Spoke
   function _assetHash(uint256 assetId) internal view returns (bytes32) {
     IHub.AssetConfig memory cfg = HUB.getAssetConfig(assetId);
     return
