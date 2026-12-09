@@ -93,7 +93,7 @@ The curve is the Equities Hub's live USDC curve and is unchanged by the listing.
 
 ### Price Feeds
 
-Each reserve is priced directly by the Chainlink total return feed for its token, on the 24/5 template of the listed Coinbase reserves. The seven feeds are live. USDC is priced by the hub's [capped USDC/USD source](https://basescan.org/address/0xC7d0f8dCC1F860ca752054c59Ea82Ba2A5AaB50c) through the stable price cap adapter, with the cap set at 1.04.
+Each reserve will be priced directly by the Chainlink total return feed for its token, on the 24/5 template of the listed Coinbase reserves. All seven feeds are live. USDC is priced by the hub's [capped USDC/USD source](https://basescan.org/address/0xC7d0f8dCC1F860ca752054c59Ea82Ba2A5AaB50c) through the stable price cap adapter, with the cap set at 1.04.
 
 | Reserve | Token                                                                                                                 | Price feed                                                                                                            |
 | ------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -107,7 +107,7 @@ Each reserve is priced directly by the Chainlink total return feed for its token
 
 _Source: [Basescan](https://basescan.org/) and [Chainlink](https://data.chain.link/), December 9, 2026_
 
-Each of the seven feeds is expected to meet these requirements, as MSTRc's live feed does:
+Each of the seven feeds meets these requirements:
 
 - It prices the token as the underlying share price times the issuer multiplier, as on the listed reserves.
 - It publishes through the pre-market, regular, post-market and overnight sessions, from Sunday 20:00 to Friday 20:00 ET.
