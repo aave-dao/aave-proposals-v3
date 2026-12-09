@@ -280,7 +280,7 @@ Create the following Allowances for the AFC to bridge the assets to Ethereum. ET
 
 | Token           | Amount  | Address                                      |
 | --------------- | ------- | -------------------------------------------- |
-| WETH            | 452     | `0x4200000000000000000000000000000000000006` |
+| WETH            | 700     | `0x4200000000000000000000000000000000000006` |
 | USDbC (Bridged) | 18,000  | `0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA` |
 | USDC (Native)   | 212,100 | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
 | weETH           | 16.00   | `0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A` |

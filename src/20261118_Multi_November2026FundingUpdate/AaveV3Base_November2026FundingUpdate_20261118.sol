@@ -21,7 +21,7 @@ import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSele
 contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   using SafeERC20 for IERC20;
 
-  uint256 public constant AFC_WETH_ALLOWANCE = 452 ether;
+  uint256 public constant AFC_WETH_ALLOWANCE = 700 ether;
   uint256 public constant AFC_WEETH_ALLOWANCE = 16 ether;
   uint256 public constant AFC_CBETH_ALLOWANCE = 9.35 ether;
   uint256 public constant AFC_WSTETH_ALLOWANCE = 5.56 ether;
