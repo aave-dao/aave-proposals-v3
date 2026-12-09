@@ -77,13 +77,32 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008_Test is ProtocolV3Tes
   }
 
   function test_capsOnboarding() public {
-    assertEq(_usdgKeyState().onboardingUntil, 0, 'no onboarding before the listing');
+    ICapsRangeValidationModule.KeyState memory state = _usdgKeyState();
+    assertEq(state.maxCap, 27_000_000, 'the caps activation should hold the USDG entry');
+    assertEq(state.onboardingUntil, 0, 'no onboarding before the listing');
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    ICapsRangeValidationModule.KeyState memory state = _usdgKeyState();
+    state = _usdgKeyState();
     assertEq(state.onboardingUntil, block.timestamp + 21 days, 'onboarding should run 21 days');
     assertEq(state.listingCap, 27_000_000, 'listing cap should be the listed borrow cap');
-    assertEq(state.maxCap, 27_000_000, 'max cap should be the listed borrow cap');
+    assertEq(state.maxCap, 27_000_000, 'the listing should not change the max cap');
+  }
+
+  /// @dev The Risk Council can remove the USDG entry before the listing. setOnboarding then reverts, so the listing must not call it.
+  function test_noOnboardingWithoutCapsEntry() public {
+    ICapsRangeValidationModule rvm = ICapsRangeValidationModule(
+      MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE
+    );
+    ICapsRangeValidationModule.RateLimitConfig memory noEntry;
+    address usdg = proposal.USDG();
+    vm.prank(rvm.riskCouncil());
+    rvm.setRateLimitConfig(usdg, ICapsRangeValidationModule.CapKind.BORROW, noEntry);
+    assertEq(_usdgKeyState().maxCap, 0, 'USDG entry should be removed');
+
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    assertEq(_usdgBorrowCap(), 27_000_000, 'listing should execute without a caps entry');
+    assertEq(_usdgKeyState().onboardingUntil, 0, 'no onboarding without a caps entry');
   }
 
   /// @dev Cuts skip USDG while it onboards. After that, the cut lowers the borrow cap to the debt (0 on the fork) plus one buffer.

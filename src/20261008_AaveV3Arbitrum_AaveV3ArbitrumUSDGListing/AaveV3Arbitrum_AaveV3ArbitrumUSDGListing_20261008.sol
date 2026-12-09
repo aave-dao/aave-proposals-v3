@@ -36,6 +36,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008 is AaveV3PayloadArbit
       referralCode: 0
     });
 
+    // must stay after the listing: setOnboarding records the live Pool borrow cap as the listing cap
     IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     if (rvm.getKeyState(USDG, IRvm.CapKind.BORROW).maxCap != 0) {
       rvm.setOnboarding(
