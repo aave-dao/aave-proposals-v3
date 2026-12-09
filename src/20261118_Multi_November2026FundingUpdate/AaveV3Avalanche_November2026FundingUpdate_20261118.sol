@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Avalanche, AaveV3AvalancheAssets} from 'aave-address-book/AaveV3Avalanche.sol';
 import {AaveV2AvalancheAssets} from 'aave-address-book/AaveV2Avalanche.sol';
+import {MiscAvalanche} from 'aave-address-book/MiscAvalanche.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
 
 /**
@@ -13,9 +14,6 @@ import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGen
  * - Discussion: https://governance.aave.com/t/direct-to-aip-november-2026-funding-update/26312
  */
 contract AaveV3Avalanche_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
-  // https://snowtrace.io/address/0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2
-  address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
-
   uint256 public constant AAVE_LABS_DAIE_ALLOWANCE = 235_500 ether;
   uint256 public constant AAVE_LABS_USDCE_ALLOWANCE = 51_300e6;
   uint256 public constant AAVE_LABS_USDC_ALLOWANCE = 208_500e6;
@@ -39,6 +37,10 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118 is IProposalGenericE
   }
 
   function _approveAaveLabs(address token, uint256 amount) internal {
-    AaveV3Avalanche.COLLECTOR.approve(IERC20(token), AAVE_LABS, amount);
+    AaveV3Avalanche.COLLECTOR.approve(
+      IERC20(token),
+      MiscAvalanche.AAVE_LABS_FUNDING_RECEIVER,
+      amount
+    );
   }
 }

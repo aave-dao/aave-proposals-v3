@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Avalanche, AaveV3AvalancheAssets} from 'aave-address-book/AaveV3Avalanche.sol';
 import {AaveV2AvalancheAssets} from 'aave-address-book/AaveV2Avalanche.sol';
+import {MiscAvalanche} from 'aave-address-book/MiscAvalanche.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -68,7 +69,10 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
 
     for (uint256 i = 0; i < tokens.length; i++) {
       assertEq(
-        IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), proposal.AAVE_LABS()),
+        IERC20(tokens[i]).allowance(
+          address(AaveV3Avalanche.COLLECTOR),
+          MiscAvalanche.AAVE_LABS_FUNDING_RECEIVER
+        ),
         0,
         'Aave Labs should have no allowance before execution'
       );
@@ -78,7 +82,10 @@ contract AaveV3Avalanche_November2026FundingUpdate_20261118_Test is ProtocolV3Te
 
     for (uint256 i = 0; i < tokens.length; i++) {
       assertEq(
-        IERC20(tokens[i]).allowance(address(AaveV3Avalanche.COLLECTOR), proposal.AAVE_LABS()),
+        IERC20(tokens[i]).allowance(
+          address(AaveV3Avalanche.COLLECTOR),
+          MiscAvalanche.AAVE_LABS_FUNDING_RECEIVER
+        ),
         allowances[i],
         'unexpected Aave Labs allowance'
       );

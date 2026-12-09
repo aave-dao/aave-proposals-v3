@@ -5,6 +5,7 @@ import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
 import {GhoEthereum} from 'aave-address-book/GhoEthereum.sol';
+import {GhoBase} from 'aave-address-book/GhoBase.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSelectors.sol';
@@ -110,7 +111,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     );
   }
 
-  function test_expandSwapSteward() public {
+  function test_setSwappablePairs() public {
     address[4] memory tokens = [
       AaveV3EthereumAssets.USDtb_UNDERLYING,
       AaveV3EthereumAssets.USDG_UNDERLYING,
@@ -204,12 +205,12 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     IERC20 aUsdc = IERC20(AaveV3EthereumAssets.USDC_A_TOKEN);
     IERC20 aUsdt = IERC20(AaveV3EthereumAssets.USDT_A_TOKEN);
     assertEq(
-      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AAVE_LABS_FUNDING_RECEIVER),
       0,
       'Aave Labs should have no aEthUSDC allowance before execution'
     );
     assertEq(
-      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AAVE_LABS_FUNDING_RECEIVER),
       0,
       'Aave Labs should have no aEthUSDT allowance before execution'
     );
@@ -217,12 +218,12 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     executePayload(vm, address(proposal));
 
     assertEq(
-      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      aUsdc.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AAVE_LABS_FUNDING_RECEIVER),
       proposal.AAVE_LABS_USDC_ALLOWANCE(),
       'unexpected Aave Labs aEthUSDC allowance'
     );
     assertEq(
-      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), proposal.AAVE_LABS()),
+      aUsdt.allowance(address(AaveV3Ethereum.COLLECTOR), MiscEthereum.AAVE_LABS_FUNDING_RECEIVER),
       proposal.AAVE_LABS_USDT_ALLOWANCE(),
       'unexpected Aave Labs aEthUSDT allowance'
     );
@@ -351,7 +352,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     executePayload(vm, address(proposal));
 
     config = bridge.getDestinationRemoteConfig(CCIPChainSelectors.BASE);
-    assertEq(config.destination, abi.encode(proposal.BASE_BRIDGE_DESTINATION()));
+    assertEq(config.destination, abi.encode(GhoBase.GHO_CCIP_BRIDGE));
     assertEq(config.extraArgsOverride, new bytes(0));
     assertEq(config.gasLimit, proposal.BASE_BRIDGE_GAS_LIMIT());
   }

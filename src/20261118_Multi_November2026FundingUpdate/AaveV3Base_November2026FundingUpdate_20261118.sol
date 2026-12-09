@@ -5,6 +5,7 @@ import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {SafeERC20} from 'openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol';
 import {IWETH} from 'aave-v3-origin/contracts/helpers/interfaces/IWETH.sol';
 import {AaveV3Base, AaveV3BaseAssets} from 'aave-address-book/AaveV3Base.sol';
+import {GhoBase} from 'aave-address-book/GhoBase.sol';
 import {MiscBase} from 'aave-address-book/MiscBase.sol';
 import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
@@ -19,9 +20,6 @@ import {CCIPChainSelectors} from 'src/helpers/gho-launch/constants/CCIPChainSele
  */
 contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecutor {
   using SafeERC20 for IERC20;
-
-  // https://basescan.org/address/0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2
-  address public constant GHO_CCIP_BRIDGE = 0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2;
 
   uint256 public constant AFC_WETH_ALLOWANCE = 452 ether;
   uint256 public constant AFC_WEETH_ALLOWANCE = 16 ether;
@@ -48,7 +46,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118 is IProposalGenericExecut
 
   function _bridgeGho() internal {
     IERC20 gho = IERC20(AaveV3BaseAssets.GHO_UNDERLYING);
-    IAaveGhoCcipBridge bridge = IAaveGhoCcipBridge(GHO_CCIP_BRIDGE);
+    IAaveGhoCcipBridge bridge = IAaveGhoCcipBridge(GhoBase.GHO_CCIP_BRIDGE);
 
     uint256 balance = gho.balanceOf(address(AaveV3Base.COLLECTOR));
     AaveV3Base.COLLECTOR.transfer(gho, address(this), balance);

@@ -3,6 +3,7 @@ pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Base, AaveV3BaseAssets} from 'aave-address-book/AaveV3Base.sol';
+import {GhoBase} from 'aave-address-book/GhoBase.sol';
 import {GovernanceV3Base} from 'aave-address-book/GovernanceV3Base.sol';
 import {MiscBase} from 'aave-address-book/MiscBase.sol';
 import {IAaveGhoCcipBridge} from 'aave-helpers/src/bridges/ccip/interfaces/IAaveGhoCcipBridge.sol';
@@ -133,7 +134,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
     IERC20 gho = IERC20(AaveV3BaseAssets.GHO_UNDERLYING);
     uint256 balance = gho.balanceOf(address(AaveV3Base.COLLECTOR));
     assertGt(balance, 0, 'collector should hold GHO to bridge');
-    uint256 fee = IAaveGhoCcipBridge(proposal.GHO_CCIP_BRIDGE()).quoteBridge(
+    uint256 fee = IAaveGhoCcipBridge(GhoBase.GHO_CCIP_BRIDGE).quoteBridge(
       CCIPChainSelectors.ETHEREUM,
       balance,
       address(gho)
@@ -141,7 +142,7 @@ contract AaveV3Base_November2026FundingUpdate_20261118_Test is ProtocolV3TestBas
     assertGt(fee, 0, 'bridge fee should be paid in GHO');
     assertGt(balance - fee, 0, 'should bridge GHO');
 
-    vm.expectEmit(false, true, true, true, proposal.GHO_CCIP_BRIDGE());
+    vm.expectEmit(false, true, true, true, GhoBase.GHO_CCIP_BRIDGE);
     emit IAaveGhoCcipBridge.BridgeMessageInitiated(
       bytes32(0),
       CCIPChainSelectors.ETHEREUM,

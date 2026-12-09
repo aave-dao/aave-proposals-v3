@@ -4,6 +4,7 @@ pragma solidity ^0.8.0;
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {AaveV3Ethereum, AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
 import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
+import {GhoBase} from 'aave-address-book/GhoBase.sol';
 import {GhoEthereum} from 'aave-address-book/GhoEthereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IWrappedTokenGatewayV3} from 'aave-v3-origin/contracts/helpers/interfaces/IWrappedTokenGatewayV3.sol';
@@ -42,8 +43,6 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   uint256 public constant BUGBOUNTY_FEE = 800e6;
   uint256 public constant BUGBOUNTY_TOTAL_AMOUNT = 8_800e6;
 
-  // https://etherscan.io/address/0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2
-  address public constant AAVE_LABS = 0x4aD8bF8e4FBaf415d51Eb394a2e097fF150353c2;
   uint256 public constant AAVE_LABS_USDC_ALLOWANCE = 2_104_435e6;
   uint256 public constant AAVE_LABS_USDT_ALLOWANCE = 2_104_435e6;
 
@@ -70,15 +69,13 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   uint256 public constant EURC_SWAP_BUDGET = 230_000e6;
   uint256 public constant SUSDE_SWAP_BUDGET = 130_000 ether;
 
-  // https://basescan.org/address/0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2
-  address public constant BASE_BRIDGE_DESTINATION = 0x8B220a1bDd6A0f0f275DB7a10f4a37afE81bF8C2;
   uint32 public constant BASE_BRIDGE_GAS_LIMIT = 450_000;
 
   function execute() external {
     _aaveLabsPayment();
     _bugBounty();
     _depositEth();
-    _expandSwapSteward();
+    _setSwappablePairs();
     _ethAndBtcConsolidation();
     _allowances();
     _setBaseBridgeDestination();
@@ -87,12 +84,12 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   function _aaveLabsPayment() internal {
     AaveV3Ethereum.COLLECTOR.approve(
       IERC20(AaveV3EthereumAssets.USDC_A_TOKEN),
-      AAVE_LABS,
+      MiscEthereum.AAVE_LABS_FUNDING_RECEIVER,
       AAVE_LABS_USDC_ALLOWANCE
     );
     AaveV3Ethereum.COLLECTOR.approve(
       IERC20(AaveV3EthereumAssets.USDT_A_TOKEN),
-      AAVE_LABS,
+      MiscEthereum.AAVE_LABS_FUNDING_RECEIVER,
       AAVE_LABS_USDT_ALLOWANCE
     );
   }
@@ -131,30 +128,30 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
     );
   }
 
-  function _expandSwapSteward() internal {
-    _setSwappablePairs(
+  function _setSwappablePairs() internal {
+    _setSwappablePair(
       AaveV3EthereumAssets.USDtb_UNDERLYING,
       AaveV3EthereumAssets.USDtb_ORACLE,
       USDTB_SWAP_BUDGET
     );
-    _setSwappablePairs(
+    _setSwappablePair(
       AaveV3EthereumAssets.USDG_UNDERLYING,
       AaveV3EthereumAssets.USDG_ORACLE,
       USDG_SWAP_BUDGET
     );
-    _setSwappablePairs(
+    _setSwappablePair(
       AaveV3EthereumAssets.EURC_UNDERLYING,
       AaveV3EthereumAssets.EURC_ORACLE,
       EURC_SWAP_BUDGET
     );
-    _setSwappablePairs(
+    _setSwappablePair(
       AaveV3EthereumAssets.sUSDe_UNDERLYING,
       AaveV3EthereumAssets.sUSDe_ORACLE,
       SUSDE_SWAP_BUDGET
     );
   }
 
-  function _setSwappablePairs(address token, address oracle, uint256 budget) internal {
+  function _setSwappablePair(address token, address oracle, uint256 budget) internal {
     IMainnetSwapSteward steward = IMainnetSwapSteward(AaveV3Ethereum.COLLECTOR_SWAP_STEWARD);
     steward.setTokenOracle(token, oracle);
     steward.setSwappablePair(token, AaveV3EthereumAssets.GHO_UNDERLYING, true);
@@ -198,7 +195,7 @@ contract AaveV3Ethereum_November2026FundingUpdate_20261118 is IProposalGenericEx
   function _setBaseBridgeDestination() internal {
     IAaveGhoCcipBridge(GhoEthereum.GHO_CCIP_BRIDGE).setDestinationChain(
       CCIPChainSelectors.BASE,
-      abi.encode(BASE_BRIDGE_DESTINATION),
+      abi.encode(GhoBase.GHO_CCIP_BRIDGE),
       bytes(''),
       BASE_BRIDGE_GAS_LIMIT
     );
