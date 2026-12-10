@@ -33,7 +33,7 @@ interface IRiskOracleSetup {
  * @dev Test for AaveV3Ethereum_CapsRateLimiterActivation_20261209
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol -vv
  *
- * DRAFT: the forwarder address is a `TODO` placeholder, so the payload and this test do not compile until it is set.
+ * DRAFT: pending the items marked TODO.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3TestBase {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -66,7 +66,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   uint256 internal cutAgentId;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26594313);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26600800);
     proposal = new AaveV3Ethereum_CapsRateLimiterActivation_20261209();
 
     uint256 startCount = HUB.getAgentCount();
@@ -149,7 +149,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
   /// @dev The operator setup that has to happen before the AIP: the admin Safe owns the RiskOracle, which knows
   ///      the update type and accepts the Router. TODO: fails until the deployer EOA hands the RiskOracle over (at
-  ///      block 26,594,313 it still owns it, with no update type and no authorized sender).
+  ///      block 26,600,800 it still owns it, with no update type and no authorized sender).
   function test_riskOracleHandedOver() public view {
     assertEq(
       IOwnable(RISK_ORACLE).owner(),
@@ -370,7 +370,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertApproxEqAbs(
       debtToken.balanceOf(borrower),
       debtBefore + BORROW_AMOUNT,
-      1,
+      2, // index rounding on the mint and on the balance read
       'debt not on the borrower'
     );
     assertEq(IERC20Metadata(weth).balanceOf(address(FORWARDER)), 0, 'forwarder kept tokens');

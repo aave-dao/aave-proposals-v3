@@ -5,7 +5,7 @@ discussions: "https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limite
 snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d"
 ---
 
-> **DRAFT.** The parameters are Arbitrum Core's, with L_max ($15M) in tokens at Ethereum oracle prices. Still open: the forwarder address and the items marked TODO below.
+> **DRAFT.** The parameters are Arbitrum Core's, with L_max ($15M) in tokens at Ethereum oracle prices. Still open: the items marked TODO below.
 
 ## Simple Summary
 
@@ -23,7 +23,7 @@ The payload performs three groups of actions.
 
 **1. Grant RISK_ADMIN.** `addRiskAdmin` on `AaveV3Ethereum.ACL_MANAGER` for `LLAMARISK_CAPS_RAISE_AGENT`, `LLAMARISK_CAPS_CUT_AGENT` and `LLAMARISK_CAPS_BORROW_FORWARDER`. The two agents are stock `AaveBorrowCapAgent` deployments. They delegatecall `AaveV3Ethereum.CONFIG_ENGINE`, and because delegatecall preserves the caller, the PoolConfigurator sees the agent when it calls `setBorrowCap`, so the role has to sit on the agent.
 
-`LLAMARISK_CAPS_BORROW_FORWARDER` is the `CapsBorrowForwarder`. It lets the Risk Council Safe raise a borrow cap and borrow for a known large borrower in the same transaction, never above the module's hard maximum. It writes through the config engine as the agents do. Owner `GovernanceV3Ethereum.EXECUTOR_LVL_1`, caller the Risk Council Safe. Each raise adds at most 12 buffers of the asset, as on Arbitrum, at most once every 36 hours per asset, similar to the Risk Steward's borrow cap limits (at most +100% every 36 hours), though not identical: the forwarder counts in buffers of the asset, not a share of the cap. TODO: the forwarder is not deployed on Ethereum yet; the payload reverts until its address is set.
+`LLAMARISK_CAPS_BORROW_FORWARDER` is the `CapsBorrowForwarder`. It lets the Risk Council Safe raise a borrow cap and borrow for a known large borrower in the same transaction, never above the module's hard maximum. It writes through the config engine as the agents do. Owner `GovernanceV3Ethereum.EXECUTOR_LVL_1`, caller the Risk Council Safe. Each raise adds at most 12 buffers of the asset, as on Arbitrum, at most once every 36 hours per asset, similar to the Risk Steward's borrow cap limits (at most +100% every 36 hours), though not identical: the forwarder counts in buffers of the asset, not a share of the cap.
 
 **2. Register the agents.** Both are registered on `MiscEthereum.AGENT_HUB` with `MiscEthereum.PROTOCOL_GUARDIAN` as agent admin, so either agent can be disabled without a governance cycle.
 
@@ -149,7 +149,7 @@ No reserve configuration is changed by this payload. The snapshot diff is empty 
 
 This payload does not deploy CRE workflows or register Router routes. The order around it:
 
-1. Before the AIP: the deployer hands the caps RiskOracle to the admin Safe, which adds the `BorrowCapUpdate_Core` update type and authorizes the Router. TODO: pending at block 26,594,313.
+1. Before the AIP: the deployer hands the caps RiskOracle to the admin Safe, which adds the `BorrowCapUpdate_Core` update type and authorizes the Router. TODO: pending at block 26,600,800.
 2. The AIP executes.
 3. The admin Safe sets up the parameter registry (market and every listed reserve): trigger (`triggerBps`), margin (`marginBps`, `minMarginTokens`), as on Arbitrum: a raise is due once headroom falls to 20% of the buffer, with a margin of 1% of the buffer and at least 1 token.
 4. The raise workflow is deployed and its route added, throttle off. Its first runs are checked.
@@ -188,7 +188,7 @@ The first keeper run cuts each cap that sits above debt plus one buffer and the 
 - `LLAMARISK_CAPS_REDUCER_ORACLE`: [0x4523904BC22C54468C9D5622705Bf507a8cd3420](https://etherscan.io/address/0x4523904BC22C54468C9D5622705Bf507a8cd3420)
 - `LLAMARISK_CAPS_RAISE_AGENT`: [0xC85f0960d56C4634F3BE6dd3630533995210ce32](https://etherscan.io/address/0xC85f0960d56C4634F3BE6dd3630533995210ce32)
 - `LLAMARISK_CAPS_CUT_AGENT`: [0x6e73d99Ff60384771e04091Eb9d16C165FD5cf17](https://etherscan.io/address/0x6e73d99Ff60384771e04091Eb9d16C165FD5cf17)
-- `LLAMARISK_CAPS_BORROW_FORWARDER`: TODO (not deployed yet)
+- `LLAMARISK_CAPS_BORROW_FORWARDER`: [0x8E2E0b82046B6eB4E7970E3a7fE646a86E1aD616](https://etherscan.io/address/0x8E2E0b82046B6eB4E7970E3a7fE646a86E1aD616)
 - `CHAINLINK_CRE_FORWARDER`: [0x0b93082D9b3C7C97fAcd250082899BAcf3af3885](https://etherscan.io/address/0x0b93082D9b3C7C97fAcd250082899BAcf3af3885)
 
 The admin Safe and the Router are already in the address book as `MiscEthereum` keys. The `LLAMARISK_CAPS_*` contracts are pinned in an `EthereumLlamaGuardCaps` library in the payload under the key names they take in `MiscEthereum`. TODO: read them from `MiscEthereum` once the address book release ships, and confirm they are verified on Etherscan.

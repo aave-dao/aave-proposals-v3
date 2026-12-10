@@ -25,8 +25,8 @@ library EthereumLlamaGuardCaps {
     0x4523904BC22C54468C9D5622705Bf507a8cd3420;
   address internal constant LLAMARISK_CAPS_RAISE_AGENT = 0xC85f0960d56C4634F3BE6dd3630533995210ce32;
   address internal constant LLAMARISK_CAPS_CUT_AGENT = 0x6e73d99Ff60384771e04091Eb9d16C165FD5cf17;
-  /// TODO: CapsBorrowForwarder is not deployed on Ethereum yet. Set its address here.
-  address internal constant LLAMARISK_CAPS_BORROW_FORWARDER = TODO;
+  address internal constant LLAMARISK_CAPS_BORROW_FORWARDER =
+    0x8E2E0b82046B6eB4E7970E3a7fE646a86E1aD616;
 }
 
 /**
@@ -35,8 +35,7 @@ library EthereumLlamaGuardCaps {
  * - Snapshot: https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d
  * - Discussion: https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219
  *
- * DRAFT: the parameters are Arbitrum Core's. The forwarder address is still `TODO`, so the payload does not compile
- * until it is set.
+ * DRAFT: the parameters are Arbitrum Core's.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericExecutor {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -44,7 +43,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   error UnexpectedAgentId(uint256 expected, uint256 actual);
   error NoLiveBorrowCap(address asset);
 
-  /// @dev The AgentHub holds agents 0 to 6 (getAgentCount() = 7 at block 26,594,313, 9 Dec 2026). The workflow
+  /// @dev The AgentHub holds agents 0 to 6 (getAgentCount() = 7 at block 26,600,731, 10 Dec 2026). The workflow
   ///      and keeper configs name these ids, so the payload reverts rather than wire the RVM to other ids if a
   ///      registration lands first. TODO: re-read getAgentCount() right before the AIP is submitted.
   uint256 public constant RAISE_AGENT_ID = 7;
@@ -161,7 +160,6 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
     AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(EthereumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT);
     AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(EthereumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT);
     // The forwarder raises a cap through the config engine too, for a Risk Council batch borrow.
-    // TODO: not deployed yet, see EthereumLlamaGuardCaps.
     AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(EthereumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
   }
 
