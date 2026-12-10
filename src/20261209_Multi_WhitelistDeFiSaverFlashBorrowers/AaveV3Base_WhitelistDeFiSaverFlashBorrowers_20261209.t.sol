@@ -60,7 +60,7 @@ contract AaveV3Base_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
 
   function _deprecatedFlashBorrowers()
     internal
-    view
+    pure
     override
     returns (address[] memory deprecated)
   {
