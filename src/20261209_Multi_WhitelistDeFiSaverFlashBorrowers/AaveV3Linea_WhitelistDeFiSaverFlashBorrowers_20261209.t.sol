@@ -14,6 +14,9 @@ import {AaveV3Linea_WhitelistDeFiSaverFlashBorrowers_20261209} from './AaveV3Lin
 contract AaveV3Linea_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
   DeFiSaverFlashBorrowerBaseTest
 {
+  // https://lineascan.build/address/0x09fBeC68D216667C3262211D2E5609578951dCE0
+  address internal constant DFS_REGISTRY = 0x09fBeC68D216667C3262211D2E5609578951dCE0;
+
   AaveV3Linea_WhitelistDeFiSaverFlashBorrowers_20261209 internal proposal;
 
   function setUp() public {
@@ -65,6 +68,10 @@ contract AaveV3Linea_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
     returns (address[] memory deprecated)
   {
     deprecated = new address[](0);
+  }
+
+  function _dfsRegistry() internal pure override returns (address) {
+    return DFS_REGISTRY;
   }
 
   function _flashLoanAsset() internal pure override returns (address) {

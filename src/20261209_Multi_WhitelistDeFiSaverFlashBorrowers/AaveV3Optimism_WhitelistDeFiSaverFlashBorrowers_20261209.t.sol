@@ -14,6 +14,9 @@ import {AaveV3Optimism_WhitelistDeFiSaverFlashBorrowers_20261209} from './AaveV3
 contract AaveV3Optimism_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
   DeFiSaverFlashBorrowerBaseTest
 {
+  // https://optimistic.etherscan.io/address/0xAf707Ee480204Ed6e2640B53cE86F680D28Afcbd
+  address internal constant DFS_REGISTRY = 0xAf707Ee480204Ed6e2640B53cE86F680D28Afcbd;
+
   AaveV3Optimism_WhitelistDeFiSaverFlashBorrowers_20261209 internal proposal;
 
   function setUp() public {
@@ -67,6 +70,10 @@ contract AaveV3Optimism_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
     deprecated = new address[](2);
     deprecated[0] = proposal.DEPRECATED_FL_AAVE_V3();
     deprecated[1] = proposal.DEPRECATED_FL_ACTION();
+  }
+
+  function _dfsRegistry() internal pure override returns (address) {
+    return DFS_REGISTRY;
   }
 
   function _flashLoanAsset() internal pure override returns (address) {

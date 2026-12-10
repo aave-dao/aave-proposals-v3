@@ -14,6 +14,9 @@ import {AaveV3Avalanche_WhitelistDeFiSaverFlashBorrowers_20261209} from './AaveV
 contract AaveV3Avalanche_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
   DeFiSaverFlashBorrowerBaseTest
 {
+  // https://snowtrace.io/address/0x3f45907861127fE6Ac657ff56e860026Fb7e16d1
+  address internal constant DFS_REGISTRY = 0x3f45907861127fE6Ac657ff56e860026Fb7e16d1;
+
   AaveV3Avalanche_WhitelistDeFiSaverFlashBorrowers_20261209 internal proposal;
 
   function setUp() public {
@@ -65,6 +68,10 @@ contract AaveV3Avalanche_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
     returns (address[] memory deprecated)
   {
     deprecated = new address[](0);
+  }
+
+  function _dfsRegistry() internal pure override returns (address) {
+    return DFS_REGISTRY;
   }
 
   function _flashLoanAsset() internal pure override returns (address) {

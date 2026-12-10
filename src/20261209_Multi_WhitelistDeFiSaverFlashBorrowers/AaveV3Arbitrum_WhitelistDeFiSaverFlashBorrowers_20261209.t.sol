@@ -14,6 +14,9 @@ import {AaveV3Arbitrum_WhitelistDeFiSaverFlashBorrowers_20261209} from './AaveV3
 contract AaveV3Arbitrum_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
   DeFiSaverFlashBorrowerBaseTest
 {
+  // https://arbiscan.io/address/0xBF1CaC12DB60819Bfa71A328282ecbc1D40443aA
+  address internal constant DFS_REGISTRY = 0xBF1CaC12DB60819Bfa71A328282ecbc1D40443aA;
+
   AaveV3Arbitrum_WhitelistDeFiSaverFlashBorrowers_20261209 internal proposal;
 
   function setUp() public {
@@ -67,6 +70,10 @@ contract AaveV3Arbitrum_WhitelistDeFiSaverFlashBorrowers_20261209_Test is
     deprecated = new address[](2);
     deprecated[0] = proposal.DEPRECATED_FL_AAVE_V3();
     deprecated[1] = proposal.DEPRECATED_FL_ACTION();
+  }
+
+  function _dfsRegistry() internal pure override returns (address) {
+    return DFS_REGISTRY;
   }
 
   function _flashLoanAsset() internal pure override returns (address) {

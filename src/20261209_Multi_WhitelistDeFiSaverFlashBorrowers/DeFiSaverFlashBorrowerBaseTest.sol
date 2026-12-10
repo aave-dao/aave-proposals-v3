@@ -7,6 +7,9 @@ import {IPool, IACLManager} from 'aave-address-book/AaveV3.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 
+import {IDFSRegistry} from '../interfaces/IDFSRegistry.sol';
+import {IFLAction} from '../interfaces/IFLAction.sol';
+
 /**
  * @dev Flash loan receiver that repays principal plus premium and records the premium charged.
  */
@@ -30,6 +33,9 @@ contract PremiumRecordingReceiver {
  * @dev Shared checks for the DeFi Saver FLAction flash borrower payloads.
  */
 abstract contract DeFiSaverFlashBorrowerBaseTest is ProtocolV3TestBase {
+  /// @dev `FLAction` id in DeFi Saver's DFSRegistry.
+  bytes4 internal constant FL_ACTION_ID = bytes4(keccak256('FLAction'));
+
   function _payload() internal view virtual returns (address);
 
   function _pool() internal view virtual returns (IPool);
@@ -43,6 +49,18 @@ abstract contract DeFiSaverFlashBorrowerBaseTest is ProtocolV3TestBase {
 
   /// @dev Asset used to check the flash loan premium.
   function _flashLoanAsset() internal view virtual returns (address);
+
+  /// @dev DeFi Saver's DFSRegistry on this network.
+  function _dfsRegistry() internal pure virtual returns (address);
+
+  function test_flActionInDFSRegistry() public view {
+    assertEq(IFLAction(_flAction()).registry(), _dfsRegistry(), 'FLAction registry');
+    assertEq(
+      IDFSRegistry(_dfsRegistry()).getAddr(FL_ACTION_ID),
+      _flAction(),
+      'DFSRegistry FLAction'
+    );
+  }
 
   function test_isFlashBorrower() public {
     address[] memory deprecated = _deprecatedFlashBorrowers();
