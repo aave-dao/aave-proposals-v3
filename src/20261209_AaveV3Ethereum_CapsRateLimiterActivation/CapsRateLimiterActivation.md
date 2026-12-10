@@ -5,7 +5,7 @@ discussions: "https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limite
 snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d"
 ---
 
-> **DRAFT.** The parameters are Arbitrum Core's. The buffer ceilings and floors (from L_max), the forwarder's buffer limit and the expected caps are TODO pending LlamaRisk R&D.
+> **DRAFT.** The parameters are Arbitrum Core's, with L_max ($15M) in tokens at Ethereum oracle prices. Still open: the forwarder address, the supply-cap-1 exclusions and the items marked TODO below.
 
 ## Simple Summary
 
@@ -23,7 +23,7 @@ The payload performs three groups of actions.
 
 **1. Grant RISK_ADMIN.** `addRiskAdmin` on `AaveV3Ethereum.ACL_MANAGER` for `LLAMARISK_CAPS_RAISE_AGENT`, `LLAMARISK_CAPS_CUT_AGENT` and `LLAMARISK_CAPS_BORROW_FORWARDER`. The two agents are stock `AaveBorrowCapAgent` deployments. They delegatecall `AaveV3Ethereum.CONFIG_ENGINE`, and because delegatecall preserves the caller, the PoolConfigurator sees the agent when it calls `setBorrowCap`, so the role has to sit on the agent.
 
-`LLAMARISK_CAPS_BORROW_FORWARDER` is the `CapsBorrowForwarder`. It lets the Risk Council Safe raise a borrow cap and borrow for a known large borrower in the same transaction, never above the module's hard maximum. It writes through the config engine as the agents do. Owner `GovernanceV3Ethereum.EXECUTOR_LVL_1`, caller the Risk Council Safe. Each raise adds at most TODO buffers of the asset (Arbitrum: 12), at most once every 36 hours per asset, similar to the Risk Steward's borrow cap limits (at most +100% every 36 hours), though not identical: the forwarder counts in buffers of the asset, not a share of the cap. TODO: the forwarder is not deployed on Ethereum yet; the payload reverts until its address is set.
+`LLAMARISK_CAPS_BORROW_FORWARDER` is the `CapsBorrowForwarder`. It lets the Risk Council Safe raise a borrow cap and borrow for a known large borrower in the same transaction, never above the module's hard maximum. It writes through the config engine as the agents do. Owner `GovernanceV3Ethereum.EXECUTOR_LVL_1`, caller the Risk Council Safe. Each raise adds at most 12 buffers of the asset, as on Arbitrum, at most once every 36 hours per asset, similar to the Risk Steward's borrow cap limits (at most +100% every 36 hours), though not identical: the forwarder counts in buffers of the asset, not a share of the cap. TODO: the forwarder is not deployed on Ethereum yet; the payload reverts until its address is set.
 
 **2. Register the agents.** Both are registered on `MiscEthereum.AGENT_HUB` with `MiscEthereum.PROTOCOL_GUARDIAN` as agent admin, so either agent can be disabled without a governance cycle.
 
@@ -38,82 +38,82 @@ The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The w
 
 **3. Configure the range validation module.** `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE` is owned by `GovernanceV3Ethereum.EXECUTOR_LVL_1`. The payload calls `setAgent` for agent 7 (raise) and agent 8 (cut), `setBounds` for the Risk Council limits, and `setRateLimitConfig` once per listed reserve. `setAgent` checks that each agent points to this AgentHub, this module and the Ethereum Core Pool.
 
-| Reserve | Buffer        | Buffer ceiling | Buffer floor | Cut band | Hard maximum            | Borrow cap today |
-| ------- | ------------- | -------------- | ------------ | -------- | ----------------------- | ---------------- |
-| WETH    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 1,950,000        |
-| wstETH  | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 6,000            |
-| WBTC    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 1,000            |
-| USDC    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 2,900,000,000    |
-| DAI     | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 119,000,000      |
-| LINK    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 300,000          |
-| USDT    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 2,100,000,000    |
-| PYUSD   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
-| USDe    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 13,000,000       |
-| cbBTC   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 250              |
-| USDS    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
-| RLUSD   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
-| USDtb   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 13,500,000       |
-| EURC    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 30,000,000       |
-| USDG    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
-| cirBTC  | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 20               |
+| Reserve | Buffer      | Buffer ceiling | Buffer floor | Cut band | Hard maximum            | Borrow cap today |
+| ------- | ----------- | -------------- | ------------ | -------- | ----------------------- | ---------------- |
+| WETH    | 10% of debt | 10,248         | 410          | 10%      | borrow cap at execution | 1,950,000        |
+| wstETH  | 10% of debt | 8,188          | 328          | 10%      | borrow cap at execution | 6,000            |
+| WBTC    | 10% of debt | 312            | 13           | 10%      | borrow cap at execution | 1,000            |
+| USDC    | 10% of debt | 15,001,040     | 600,042      | 10%      | borrow cap at execution | 2,900,000,000    |
+| DAI     | 10% of debt | 15,006,572     | 600,263      | 10%      | borrow cap at execution | 119,000,000      |
+| LINK    | 10% of debt | 2,052,854      | 82,115       | 10%      | borrow cap at execution | 300,000          |
+| USDT    | 10% of debt | 15,008,404     | 600,337      | 10%      | borrow cap at execution | 2,100,000,000    |
+| PYUSD   | 10% of debt | 14,996,295     | 599,852      | 10%      | borrow cap at execution | 9,000,000        |
+| USDe    | 10% of debt | 15,008,404     | 600,337      | 10%      | borrow cap at execution | 13,000,000       |
+| cbBTC   | 10% of debt | 312            | 13           | 10%      | borrow cap at execution | 250              |
+| USDS    | 10% of debt | 15,001,058     | 600,043      | 10%      | borrow cap at execution | 9,000,000        |
+| RLUSD   | 10% of debt | 14,999,895     | 599,996      | 10%      | borrow cap at execution | 9,000,000        |
+| USDtb   | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution | 13,500,000       |
+| EURC    | 10% of debt | 13,900,979     | 556,040      | 10%      | borrow cap at execution | 30,000,000       |
+| USDG    | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution | 9,000,000        |
+| cirBTC  | 10% of debt | 312            | 13           | 10%      | borrow cap at execution | 20               |
 
-Amounts are in tokens. These 16 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is TODO (Arbitrum: $15M at Aave oracle prices) and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+Amounts are in tokens. These 16 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is $15M in tokens at Aave oracle prices of 10 December 2026 (Ethereum block 26,600,644), rounded down, as on Arbitrum, and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
 
-The other 51 reserves cannot be borrowed today: they are frozen, have borrowing disabled with no eMode allowing it, or have a borrow cap of 1. They are listed so that a reserve re-enabled later is already rate limited. Their hard maximum is their borrow cap today (1 for all but mUSD) until governance raises it with the re-enabling. AAVE, sUSDe and tETH have no borrow cap (0), and a `maxCap` of 0 retires the entry, so their hard maximum is set to 1, as Arbitrum did for AAVE. Same buffer share and cut band, buffer ceiling TODO.
+The other 51 reserves cannot be borrowed today: they are frozen, have borrowing disabled with no eMode allowing it, or have a borrow cap of 1. They are listed so that a reserve re-enabled later is already rate limited. Their hard maximum is their borrow cap today (1 for all but mUSD) until governance raises it with the re-enabling. AAVE, sUSDe and tETH have no borrow cap (0), and a `maxCap` of 0 retires the entry, so their hard maximum is set to 1, as Arbitrum did for AAVE. Same buffer share, cut band and buffer ceiling rule.
 
-| Reserve             | Buffer ceiling | Buffer floor | Hard maximum               | Supply cap today |
-| ------------------- | -------------- | ------------ | -------------------------- | ---------------- |
-| AAVE                | TODO           | TODO         | 1 (no borrow cap today)    | 1,000,000        |
-| cbETH               | TODO           | TODO         | 1                          | 4,960            |
-| rETH                | TODO           | TODO         | 1                          | 31,700           |
-| LUSD                | TODO           | TODO         | 1                          | 1                |
-| CRV                 | TODO           | TODO         | 1                          | 1                |
-| MKR                 | TODO           | TODO         | 1                          | 1                |
-| SNX                 | TODO           | TODO         | 1                          | 1                |
-| BAL                 | TODO           | TODO         | 1                          | 1                |
-| UNI                 | TODO           | TODO         | 1                          | 1                |
-| LDO                 | TODO           | TODO         | 1                          | 1                |
-| ENS                 | TODO           | TODO         | 1                          | 1                |
-| 1INCH               | TODO           | TODO         | 1                          | 1                |
-| FRAX                | TODO           | TODO         | 1                          | 1                |
-| RPL                 | TODO           | TODO         | 1                          | 1                |
-| sDAI                | TODO           | TODO         | 1                          | 1                |
-| STG                 | TODO           | TODO         | 1                          | 1                |
-| KNC                 | TODO           | TODO         | 1                          | 1                |
-| FXS                 | TODO           | TODO         | 1                          | 1                |
-| crvUSD              | TODO           | TODO         | 1                          | 1                |
-| weETH               | TODO           | TODO         | 1                          | 1,500,000        |
-| osETH               | TODO           | TODO         | 1                          | 123,000          |
-| ETHx                | TODO           | TODO         | 1                          | 1                |
-| sUSDe               | TODO           | TODO         | 1 (no borrow cap today)    | 215,000,000      |
-| tBTC                | TODO           | TODO         | 1                          | 1                |
-| rsETH               | TODO           | TODO         | 1                          | 1                |
-| LBTC                | TODO           | TODO         | 1                          | 2,270            |
-| eBTC                | TODO           | TODO         | 1                          | 85               |
-| PT-eUSDE-29MAY2025  | TODO           | TODO         | 1                          | 1                |
-| PT-sUSDE-31JUL2025  | TODO           | TODO         | 1                          | 1                |
-| PT-USDe-31JUL2025   | TODO           | TODO         | 1                          | 1                |
-| PT-eUSDE-14AUG2025  | TODO           | TODO         | 1                          | 1                |
-| eUSDe               | TODO           | TODO         | 1                          | 1                |
-| FBTC                | TODO           | TODO         | 1                          | 1                |
-| PT-sUSDE-25SEP2025  | TODO           | TODO         | 1                          | 1                |
-| PT-USDe-25SEP2025   | TODO           | TODO         | 1                          | 1                |
-| tETH                | TODO           | TODO         | 1 (no borrow cap today)    | 1                |
-| ezETH               | TODO           | TODO         | 1                          | 1                |
-| XAUt                | TODO           | TODO         | 1                          | 20,000           |
-| PT-sUSDE-27NOV2025  | TODO           | TODO         | 1                          | 1                |
-| PT-USDe-27NOV2025   | TODO           | TODO         | 1                          | 1                |
-| PT-USDe-5FEB2026    | TODO           | TODO         | 1                          | 1                |
-| PT-sUSDE-5FEB2026   | TODO           | TODO         | 1                          | 1                |
-| mUSD                | TODO           | TODO         | 900,000                    | 1,000,000        |
-| syrupUSDT           | TODO           | TODO         | 1                          | 90,000,000       |
-| PT-USDe-7MAY2026    | TODO           | TODO         | 1                          | 1                |
-| PT-sUSDE-7MAY2026   | TODO           | TODO         | 1                          | 1                |
-| PT-srUSDe-2APR2026  | TODO           | TODO         | 1                          | 1                |
-| BTC.b               | TODO           | TODO         | 1                          | 30               |
-| PT-srUSDe-25JUN2026 | TODO           | TODO         | 1                          | 1                |
-| PT-USDG-28MAY2026   | TODO           | TODO         | 1                          | 1                |
-| PT-srUSDe-22OCT2026 | TODO           | TODO         | 1                          | 1                |
+| Reserve             | Buffer ceiling | Buffer floor | Hard maximum            | Supply cap today |
+| ------------------- | -------------- | ------------ | ----------------------- | ---------------- |
+| AAVE                | 159,757        | 6,391        | 1 (no borrow cap today) | 1,000,000        |
+| cbETH               | 8,941          | 358          | 1                       | 4,960            |
+| rETH                | 8,704          | 349          | 1                       | 31,700           |
+| LUSD                | 15,000,000     | 600,000      | 1                       | 1                |
+| CRV                 | 114,550,493    | 4,582,020    | 1                       | 1                |
+| MKR                 | 15,714         | 629          | 1                       | 1                |
+| SNX                 | 126,879,347    | 5,075,174    | 1                       | 1                |
+| BAL                 | 112,191,473    | 4,487,659    | 1                       | 1                |
+| UNI                 | 3,898,782      | 155,952      | 1                       | 1                |
+| LDO                 | 78,392,231     | 3,135,690    | 1                       | 1                |
+| ENS                 | 5,271,712      | 210,869      | 1                       | 1                |
+| 1INCH               | 306,537,275    | 12,261,491   | 1                       | 1                |
+| FRAX                | 15,000,000     | 600,000      | 1                       | 1                |
+| RPL                 | 8,651,516      | 346,061      | 1                       | 1                |
+| sDAI                | 12,674,226     | 506,970      | 1                       | 1                |
+| STG                 | 54,864,667     | 2,194,587    | 1                       | 1                |
+| KNC                 | 107,142,857    | 4,285,715    | 1                       | 1                |
+| FXS                 | 42,111,173     | 1,684,447    | 1                       | 1                |
+| crvUSD              | 15,026,193     | 601,048      | 1                       | 1                |
+| weETH               | 9,230          | 370          | 1                       | 1,500,000        |
+| osETH               | 9,448          | 378          | 1                       | 123,000          |
+| ETHx                | 9,289          | 372          | 1                       | 1                |
+| sUSDe               | 11,885,813     | 475,433      | 1 (no borrow cap today) | 215,000,000      |
+| tBTC                | 312            | 13           | 1                       | 1                |
+| rsETH               | 9,434          | 378          | 1                       | 1                |
+| LBTC                | 310            | 13           | 1                       | 2,270            |
+| eBTC                | 311            | 13           | 1                       | 85               |
+| PT-eUSDE-29MAY2025  | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-sUSDE-31JUL2025  | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-USDe-31JUL2025   | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-eUSDE-14AUG2025  | 15,008,404     | 600,337      | 1                       | 1                |
+| eUSDe               | 15,008,404     | 600,337      | 1                       | 1                |
+| FBTC                | 312            | 13           | 1                       | 1                |
+| PT-sUSDE-25SEP2025  | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-USDe-25SEP2025   | 15,008,404     | 600,337      | 1                       | 1                |
+| tETH                | 8,120          | 325          | 1 (no borrow cap today) | 1                |
+| ezETH               | 9,391          | 376          | 1                       | 1                |
+| XAUt                | 3,988          | 160          | 1                       | 20,000           |
+| PT-sUSDE-27NOV2025  | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-USDe-27NOV2025   | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-USDe-5FEB2026    | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-sUSDE-5FEB2026   | 15,008,404     | 600,337      | 1                       | 1                |
+| mUSD                | 15,000,000     | 600,000      | 900,000                 | 1,000,000        |
+| syrupUSDT           | 12,976,014     | 519,041      | 1                       | 90,000,000       |
+| PT-USDe-7MAY2026    | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-sUSDE-7MAY2026   | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-srUSDe-2APR2026  | 15,008,404     | 600,337      | 1                       | 1                |
+| BTC.b               | 312            | 13           | 1                       | 30               |
+| PT-srUSDe-25JUN2026 | 15,008,404     | 600,337      | 1                       | 1                |
+| PT-USDG-28MAY2026   | 15,000,000     | 600,000      | 1                       | 1                |
+| PT-srUSDe-22OCT2026 | 15,008,404     | 600,337      | 1                       | 1                |
 
 A raise sets the cap to debt plus one buffer, at most once every 30 minutes per reserve. A cut brings the cap back to debt plus one buffer once headroom exceeds the buffer by more than the band.
 
@@ -159,11 +159,26 @@ This payload does not deploy CRE workflows or register Router routes. The order 
 
 ### Expected caps after activation
 
-TODO: estimate once the buffer ceilings are set. The first keeper run cuts each cap that sits above debt plus one buffer and the band.
+The first keeper run cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimates from variable debt at Ethereum block 26,600,677 (10 December 2026), in tokens; debt will have moved by execution. Where a cap stays, debt plus one buffer and the band already reach it.
 
-| Reserve | Borrow cap today | Debt today | Expected cap after the first cut |
-| ------- | ---------------- | ---------- | -------------------------------- |
-| TODO    | TODO             | TODO       | TODO                             |
+| Reserve | Borrow cap today | Debt today    | Expected cap after the first cut |
+| ------- | ---------------- | ------------- | -------------------------------- |
+| WETH    | 1,950,000        | 1,864,976     | 1,875,224                        |
+| wstETH  | 6,000            | 5,527         | 6,000 (no cut)                   |
+| WBTC    | 1,000            | 705           | 775                              |
+| USDC    | 2,900,000,000    | 2,496,765,110 | 2,511,766,150                    |
+| DAI     | 119,000,000      | 83,631,525    | 91,994,677                       |
+| LINK    | 300,000          | 233,631       | 300,000 (no cut)                 |
+| USDT    | 2,100,000,000    | 1,871,822,213 | 1,886,830,617                    |
+| PYUSD   | 9,000,000        | 4,232,987     | 4,832,839                        |
+| USDe    | 13,000,000       | 7,398,564     | 8,138,420                        |
+| cbBTC   | 250              | 98            | 111                              |
+| USDS    | 9,000,000        | 474,562       | 1,074,605                        |
+| RLUSD   | 9,000,000        | 1,341,757     | 1,941,753                        |
+| USDtb   | 13,500,000       | 7,086,637     | 7,795,300                        |
+| EURC    | 30,000,000       | 23,644,592    | 26,009,051                       |
+| USDG    | 9,000,000        | 1,408,354     | 2,008,354                        |
+| cirBTC  | 20               | 1             | 14                               |
 
 ## Deployed Contracts
 

@@ -33,8 +33,7 @@ interface IRiskOracleSetup {
  * @dev Test for AaveV3Ethereum_CapsRateLimiterActivation_20261209
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol -vv
  *
- * DRAFT: the buffer ceilings, the forwarder's buffer limit and the forwarder address are `TODO` placeholders pending
- * R&D, so the payload and this test do not compile until they are set.
+ * DRAFT: the forwarder address is a `TODO` placeholder, so the payload and this test do not compile until it is set.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3TestBase {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -46,8 +45,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   address internal constant RISK_ORACLE = EthereumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE;
   ICapsBorrowForwarder internal constant FORWARDER =
     ICapsBorrowForwarder(EthereumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
-  /// @dev The forwarder's launch limits, as described in the AIP. TODO(R&D): buffers from L_max, Arbitrum uses 12.
-  uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = TODO;
+  /// @dev The forwarder's launch limits, as described in the AIP. Same as Arbitrum.
+  uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 12;
   uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 36 hours;
 
   /// @dev Test borrower: WBTC collateral and a WETH borrow well inside one buffer.

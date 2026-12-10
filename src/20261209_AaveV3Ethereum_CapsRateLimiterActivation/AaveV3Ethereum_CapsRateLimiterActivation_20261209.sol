@@ -35,8 +35,8 @@ library EthereumLlamaGuardCaps {
  * - Snapshot: https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d
  * - Discussion: https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219
  *
- * DRAFT: the parameters are Arbitrum Core's. The buffer ceilings (from L_max) and the forwarder address are still
- * `TODO`, so the payload does not compile until they are set.
+ * DRAFT: the parameters are Arbitrum Core's. The forwarder address is still `TODO`, so the payload does not compile
+ * until it is set.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericExecutor {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -67,85 +67,87 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
 
   // Hard maximum: as on Arbitrum, `_list` sets it to each reserve's borrow cap at execution.
 
-  /// @dev Borrowable today. Buffer ceilings (maxHeadroom), whole tokens.
-  ///      TODO(R&D): L_max in tokens at Aave oracle prices, once L_max is set.
-  uint64 public constant WETH_MAX_HEADROOM = TODO; // TODO
+  /// @dev Buffer ceilings (maxHeadroom), whole tokens: L_max ($15M) at Aave oracle prices of Ethereum block
+  ///      26,600,644 (10 December 2026), rounded down. As on Arbitrum, the floor is a 25th of the ceiling.
+
+  /// @dev Borrowable today.
+  uint64 public constant WETH_MAX_HEADROOM = 10_248;
   /// @dev wstETH borrowing is off, but eModes 22 and 26 allow it: an eMode borrow is checked against the
   ///      category only.
-  uint64 public constant WSTETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant WBTC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant USDC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant DAI_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant LINK_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant USDT_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PYUSD_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant USDE_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant CBBTC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant USDS_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant RLUSD_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant USDTB_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant EURC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant USDG_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant CIRBTC_MAX_HEADROOM = TODO; // TODO
+  uint64 public constant WSTETH_MAX_HEADROOM = 8_188;
+  uint64 public constant WBTC_MAX_HEADROOM = 312;
+  uint64 public constant USDC_MAX_HEADROOM = 15_001_040;
+  uint64 public constant DAI_MAX_HEADROOM = 15_006_572;
+  uint64 public constant LINK_MAX_HEADROOM = 2_052_854;
+  uint64 public constant USDT_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PYUSD_MAX_HEADROOM = 14_996_295;
+  uint64 public constant USDE_MAX_HEADROOM = 15_008_404;
+  uint64 public constant CBBTC_MAX_HEADROOM = 312;
+  uint64 public constant USDS_MAX_HEADROOM = 15_001_058;
+  uint64 public constant RLUSD_MAX_HEADROOM = 14_999_895;
+  uint64 public constant USDTB_MAX_HEADROOM = 15_000_000;
+  uint64 public constant EURC_MAX_HEADROOM = 13_900_979;
+  uint64 public constant USDG_MAX_HEADROOM = 15_000_000;
+  uint64 public constant CIRBTC_MAX_HEADROOM = 312;
 
   /// @dev Not borrowable today (frozen, borrowing disabled with no eMode allowing it, or a borrow cap of 1),
-  ///      listed so that a reserve re-enabled later is already rate limited. TODO(R&D): buffer ceilings.
-  uint64 public constant CBETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant RETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant LUSD_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant CRV_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant MKR_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant SNX_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant BAL_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant UNI_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant LDO_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant ENS_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant ONE_INCH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant FRAX_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant RPL_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant SDAI_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant STG_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant KNC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant FXS_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant CRVUSD_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant WEETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant OSETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant ETHX_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant TBTC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant RSETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant LBTC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant EBTC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_EUSDE_29MAY2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SUSDE_31JUL2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_USDE_31JUL2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_EUSDE_14AUG2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant EUSDE_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant FBTC_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SUSDE_25SEP2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_USDE_25SEP2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant EZETH_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant XAUT_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SUSDE_27NOV2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_USDE_27NOV2025_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_USDE_5FEB2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SUSDE_5FEB2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant MUSD_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant SYRUPUSDT_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_USDE_7MAY2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SUSDE_7MAY2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SRUSDE_2APR2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant BTCB_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SRUSDE_25JUN2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_USDG_28MAY2026_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant PT_SRUSDE_22OCT2026_MAX_HEADROOM = TODO; // TODO
+  ///      listed so that a reserve re-enabled later is already rate limited.
+  uint64 public constant CBETH_MAX_HEADROOM = 8_941;
+  uint64 public constant RETH_MAX_HEADROOM = 8_704;
+  uint64 public constant LUSD_MAX_HEADROOM = 15_000_000;
+  uint64 public constant CRV_MAX_HEADROOM = 114_550_493;
+  uint64 public constant MKR_MAX_HEADROOM = 15_714;
+  uint64 public constant SNX_MAX_HEADROOM = 126_879_347;
+  uint64 public constant BAL_MAX_HEADROOM = 112_191_473;
+  uint64 public constant UNI_MAX_HEADROOM = 3_898_782;
+  uint64 public constant LDO_MAX_HEADROOM = 78_392_231;
+  uint64 public constant ENS_MAX_HEADROOM = 5_271_712;
+  uint64 public constant ONE_INCH_MAX_HEADROOM = 306_537_275;
+  uint64 public constant FRAX_MAX_HEADROOM = 15_000_000;
+  uint64 public constant RPL_MAX_HEADROOM = 8_651_516;
+  uint64 public constant SDAI_MAX_HEADROOM = 12_674_226;
+  uint64 public constant STG_MAX_HEADROOM = 54_864_667;
+  uint64 public constant KNC_MAX_HEADROOM = 107_142_857;
+  uint64 public constant FXS_MAX_HEADROOM = 42_111_173;
+  uint64 public constant CRVUSD_MAX_HEADROOM = 15_026_193;
+  uint64 public constant WEETH_MAX_HEADROOM = 9_230;
+  uint64 public constant OSETH_MAX_HEADROOM = 9_448;
+  uint64 public constant ETHX_MAX_HEADROOM = 9_289;
+  uint64 public constant TBTC_MAX_HEADROOM = 312;
+  uint64 public constant RSETH_MAX_HEADROOM = 9_434;
+  uint64 public constant LBTC_MAX_HEADROOM = 310;
+  uint64 public constant EBTC_MAX_HEADROOM = 311;
+  uint64 public constant PT_EUSDE_29MAY2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_SUSDE_31JUL2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_USDE_31JUL2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_EUSDE_14AUG2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant EUSDE_MAX_HEADROOM = 15_008_404;
+  uint64 public constant FBTC_MAX_HEADROOM = 312;
+  uint64 public constant PT_SUSDE_25SEP2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_USDE_25SEP2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant EZETH_MAX_HEADROOM = 9_391;
+  uint64 public constant XAUT_MAX_HEADROOM = 3_988;
+  uint64 public constant PT_SUSDE_27NOV2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_USDE_27NOV2025_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_USDE_5FEB2026_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_SUSDE_5FEB2026_MAX_HEADROOM = 15_008_404;
+  uint64 public constant MUSD_MAX_HEADROOM = 15_000_000;
+  uint64 public constant SYRUPUSDT_MAX_HEADROOM = 12_976_014;
+  uint64 public constant PT_USDE_7MAY2026_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_SUSDE_7MAY2026_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_SRUSDE_2APR2026_MAX_HEADROOM = 15_008_404;
+  uint64 public constant BTCB_MAX_HEADROOM = 312;
+  uint64 public constant PT_SRUSDE_25JUN2026_MAX_HEADROOM = 15_008_404;
+  uint64 public constant PT_USDG_28MAY2026_MAX_HEADROOM = 15_000_000;
+  uint64 public constant PT_SRUSDE_22OCT2026_MAX_HEADROOM = 15_008_404;
   /// @dev No borrow cap (0), and a `maxCap` of 0 retires the entry, so the hard maximum is set to 1, as for AAVE
   ///      on Arbitrum.
   uint64 public constant AAVE_MAX_CAP = 1;
-  uint64 public constant AAVE_MAX_HEADROOM = TODO; // TODO
+  uint64 public constant AAVE_MAX_HEADROOM = 159_757;
   uint64 public constant SUSDE_MAX_CAP = 1;
-  uint64 public constant SUSDE_MAX_HEADROOM = TODO; // TODO
+  uint64 public constant SUSDE_MAX_HEADROOM = 11_885_813;
   uint64 public constant TETH_MAX_CAP = 1;
-  uint64 public constant TETH_MAX_HEADROOM = TODO; // TODO
+  uint64 public constant TETH_MAX_HEADROOM = 8_120;
 
   function execute() external {
     _grantRiskAdmin();
