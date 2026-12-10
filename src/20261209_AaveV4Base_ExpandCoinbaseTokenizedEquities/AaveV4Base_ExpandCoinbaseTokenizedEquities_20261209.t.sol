@@ -141,14 +141,22 @@ contract AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209_Test is ProtocolV4T
   }
 
   /// @dev none of the seven tokens is listed, each token and price feed is the expected one, and the
-  /// executor still holds the spoke configurator role the payload relies on
+  /// executor still holds the hub and spoke configurator roles the payload relies on, with no
+  /// execution delay
   function test_preState() public view {
     assertEq(block.chainid, 8453, 'not Base');
-    (bool isMember, ) = AaveV4Base.ACCESS_MANAGER.hasRole(
+    (bool isMember, uint32 executionDelay) = AaveV4Base.ACCESS_MANAGER.hasRole(
+      Roles.HUB_CONFIGURATOR_DOMAIN_ADMIN_ROLE,
+      GovernanceV3Base.EXECUTOR_LVL_1
+    );
+    assertTrue(isMember, 'executor lacks hub configurator role');
+    assertEq(executionDelay, 0, 'hub configurator role has an execution delay');
+    (isMember, executionDelay) = AaveV4Base.ACCESS_MANAGER.hasRole(
       Roles.SPOKE_CONFIGURATOR_DOMAIN_ADMIN_ROLE,
       GovernanceV3Base.EXECUTOR_LVL_1
     );
     assertTrue(isMember, 'executor lacks spoke configurator role');
+    assertEq(executionDelay, 0, 'spoke configurator role has an execution delay');
     assertEq(HUB.getAssetCount(), EXISTING_COUNT, 'hub asset count');
     assertEq(SPOKE.getReserveCount(), EXISTING_COUNT, 'spoke reserve count');
     assertEq(
