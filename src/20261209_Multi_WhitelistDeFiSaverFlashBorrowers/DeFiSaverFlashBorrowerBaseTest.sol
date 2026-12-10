@@ -5,7 +5,6 @@ import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {IPool, IACLManager} from 'aave-address-book/AaveV3.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
-import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 
 import {IDFSRegistry} from '../interfaces/IDFSRegistry.sol';
 import {IFLAction} from '../interfaces/IFLAction.sol';
@@ -78,46 +77,50 @@ abstract contract DeFiSaverFlashBorrowerBaseTest is ProtocolV3TestBase {
     }
   }
 
-  function test_flashLoanPremium() public {
+  function test_flashLoanPremium(uint256 amount) public {
+    amount = bound(amount, 1, _availableLiquidity());
     address[] memory deprecated = _deprecatedFlashBorrowers();
     uint256 premiumTotal = _pool().FLASHLOAN_PREMIUM_TOTAL();
     assertGt(premiumTotal, 0, 'flash loan premium is zero');
 
     assertEq(
-      _premiumPaidBy(_flAction()),
-      _expectedPremium(premiumTotal),
+      _premiumPaidBy(_flAction(), amount),
+      _expectedPremium(amount, premiumTotal),
       'FLAction premium before'
     );
     for (uint256 i; i < deprecated.length; i++) {
-      assertEq(_premiumPaidBy(deprecated[i]), 0, 'deprecated premium before');
+      assertEq(_premiumPaidBy(deprecated[i], amount), 0, 'deprecated premium before');
     }
 
     GovV3Helpers.executePayload(vm, _payload());
 
-    assertEq(_premiumPaidBy(_flAction()), 0, 'FLAction premium after');
+    assertEq(_premiumPaidBy(_flAction(), amount), 0, 'FLAction premium after');
     for (uint256 i; i < deprecated.length; i++) {
       assertEq(
-        _premiumPaidBy(deprecated[i]),
-        _expectedPremium(premiumTotal),
+        _premiumPaidBy(deprecated[i], amount),
+        _expectedPremium(amount, premiumTotal),
         'deprecated premium after'
       );
     }
   }
 
-  function _flashLoanAmount() internal view returns (uint256) {
-    return 1_000 * 10 ** IERC20Metadata(_flashLoanAsset()).decimals();
+  /// @dev Max flash loan amount: the reserve's virtual balance, capped by the aToken's balance.
+  function _availableLiquidity() internal view returns (uint256) {
+    address asset = _flashLoanAsset();
+    uint256 virtualBalance = _pool().getVirtualUnderlyingBalance(asset);
+    uint256 aTokenBalance = IERC20(asset).balanceOf(_pool().getReserveAToken(asset));
+    return virtualBalance < aTokenBalance ? virtualBalance : aTokenBalance;
   }
 
-  /// @dev The amount is a multiple of 1e4, so the premium has no rounding.
-  function _expectedPremium(uint256 premiumTotal) internal view returns (uint256) {
-    return (_flashLoanAmount() * premiumTotal) / 1e4;
+  /// @dev The pool rounds the premium up.
+  function _expectedPremium(uint256 amount, uint256 premiumTotal) internal pure returns (uint256) {
+    return (amount * premiumTotal + 1e4 - 1) / 1e4;
   }
 
   /// @dev Takes a flash loan with `initiator` as the caller and returns the premium the pool charged.
-  function _premiumPaidBy(address initiator) internal returns (uint256) {
+  function _premiumPaidBy(address initiator, uint256 amount) internal returns (uint256) {
     PremiumRecordingReceiver receiver = new PremiumRecordingReceiver();
     address asset = _flashLoanAsset();
-    uint256 amount = _flashLoanAmount();
     // covers the premium when the initiator is not a flash borrower
     deal(asset, address(receiver), amount);
 
