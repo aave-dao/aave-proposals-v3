@@ -5,7 +5,7 @@ discussions: "https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limite
 snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d"
 ---
 
-> **DRAFT.** Every risk parameter in this document is TODO pending LlamaRisk R&D. Nothing below is final.
+> **DRAFT.** The parameters are Arbitrum Core's. The buffer ceilings and floors (from L_max), the forwarder's buffer limit and the expected caps are TODO pending LlamaRisk R&D.
 
 ## Simple Summary
 
@@ -13,7 +13,7 @@ Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Ethereum Core. Th
 
 ## Motivation
 
-A static borrow cap limits how much can be borrowed, not how fast. Its headroom is open to any borrower at any time, so an attacker holding bad collateral can draw all of it in one block. The rate limiter keeps each borrow cap one buffer above debt and refills that buffer at most once every TODO minutes. Everyday borrowing still has instant access to liquidity. A large draw has to wait for each refill, which gives the Protocol Guardian time to respond.
+A static borrow cap limits how much can be borrowed, not how fast. Its headroom is open to any borrower at any time, so an attacker holding bad collateral can draw all of it in one block. The rate limiter keeps each borrow cap one buffer above debt and refills that buffer at most once every 30 minutes. Everyday borrowing still has instant access to liquidity. A large draw has to wait for each refill, which gives the Protocol Guardian time to respond.
 
 The ARFC passed Snapshot on 20 November 2026 with 371,959 votes for and none against. Arbitrum was the first market (TODO: AIP link). This AIP extends the rate limiter to Ethereum Core.
 
@@ -23,14 +23,14 @@ The payload performs three groups of actions.
 
 **1. Grant RISK_ADMIN.** `addRiskAdmin` on `AaveV3Ethereum.ACL_MANAGER` for `LLAMARISK_CAPS_RAISE_AGENT`, `LLAMARISK_CAPS_CUT_AGENT` and `LLAMARISK_CAPS_BORROW_FORWARDER`. The two agents are stock `AaveBorrowCapAgent` deployments. They delegatecall `AaveV3Ethereum.CONFIG_ENGINE`, and because delegatecall preserves the caller, the PoolConfigurator sees the agent when it calls `setBorrowCap`, so the role has to sit on the agent.
 
-`LLAMARISK_CAPS_BORROW_FORWARDER` is the `CapsBorrowForwarder`. It lets the Risk Council Safe raise a borrow cap and borrow for a known large borrower in the same transaction, never above the module's hard maximum. It writes through the config engine as the agents do. Owner `GovernanceV3Ethereum.EXECUTOR_LVL_1`, caller the Risk Council Safe. Each raise adds at most TODO buffers of the asset, at most once every TODO hours per asset (Arbitrum: 12 buffers, 36 hours). TODO: the forwarder is not deployed on Ethereum yet; the payload reverts until its address is set.
+`LLAMARISK_CAPS_BORROW_FORWARDER` is the `CapsBorrowForwarder`. It lets the Risk Council Safe raise a borrow cap and borrow for a known large borrower in the same transaction, never above the module's hard maximum. It writes through the config engine as the agents do. Owner `GovernanceV3Ethereum.EXECUTOR_LVL_1`, caller the Risk Council Safe. Each raise adds at most TODO buffers of the asset (Arbitrum: 12), at most once every 36 hours per asset, similar to the Risk Steward's borrow cap limits (at most +100% every 36 hours), though not identical: the forwarder counts in buffers of the asset, not a share of the cap. TODO: the forwarder is not deployed on Ethereum yet; the payload reverts until its address is set.
 
 **2. Register the agents.** Both are registered on `MiscEthereum.AGENT_HUB` with `MiscEthereum.PROTOCOL_GUARDIAN` as agent admin, so either agent can be disabled without a governance cycle.
 
 | Agent | Agent id | Reads updates from              | Update type            | Minimum delay | Expiration period |
 | ----- | -------- | ------------------------------- | ---------------------- | ------------- | ----------------- |
-| Raise | 7        | `LLAMARISK_CAPS_RISK_ORACLE`    | `BorrowCapUpdate_Core` | TODO          | TODO              |
-| Cut   | 8        | `LLAMARISK_CAPS_REDUCER_ORACLE` | `BorrowCapUpdate_Core` | none          | TODO              |
+| Raise | 7        | `LLAMARISK_CAPS_RISK_ORACLE`    | `BorrowCapUpdate_Core` | 30 minutes    | 1 minute          |
+| Cut   | 8        | `LLAMARISK_CAPS_REDUCER_ORACLE` | `BorrowCapUpdate_Core` | none          | 1 minute          |
 
 Both agents are permissioned, with `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER` as their only sender, and read their markets from the agent (`isMarketsFromAgentEnabled`). This is the LlamaGuard Router the PT agents already use on Ethereum; the caps workflows get their own routes on it. Only a routed CRE report can execute them. A cut can't be bundled with a repay in the same transaction, and pausing the Router also stops a raise that is still pending in the RiskOracle. The short expiration limits how long a published raise stays applicable. Both settings follow from the Certora review (M-01 and L-04).
 
@@ -40,30 +40,30 @@ The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The w
 
 | Reserve | Buffer        | Buffer ceiling | Buffer floor | Cut band | Hard maximum            | Borrow cap today |
 | ------- | ------------- | -------------- | ------------ | -------- | ----------------------- | ---------------- |
-| WETH    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 1,950,000        |
-| wstETH  | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 6,000            |
-| WBTC    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 1,000            |
-| USDC    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 2,900,000,000    |
-| DAI     | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 119,000,000      |
-| LINK    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 300,000          |
-| USDT    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 2,100,000,000    |
-| PYUSD   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| USDe    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 13,000,000       |
-| cbBTC   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 250              |
-| USDS    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| RLUSD   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| USDtb   | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 13,500,000       |
-| EURC    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 30,000,000       |
-| USDG    | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 9,000,000        |
-| cirBTC  | TODO% of debt | TODO           | TODO         | TODO%    | borrow cap at execution | 20               |
+| WETH    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 1,950,000        |
+| wstETH  | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 6,000            |
+| WBTC    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 1,000            |
+| USDC    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 2,900,000,000    |
+| DAI     | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 119,000,000      |
+| LINK    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 300,000          |
+| USDT    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 2,100,000,000    |
+| PYUSD   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
+| USDe    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 13,000,000       |
+| cbBTC   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 250              |
+| USDS    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
+| RLUSD   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
+| USDtb   | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 13,500,000       |
+| EURC    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 30,000,000       |
+| USDG    | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 9,000,000        |
+| cirBTC  | 10% of debt   | TODO           | TODO         | 10%      | borrow cap at execution | 20               |
 
-Amounts are in tokens. These 16 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is TODO (Arbitrum: $15M at Aave oracle prices) and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that (TODO: confirm for Core). A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to TODO% per TODO, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+Amounts are in tokens. These 16 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is TODO (Arbitrum: $15M at Aave oracle prices) and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
 
-The other 51 reserves cannot be borrowed today: they are frozen, have borrowing disabled with no eMode allowing it, or have a borrow cap of 1. They are listed so that a reserve re-enabled later is already rate limited. Their hard maximum is their borrow cap today (1 for all but mUSD) until governance raises it with the re-enabling. AAVE, sUSDe and tETH have no borrow cap (0), and a `maxCap` of 0 retires the entry, so their hard maximum is set explicitly (TODO; Arbitrum used 1 for AAVE). Same buffer share and cut band, buffer ceiling TODO.
+The other 51 reserves cannot be borrowed today: they are frozen, have borrowing disabled with no eMode allowing it, or have a borrow cap of 1. They are listed so that a reserve re-enabled later is already rate limited. Their hard maximum is their borrow cap today (1 for all but mUSD) until governance raises it with the re-enabling. AAVE, sUSDe and tETH have no borrow cap (0), and a `maxCap` of 0 retires the entry, so their hard maximum is set to 1, as Arbitrum did for AAVE. Same buffer share and cut band, buffer ceiling TODO.
 
 | Reserve             | Buffer ceiling | Buffer floor | Hard maximum               | Supply cap today |
 | ------------------- | -------------- | ------------ | -------------------------- | ---------------- |
-| AAVE                | TODO           | TODO         | TODO (no borrow cap today) | 1,000,000        |
+| AAVE                | TODO           | TODO         | 1 (no borrow cap today)    | 1,000,000        |
 | cbETH               | TODO           | TODO         | 1                          | 4,960            |
 | rETH                | TODO           | TODO         | 1                          | 31,700           |
 | LUSD                | TODO           | TODO         | 1                          | 1                |
@@ -85,7 +85,7 @@ The other 51 reserves cannot be borrowed today: they are frozen, have borrowing 
 | weETH               | TODO           | TODO         | 1                          | 1,500,000        |
 | osETH               | TODO           | TODO         | 1                          | 123,000          |
 | ETHx                | TODO           | TODO         | 1                          | 1                |
-| sUSDe               | TODO           | TODO         | TODO (no borrow cap today) | 215,000,000      |
+| sUSDe               | TODO           | TODO         | 1 (no borrow cap today)    | 215,000,000      |
 | tBTC                | TODO           | TODO         | 1                          | 1                |
 | rsETH               | TODO           | TODO         | 1                          | 1                |
 | LBTC                | TODO           | TODO         | 1                          | 2,270            |
@@ -98,7 +98,7 @@ The other 51 reserves cannot be borrowed today: they are frozen, have borrowing 
 | FBTC                | TODO           | TODO         | 1                          | 1                |
 | PT-sUSDE-25SEP2025  | TODO           | TODO         | 1                          | 1                |
 | PT-USDe-25SEP2025   | TODO           | TODO         | 1                          | 1                |
-| tETH                | TODO           | TODO         | TODO (no borrow cap today) | 1                |
+| tETH                | TODO           | TODO         | 1 (no borrow cap today)    | 1                |
 | ezETH               | TODO           | TODO         | 1                          | 1                |
 | XAUt                | TODO           | TODO         | 1                          | 20,000           |
 | PT-sUSDE-27NOV2025  | TODO           | TODO         | 1                          | 1                |
@@ -115,14 +115,14 @@ The other 51 reserves cannot be borrowed today: they are frozen, have borrowing 
 | PT-USDG-28MAY2026   | TODO           | TODO         | 1                          | 1                |
 | PT-srUSDe-22OCT2026 | TODO           | TODO         | 1                          | 1                |
 
-A raise sets the cap to debt plus one buffer, at most once every TODO minutes per reserve. A cut brings the cap back to debt plus one buffer once headroom exceeds the buffer by more than the band.
+A raise sets the cap to debt plus one buffer, at most once every 30 minutes per reserve. A cut brings the cap back to debt plus one buffer once headroom exceeds the buffer by more than the band.
 
 | Risk Council limit (`setBounds`, borrow caps)                                  | Value |
 | ------------------------------------------------------------------------------ | ----- |
-| Max buffer share (`alphaBpsLimit`)                                             | TODO% |
-| Max cut band (`cutBandBpsLimit`)                                               | TODO% |
-| Max raise of a hard maximum or buffer ceiling, per cooldown (`maxIncreaseBps`) | TODO% |
-| Cooldown between two such raises                                               | TODO  |
+| Max buffer share (`alphaBpsLimit`)                                             | 20%   |
+| Max cut band (`cutBandBpsLimit`)                                               | 20%   |
+| Max raise of a hard maximum or buffer ceiling, per cooldown (`maxIncreaseBps`) | 50%   |
+| Cooldown between two such raises                                               | 1 day |
 
 The Risk Council can lower any parameter, retire a reserve and hold off cuts for up to 24 hours. Only governance can list a reserve or change these limits.
 
@@ -153,13 +153,13 @@ This payload does not deploy CRE workflows or register Router routes. The order 
 
 1. Before the AIP: the deployer hands the caps RiskOracle to the admin Safe, which adds the `BorrowCapUpdate_Core` update type and authorizes the Router. TODO: pending at block 26,594,313.
 2. The AIP executes.
-3. The admin Safe sets up the parameter registry (market and every listed reserve): trigger (`triggerBps`), margin (`marginBps`, `minMarginTokens`). TODO(R&D): values.
+3. The admin Safe sets up the parameter registry (market and every listed reserve): trigger (`triggerBps`), margin (`marginBps`, `minMarginTokens`), as on Arbitrum: a raise is due once headroom falls to 20% of the buffer, with a margin of 1% of the buffer and at least 1 token.
 4. The raise workflow is deployed and its route added, throttle off. Its first runs are checked.
 5. Only then the cut keeper is deployed and its route added. Its first run cuts every cap above debt plus one buffer.
 
 ### Expected caps after activation
 
-TODO: estimate once the buffer share and ceilings are set. The first keeper run cuts each cap that sits above debt plus one buffer and the band.
+TODO: estimate once the buffer ceilings are set. The first keeper run cuts each cap that sits above debt plus one buffer and the band.
 
 | Reserve | Borrow cap today | Debt today | Expected cap after the first cut |
 | ------- | ---------------- | ---------- | -------------------------------- |

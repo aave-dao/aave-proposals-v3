@@ -35,8 +35,8 @@ library EthereumLlamaGuardCaps {
  * - Snapshot: https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d
  * - Discussion: https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219
  *
- * DRAFT: every risk parameter below is a `TODO` placeholder pending LlamaRisk R&D. Nothing here is final, and the
- * payload does not compile until they are set.
+ * DRAFT: the parameters are Arbitrum Core's. The buffer ceilings (from L_max) and the forwarder address are still
+ * `TODO`, so the payload does not compile until they are set.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericExecutor {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -52,25 +52,23 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
 
   /// @dev Both deployed agents return this update type.
   string public constant UPDATE_TYPE = 'BorrowCapUpdate_Core';
-  uint256 public constant EXPIRATION_PERIOD = TODO; // TODO(R&D): Arbitrum uses 1 minutes
-  uint256 public constant RAISE_DELAY = TODO; // TODO(R&D): raise agent minimum delay, Arbitrum uses 30 minutes
+  uint256 public constant EXPIRATION_PERIOD = 1 minutes;
+  uint256 public constant RAISE_DELAY = 30 minutes;
 
   /// @dev Buffer share (alpha) and cut band, the same for every reserve as on Arbitrum.
-  ///      TODO(R&D): if Core needs per-reserve values, move them into each entry.
-  uint16 public constant ALPHA_BPS = TODO; // TODO(R&D): Arbitrum uses 10_00
-  uint16 public constant CUT_BAND_BPS = TODO; // TODO(R&D): Arbitrum uses 10_00
+  uint16 public constant ALPHA_BPS = 10_00;
+  uint16 public constant CUT_BAND_BPS = 10_00;
 
   /// @dev Risk Council limits (setBounds, borrow caps).
-  uint16 public constant ALPHA_BPS_LIMIT = TODO; // TODO(R&D): Arbitrum uses 20_00
-  uint16 public constant CUT_BAND_BPS_LIMIT = TODO; // TODO(R&D): Arbitrum uses 20_00
-  uint16 public constant MAX_INCREASE_BPS = TODO; // TODO(R&D): Arbitrum uses 50_00
-  uint40 public constant COOLDOWN = TODO; // TODO(R&D): Arbitrum uses 1 days
+  uint16 public constant ALPHA_BPS_LIMIT = 20_00;
+  uint16 public constant CUT_BAND_BPS_LIMIT = 20_00;
+  uint16 public constant MAX_INCREASE_BPS = 50_00;
+  uint40 public constant COOLDOWN = 1 days;
 
-  // TODO(R&D): hard maximum. As on Arbitrum, `_list` sets it to each reserve's borrow cap at execution. Confirm
-  // this for Core, or replace it with per-reserve constants.
+  // Hard maximum: as on Arbitrum, `_list` sets it to each reserve's borrow cap at execution.
 
   /// @dev Borrowable today. Buffer ceilings (maxHeadroom), whole tokens.
-  ///      TODO(R&D): every value below is a placeholder, not a proposal.
+  ///      TODO(R&D): L_max in tokens at Aave oracle prices, once L_max is set.
   uint64 public constant WETH_MAX_HEADROOM = TODO; // TODO
   /// @dev wstETH borrowing is off, but eModes 22 and 26 allow it: an eMode borrow is checked against the
   ///      category only.
@@ -140,13 +138,13 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   uint64 public constant PT_SRUSDE_25JUN2026_MAX_HEADROOM = TODO; // TODO
   uint64 public constant PT_USDG_28MAY2026_MAX_HEADROOM = TODO; // TODO
   uint64 public constant PT_SRUSDE_22OCT2026_MAX_HEADROOM = TODO; // TODO
-  /// @dev No borrow cap (0), and a `maxCap` of 0 retires the entry, so the hard maximum is set explicitly.
-  ///      Arbitrum used 1 for AAVE. TODO(R&D): hard maximum and buffer ceiling.
-  uint64 public constant AAVE_MAX_CAP = TODO; // TODO
+  /// @dev No borrow cap (0), and a `maxCap` of 0 retires the entry, so the hard maximum is set to 1, as for AAVE
+  ///      on Arbitrum.
+  uint64 public constant AAVE_MAX_CAP = 1;
   uint64 public constant AAVE_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant SUSDE_MAX_CAP = TODO; // TODO
+  uint64 public constant SUSDE_MAX_CAP = 1;
   uint64 public constant SUSDE_MAX_HEADROOM = TODO; // TODO
-  uint64 public constant TETH_MAX_CAP = TODO; // TODO
+  uint64 public constant TETH_MAX_CAP = 1;
   uint64 public constant TETH_MAX_HEADROOM = TODO; // TODO
 
   function execute() external {
