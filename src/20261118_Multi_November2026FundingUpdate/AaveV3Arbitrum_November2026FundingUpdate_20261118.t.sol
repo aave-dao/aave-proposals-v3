@@ -23,7 +23,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
   AaveV3Arbitrum_November2026FundingUpdate_20261118 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('arbitrum'), 530556746);
+    vm.createSelectFork(vm.rpcUrl('arbitrum'), 532099584);
     proposal = new AaveV3Arbitrum_November2026FundingUpdate_20261118();
 
     ArbSysMock arbsys = new ArbSysMock();
@@ -118,6 +118,7 @@ contract AaveV3Arbitrum_November2026FundingUpdate_20261118_Test is ProtocolV3Tes
     balancesBefore[0] += ethBalance;
 
     for (uint256 i = 0; i < tokens.length; i++) {
+      assertGt(balancesBefore[i], 0, 'collector should hold assets to bridge');
       vm.expectEmit(true, true, true, true, MiscArbitrum.AAVE_ARB_ETH_BRIDGE);
       emit IAaveArbEthERC20Bridge.Bridge(tokens[i], balancesBefore[i]);
     }
