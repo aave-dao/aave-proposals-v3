@@ -15,7 +15,7 @@ Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Ethereum Core. Th
 
 A static borrow cap limits how much can be borrowed, not how fast. Its headroom is open to any borrower at any time, so an attacker holding bad collateral can draw all of it in one block. The rate limiter keeps each borrow cap one buffer above debt and refills that buffer at most once every 30 minutes. Everyday borrowing still has instant access to liquidity. A large draw has to wait for each refill, which gives the Protocol Guardian time to respond.
 
-The ARFC passed Snapshot on 20 November 2026 with 371,959 votes for and none against. Arbitrum was the first market (TODO: AIP link). This AIP extends the rate limiter to Ethereum Core.
+The ARFC passed Snapshot on 20 November 2026 with 371,959 votes for and none against. Arbitrum was the first market, live since 7 December 2026. This AIP extends the rate limiter to Ethereum Core.
 
 ## Specification
 
