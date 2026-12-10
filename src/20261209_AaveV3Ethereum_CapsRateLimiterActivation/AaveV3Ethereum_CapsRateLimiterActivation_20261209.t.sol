@@ -241,8 +241,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertEq(key.onboardingUntil, 0, string.concat(symbol, ' onboarding'));
     }
 
-    // Every reserve but GHO is listed. TODO(R&D): if supply-cap-of-1 reserves are left out too, drop them from
-    // _entries() and check them below like GHO.
+    // Every reserve but GHO is listed.
     assertEq(AaveV3Ethereum.POOL.getReservesList().length, entries.length + 1, 'reserve count');
     assertEq(
       rvm.getKeyState(AaveV3EthereumAssets.GHO_UNDERLYING, IRvm.CapKind.BORROW).maxCap,
@@ -383,7 +382,6 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   }
 
   /// @dev Every Core reserve but GHO, in getReservesList order: borrowable today first, then the rest.
-  ///      TODO(R&D): keep in step with the payload's exclusions.
   function _entries() internal view returns (Entry[] memory entries) {
     AaveV3Ethereum_CapsRateLimiterActivation_20261209 p = proposal;
     entries = new Entry[](67);

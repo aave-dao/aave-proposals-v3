@@ -5,11 +5,11 @@ discussions: "https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limite
 snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d"
 ---
 
-> **DRAFT.** The parameters are Arbitrum Core's, with L_max ($15M) in tokens at Ethereum oracle prices. Still open: the forwarder address, the supply-cap-1 exclusions and the items marked TODO below.
+> **DRAFT.** The parameters are Arbitrum Core's, with L_max ($15M) in tokens at Ethereum oracle prices. Still open: the forwarder address and the items marked TODO below.
 
 ## Simple Summary
 
-Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Ethereum Core. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Ethereum Core reserve except GHO in the caps range validation module (TODO: other exclusions, see Exclusions).
+Activates LlamaGuard Caps, the borrow rate limiter, on Aave V3 Ethereum Core. The payload registers a Raise agent and a Cut agent on the Aave-owned AgentHub, grants both and the caps borrow forwarder RISK_ADMIN, and lists every Ethereum Core reserve except GHO in the caps range validation module.
 
 ## Motivation
 
@@ -128,9 +128,7 @@ The Risk Council can lower any parameter, retire a reserve and hold off cuts for
 
 **Exclusions.** GHO is left out. Its supply cap on Core is 1, and the module bounds a borrow cap by the supply cap, so a raise would stop at 1 and a cut could bring the GHO borrow cap down to its debt, blocking GHO borrowing. GHO's borrow cap is also managed by the GHO Aave Steward (`GhoEthereum.GHO_AAVE_CORE_STEWARD`), which holds RISK_ADMIN under the GHO Risk Council, so it stays with the GHO Steward.
 
-TODO (R&D): the other reserves with a supply cap of 1 are listed in this draft and are still open:
-
-- LUSD, CRV, MKR, SNX, BAL, UNI, LDO, ENS, 1INCH, FRAX, RPL, sDAI, STG, KNC, FXS, crvUSD, ETHx, tBTC, rsETH, PT-eUSDE-29MAY2025, PT-sUSDE-31JUL2025, PT-USDe-31JUL2025, PT-eUSDE-14AUG2025, eUSDe, FBTC, PT-sUSDE-25SEP2025, PT-USDe-25SEP2025, tETH, ezETH, PT-sUSDE-27NOV2025, PT-USDe-27NOV2025, PT-USDe-5FEB2026, PT-sUSDE-5FEB2026, PT-USDe-7MAY2026, PT-sUSDE-7MAY2026, PT-srUSDe-2APR2026, PT-srUSDe-25JUN2026, PT-USDG-28MAY2026, PT-srUSDe-22OCT2026 (39). All are frozen today, so listing them changes nothing now, but re-enabling one would also need its supply cap raised before the rate limiter can raise its borrow cap. TODO: list or leave out.
+The other 39 reserves with a supply cap of 1 are listed, as on Arbitrum: LUSD, CRV, MKR, SNX, BAL, UNI, LDO, ENS, 1INCH, FRAX, RPL, sDAI, STG, KNC, FXS, crvUSD, ETHx, tBTC, rsETH, PT-eUSDE-29MAY2025, PT-sUSDE-31JUL2025, PT-USDe-31JUL2025, PT-eUSDE-14AUG2025, eUSDe, FBTC, PT-sUSDE-25SEP2025, PT-USDe-25SEP2025, tETH, ezETH, PT-sUSDE-27NOV2025, PT-USDe-27NOV2025, PT-USDe-5FEB2026, PT-sUSDE-5FEB2026, PT-USDe-7MAY2026, PT-sUSDE-7MAY2026, PT-srUSDe-2APR2026, PT-srUSDe-25JUN2026, PT-USDG-28MAY2026, PT-srUSDe-22OCT2026. All are frozen and their hard maximum is 1 (tETH has no borrow cap, the others a borrow cap of 1), so the module neither raises nor cuts them. Re-enabling one takes a governance change to its supply cap, borrow cap and hard maximum.
 
 Supply caps are unchanged.
 

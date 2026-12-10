@@ -226,8 +226,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
     // GHO is left out: its supply cap of 1 would block it (the module bounds a borrow cap by the supply cap, so a
     // cut could bring the GHO cap down to debt), and its borrow cap is managed by the GHO Aave Steward. The other 67
     // Core reserves are listed below.
-    // TODO(R&D): exclusions. Still to decide: the 39 reserves with a supply cap of 1 (marked). Remove the lines of
-    // any reserve left out, and update the test (entry list and reserve count) and the AIP text to match.
+    // As on Arbitrum, the 39 frozen reserves with a supply cap of 1 are listed too, with a hard maximum of 1: the
+    // module neither raises nor cuts a cap of 1.
 
     _list(rvm, AaveV3EthereumAssets.WETH_UNDERLYING, WETH_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.wstETH_UNDERLYING, WSTETH_MAX_HEADROOM);
@@ -249,62 +249,62 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
     _setEntry(rvm, AaveV3EthereumAssets.AAVE_UNDERLYING, AAVE_MAX_CAP, AAVE_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.cbETH_UNDERLYING, CBETH_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.rETH_UNDERLYING, RETH_MAX_HEADROOM);
-    _list(rvm, AaveV3EthereumAssets.LUSD_UNDERLYING, LUSD_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.CRV_UNDERLYING, CRV_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.MKR_UNDERLYING, MKR_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.SNX_UNDERLYING, SNX_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.BAL_UNDERLYING, BAL_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.UNI_UNDERLYING, UNI_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.LDO_UNDERLYING, LDO_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.ENS_UNDERLYING, ENS_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.ONE_INCH_UNDERLYING, ONE_INCH_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.FRAX_UNDERLYING, FRAX_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.RPL_UNDERLYING, RPL_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.sDAI_UNDERLYING, SDAI_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.STG_UNDERLYING, STG_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.KNC_UNDERLYING, KNC_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.FXS_UNDERLYING, FXS_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.crvUSD_UNDERLYING, CRVUSD_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    _list(rvm, AaveV3EthereumAssets.LUSD_UNDERLYING, LUSD_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.CRV_UNDERLYING, CRV_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.MKR_UNDERLYING, MKR_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.SNX_UNDERLYING, SNX_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.BAL_UNDERLYING, BAL_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.UNI_UNDERLYING, UNI_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.LDO_UNDERLYING, LDO_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.ENS_UNDERLYING, ENS_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.ONE_INCH_UNDERLYING, ONE_INCH_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.FRAX_UNDERLYING, FRAX_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.RPL_UNDERLYING, RPL_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.sDAI_UNDERLYING, SDAI_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.STG_UNDERLYING, STG_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.KNC_UNDERLYING, KNC_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.FXS_UNDERLYING, FXS_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.crvUSD_UNDERLYING, CRVUSD_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.weETH_UNDERLYING, WEETH_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.osETH_UNDERLYING, OSETH_MAX_HEADROOM);
-    _list(rvm, AaveV3EthereumAssets.ETHx_UNDERLYING, ETHX_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    _list(rvm, AaveV3EthereumAssets.ETHx_UNDERLYING, ETHX_MAX_HEADROOM);
     _setEntry(rvm, AaveV3EthereumAssets.sUSDe_UNDERLYING, SUSDE_MAX_CAP, SUSDE_MAX_HEADROOM);
-    _list(rvm, AaveV3EthereumAssets.tBTC_UNDERLYING, TBTC_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.rsETH_UNDERLYING, RSETH_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    _list(rvm, AaveV3EthereumAssets.tBTC_UNDERLYING, TBTC_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.rsETH_UNDERLYING, RSETH_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.LBTC_UNDERLYING, LBTC_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.eBTC_UNDERLYING, EBTC_MAX_HEADROOM);
-    _list(rvm, AaveV3EthereumAssets.PT_eUSDE_29MAY2025_UNDERLYING, PT_EUSDE_29MAY2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_31JUL2025_UNDERLYING, PT_SUSDE_31JUL2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_USDe_31JUL2025_UNDERLYING, PT_USDE_31JUL2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_eUSDE_14AUG2025_UNDERLYING, PT_EUSDE_14AUG2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.eUSDe_UNDERLYING, EUSDE_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.FBTC_UNDERLYING, FBTC_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_25SEP2025_UNDERLYING, PT_SUSDE_25SEP2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_USDe_25SEP2025_UNDERLYING, PT_USDE_25SEP2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _setEntry(rvm, AaveV3EthereumAssets.tETH_UNDERLYING, TETH_MAX_CAP, TETH_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.ezETH_UNDERLYING, EZETH_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    _list(rvm, AaveV3EthereumAssets.PT_eUSDE_29MAY2025_UNDERLYING, PT_EUSDE_29MAY2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_31JUL2025_UNDERLYING, PT_SUSDE_31JUL2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_USDe_31JUL2025_UNDERLYING, PT_USDE_31JUL2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_eUSDE_14AUG2025_UNDERLYING, PT_EUSDE_14AUG2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.eUSDe_UNDERLYING, EUSDE_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.FBTC_UNDERLYING, FBTC_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_25SEP2025_UNDERLYING, PT_SUSDE_25SEP2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_USDe_25SEP2025_UNDERLYING, PT_USDE_25SEP2025_MAX_HEADROOM);
+    _setEntry(rvm, AaveV3EthereumAssets.tETH_UNDERLYING, TETH_MAX_CAP, TETH_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.ezETH_UNDERLYING, EZETH_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.XAUt_UNDERLYING, XAUT_MAX_HEADROOM);
-    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_27NOV2025_UNDERLYING, PT_SUSDE_27NOV2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_USDe_27NOV2025_UNDERLYING, PT_USDE_27NOV2025_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_USDe_5FEB2026_UNDERLYING, PT_USDE_5FEB2026_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_5FEB2026_UNDERLYING, PT_SUSDE_5FEB2026_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_27NOV2025_UNDERLYING, PT_SUSDE_27NOV2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_USDe_27NOV2025_UNDERLYING, PT_USDE_27NOV2025_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_USDe_5FEB2026_UNDERLYING, PT_USDE_5FEB2026_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_5FEB2026_UNDERLYING, PT_SUSDE_5FEB2026_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.mUSD_UNDERLYING, MUSD_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.syrupUSDT_UNDERLYING, SYRUPUSDT_MAX_HEADROOM);
-    _list(rvm, AaveV3EthereumAssets.PT_USDe_7MAY2026_UNDERLYING, PT_USDE_7MAY2026_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_7MAY2026_UNDERLYING, PT_SUSDE_7MAY2026_MAX_HEADROOM); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_srUSDe_2APR2026_UNDERLYING, PT_SRUSDE_2APR2026_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    _list(rvm, AaveV3EthereumAssets.PT_USDe_7MAY2026_UNDERLYING, PT_USDE_7MAY2026_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_sUSDE_7MAY2026_UNDERLYING, PT_SUSDE_7MAY2026_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.PT_srUSDe_2APR2026_UNDERLYING, PT_SRUSDE_2APR2026_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.BTCb_UNDERLYING, BTCB_MAX_HEADROOM);
     _list(
       rvm,
       AaveV3EthereumAssets.PT_srUSDe_25JUN2026_UNDERLYING,
       PT_SRUSDE_25JUN2026_MAX_HEADROOM
-    ); // TODO exclusion? supply cap 1
-    _list(rvm, AaveV3EthereumAssets.PT_USDG_28MAY2026_UNDERLYING, PT_USDG_28MAY2026_MAX_HEADROOM); // TODO exclusion? supply cap 1
+    );
+    _list(rvm, AaveV3EthereumAssets.PT_USDG_28MAY2026_UNDERLYING, PT_USDG_28MAY2026_MAX_HEADROOM);
     _list(
       rvm,
       AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING,
       PT_SRUSDE_22OCT2026_MAX_HEADROOM
-    ); // TODO exclusion? supply cap 1
+    );
   }
 
   /// @dev The hard maximum is the borrow cap at execution, so it stays the value the Risk Stewards set.
