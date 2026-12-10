@@ -67,8 +67,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
 
   // Hard maximum: as on Arbitrum, `_list` sets it to each reserve's borrow cap at execution.
 
-  /// @dev Buffer ceilings (maxHeadroom), whole tokens: L_max ($15M) at Aave oracle prices of Ethereum block
-  ///      26,600,644 (10 December 2026), rounded down. As on Arbitrum, the floor is a 25th of the ceiling.
+  // Buffer ceilings (maxHeadroom), whole tokens: L_max ($15M) at Aave oracle prices of Ethereum block
+  // 26,600,644 (10 December 2026), rounded down. As on Arbitrum, the floor is a 25th of the ceiling.
 
   /// @dev Borrowable today.
   uint64 public constant WETH_MAX_HEADROOM = 10_248;
