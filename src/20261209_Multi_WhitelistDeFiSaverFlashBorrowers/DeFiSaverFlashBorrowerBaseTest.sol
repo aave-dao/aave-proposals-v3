@@ -5,6 +5,7 @@ import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {IPool, IACLManager} from 'aave-address-book/AaveV3.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
+import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
 
 /**
  * @dev Flash loan receiver that repays principal plus premium and records the premium charged.
@@ -86,7 +87,7 @@ abstract contract DeFiSaverFlashBorrowerBaseTest is ProtocolV3TestBase {
   }
 
   function _flashLoanAmount() internal view returns (uint256) {
-    return 1_000 * 10 ** IERC20Decimals(_flashLoanAsset()).decimals();
+    return 1_000 * 10 ** IERC20Metadata(_flashLoanAsset()).decimals();
   }
 
   /// @dev The amount is a multiple of 1e4, so the premium has no rounding.
@@ -113,8 +114,4 @@ abstract contract DeFiSaverFlashBorrowerBaseTest is ProtocolV3TestBase {
 
     return receiver.lastPremium();
   }
-}
-
-interface IERC20Decimals {
-  function decimals() external view returns (uint8);
 }
