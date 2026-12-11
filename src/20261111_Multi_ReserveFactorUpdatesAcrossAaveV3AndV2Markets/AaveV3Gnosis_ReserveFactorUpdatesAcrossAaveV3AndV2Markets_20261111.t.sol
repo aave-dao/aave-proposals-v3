@@ -23,7 +23,7 @@ contract AaveV3Gnosis_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test
   AaveV3Gnosis_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('gnosis'), 49228906);
+    vm.createSelectFork(vm.rpcUrl('gnosis'), 49477000);
     proposal = new AaveV3Gnosis_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

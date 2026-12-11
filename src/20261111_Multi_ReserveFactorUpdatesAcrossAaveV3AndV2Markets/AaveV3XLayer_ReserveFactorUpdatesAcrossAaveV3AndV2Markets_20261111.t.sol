@@ -16,12 +16,12 @@ import {AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111} from
 contract AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test is
   ProtocolV3TestBase
 {
-  uint256 internal constant xBTC_RF = 100_00;
+  uint256 internal constant xBTC_RF = 75_00;
 
   AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('xlayer'), 75654691);
+    vm.createSelectFork(vm.rpcUrl('xlayer'), 78228940);
     proposal = new AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

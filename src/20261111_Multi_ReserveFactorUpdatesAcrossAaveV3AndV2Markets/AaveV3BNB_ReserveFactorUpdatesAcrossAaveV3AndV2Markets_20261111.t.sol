@@ -17,12 +17,12 @@ contract AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test is
   ProtocolV3TestBase
 {
   uint256 internal constant ETH_RF = 25_00;
-  uint256 internal constant BTCB_RF = 100_00;
+  uint256 internal constant BTCB_RF = 75_00;
 
   AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('bnb'), 133020760);
+    vm.createSelectFork(vm.rpcUrl('bnb'), 138735339);
     proposal = new AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

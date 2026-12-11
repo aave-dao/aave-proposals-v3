@@ -21,13 +21,13 @@ contract AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_T
   uint256 internal constant USDt_RF = 25_00;
   uint256 internal constant DAIe_RF = 90_00;
   uint256 internal constant WETHe_RF = 50_00;
-  uint256 internal constant BTCb_RF = 100_00;
-  uint256 internal constant WBTCe_RF = 100_00;
+  uint256 internal constant BTCb_RF = 75_00;
+  uint256 internal constant WBTCe_RF = 75_00;
 
   AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('avalanche'), 100047514);
+    vm.createSelectFork(vm.rpcUrl('avalanche'), 102848544);
     proposal = new AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

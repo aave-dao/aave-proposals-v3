@@ -18,7 +18,6 @@ contract AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 i
   uint256 public constant USDTe_RF = 99_99;
   uint256 public constant WETHe_RF = 99_99;
   uint256 public constant WAVAX_RF = 99_99;
-  uint256 public constant AAVEe_RF = 99_99;
 
   function execute() external {
     AaveV2Avalanche.POOL_CONFIGURATOR.setReserveFactor(
@@ -40,10 +39,6 @@ contract AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 i
     AaveV2Avalanche.POOL_CONFIGURATOR.setReserveFactor(
       AaveV2AvalancheAssets.WAVAX_UNDERLYING,
       WAVAX_RF
-    );
-    AaveV2Avalanche.POOL_CONFIGURATOR.setReserveFactor(
-      AaveV2AvalancheAssets.AAVEe_UNDERLYING,
-      AAVEe_RF
     );
   }
 }

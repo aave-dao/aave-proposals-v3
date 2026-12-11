@@ -42,13 +42,13 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'WBTC',
           },
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'cbBTC',
           },
           {
@@ -73,29 +73,11 @@ export const config: ConfigFile = {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
             reserveFactor: '100',
-            asset: 'tBTC',
-          },
-          {
-            enabledToBorrow: 'KEEP_CURRENT',
-            flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
-            asset: 'FBTC',
-          },
-          {
-            enabledToBorrow: 'KEEP_CURRENT',
-            flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
             asset: 'cbETH',
-          },
-          {
-            enabledToBorrow: 'KEEP_CURRENT',
-            flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
-            asset: 'rETH',
           },
         ],
       },
-      cache: {blockNumber: 26393644},
+      cache: {blockNumber: 26607459},
     },
     AaveV3EthereumLido: {
       configs: {
@@ -108,7 +90,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 26393644},
+      cache: {blockNumber: 26607459},
     },
     AaveV3Plasma: {
       configs: {
@@ -133,7 +115,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 37480349},
+      cache: {blockNumber: 40022297},
     },
     AaveV3Base: {
       configs: {
@@ -141,7 +123,7 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'cbBTC',
           },
           {
@@ -164,7 +146,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 56166750},
+      cache: {blockNumber: 69037981},
     },
     AaveV3Arbitrum: {
       configs: {
@@ -172,7 +154,7 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'WBTC',
           },
           {
@@ -195,7 +177,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 523360441},
+      cache: {blockNumber: 532375225},
     },
     AaveV3Avalanche: {
       configs: {
@@ -233,18 +215,18 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'BTCb',
           },
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'WBTCe',
           },
         ],
       },
-      cache: {blockNumber: 100047514},
+      cache: {blockNumber: 102848544},
     },
     AaveV3Polygon: {
       configs: {
@@ -282,7 +264,7 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'WBTC',
           },
           {
@@ -293,7 +275,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 97145514},
+      cache: {blockNumber: 98861644},
     },
     AaveV3BNB: {
       configs: {
@@ -307,12 +289,12 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'BTCB',
           },
         ],
       },
-      cache: {blockNumber: 133020760},
+      cache: {blockNumber: 138735339},
     },
     AaveV3XLayer: {
       configs: {
@@ -320,12 +302,12 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'xBTC',
           },
         ],
       },
-      cache: {blockNumber: 75654691},
+      cache: {blockNumber: 78228940},
     },
     AaveV3Optimism: {
       configs: {
@@ -351,7 +333,7 @@ export const config: ConfigFile = {
           {
             enabledToBorrow: 'KEEP_CURRENT',
             flashloanable: 'KEEP_CURRENT',
-            reserveFactor: '100',
+            reserveFactor: '75',
             asset: 'WBTC',
           },
           {
@@ -362,7 +344,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 159412475},
+      cache: {blockNumber: 160699598},
     },
     AaveV3Gnosis: {
       configs: {
@@ -387,7 +369,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 49228906},
+      cache: {blockNumber: 49477000},
     },
     AaveV3Linea: {
       configs: {
@@ -406,9 +388,9 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 32577924},
+      cache: {blockNumber: 32871977},
     },
-    AaveV2Ethereum: {configs: {OTHERS: {}}, cache: {blockNumber: 26393644}},
-    AaveV2Avalanche: {configs: {OTHERS: {}}, cache: {blockNumber: 100047514}},
+    AaveV2Ethereum: {configs: {OTHERS: {}}, cache: {blockNumber: 26607459}},
+    AaveV2Avalanche: {configs: {OTHERS: {}}, cache: {blockNumber: 102848544}},
   },
 };

@@ -20,7 +20,7 @@ contract AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is
   uint256 public constant DAI_RF = 70_00;
   uint256 public constant WETH_RF = 25_00;
   uint256 public constant WPOL_RF = 50_00;
-  uint256 public constant WBTC_RF = 100_00;
+  uint256 public constant WBTC_RF = 75_00;
   uint256 public constant wstETH_RF = 100_00;
 
   function borrowsUpdates()
