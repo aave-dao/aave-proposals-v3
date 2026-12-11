@@ -25,7 +25,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
   address internal constant USDC_USD_FEED = 0xe3D6f313aeebC2d4ff780C2850f5cA95c85fAFA4;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('plasma'), 39857225);
+    vm.createSelectFork(vm.rpcUrl('plasma'), 40049272);
     proposal = new AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209();
   }
 

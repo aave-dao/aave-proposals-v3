@@ -98,7 +98,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 39857225},
+      cache: {blockNumber: 40049272},
     },
   },
 };
