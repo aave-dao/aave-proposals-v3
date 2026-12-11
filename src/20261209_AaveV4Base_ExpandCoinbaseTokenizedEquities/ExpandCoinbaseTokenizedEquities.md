@@ -123,8 +123,8 @@ The information provided should not be construed as legal, financial, tax, or pr
 
 ## References
 
-- Implementation: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261209_AaveV4Base_ExpandCoinbaseTokenizedEquities/AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209.sol)
-- Tests: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261209_AaveV4Base_ExpandCoinbaseTokenizedEquities/AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209.t.sol)
+- Implementation: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/a9cfcd07ad6ea1ee1a34d500821f59710a2e14b2/src/20261209_AaveV4Base_ExpandCoinbaseTokenizedEquities/AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209.sol)
+- Tests: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/a9cfcd07ad6ea1ee1a34d500821f59710a2e14b2/src/20261209_AaveV4Base_ExpandCoinbaseTokenizedEquities/AaveV4Base_ExpandCoinbaseTokenizedEquities_20261209.t.sol)
 - [Snapshot](https://snapshot.box/#/s:aavedao.eth/proposal/0xf17a31524dcdba99714f7e7283f2c05c22050257168f5f18f2fb4eb09e4fe8fd)
 - [Discussion](https://governance.aave.com/t/arfc-expand-coinbase-tokenized-equities-on-base/26441)
 - [Addendum: Anthropic (ANTc)](https://governance.aave.com/t/arfc-expand-coinbase-tokenized-equities-on-base/26441/3)
