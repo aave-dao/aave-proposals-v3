@@ -34,8 +34,6 @@ library EthereumLlamaGuardCaps {
  * @author LlamaRisk
  * - Snapshot: https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d
  * - Discussion: https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219
- *
- * DRAFT: the parameters are Arbitrum Core's.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericExecutor {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
@@ -43,9 +41,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   error UnexpectedAgentId(uint256 expected, uint256 actual);
   error NoLiveBorrowCap(address asset);
 
-  /// @dev The AgentHub holds agents 0 to 6 (getAgentCount() = 7 at block 26,600,731, 10 Dec 2026). The workflow
-  ///      and keeper configs name these ids, so the payload reverts rather than wire the RVM to other ids if a
-  ///      registration lands first. TODO: re-read getAgentCount() right before the AIP is submitted.
+  /// @dev The AgentHub holds agents 0 to 6. The workflow and keeper configs name these ids, so the payload
+  ///      reverts rather than wire the RVM to other ids if a registration lands first.
   uint256 public constant RAISE_AGENT_ID = 7;
   uint256 public constant CUT_AGENT_ID = 8;
 

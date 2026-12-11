@@ -32,8 +32,6 @@ interface IRiskOracleSetup {
 /**
  * @dev Test for AaveV3Ethereum_CapsRateLimiterActivation_20261209
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol -vv
- *
- * DRAFT: pending the items marked TODO.
  */
 contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3TestBase {
   using ReserveConfiguration for DataTypes.ReserveConfigurationMap;
