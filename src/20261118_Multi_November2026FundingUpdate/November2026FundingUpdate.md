@@ -94,7 +94,7 @@ Deposit WETH into Aave V3 Core to receive aEthWETH.
 
 #### Aave Labs Payment
 
-To facilitate the Aave Will Win Milestone 1 payment of $5M in stablecoins, create the following allowances. Of the $5M, Aave Labs will draw 4,208,870 USD from the Ethereum Collector.
+To facilitate the Aave Will Win Milestone 1 payment of $5M, create the following allowances. Of the $5M, Aave Labs will draw 4,208,870 USD from the Ethereum Collector.
 
 Asset: aEthUSDC `0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c`
 Amount: 2,104,435
@@ -127,6 +127,8 @@ Recipient: Researcher `0x4992C8A2D62E72fc1aB81435dE39097491E6FD8F`
 Asset: USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`
 Amount: 1,000
 Recipient: Researcher `0xD766faAde3914974B49a5D971Bb5871881d7Afa7`
+
+Forum posts, [October](https://governance.aave.com/t/aave-labs-request-for-bounty-payout-october-2026/25804) and [November](https://governance.aave.com/t/aave-labs-request-for-bounty-payout-november-2026/26313).
 
 #### Expand MainnetSwapSteward
 
@@ -205,7 +207,7 @@ Call `setDestinationChain` with chain selector `15971525489660198786` (Base), re
 
 #### Consolidate Assets
 
-**Withdraw** the following assets from Aave V3 on Avalanche using the Pool Exposure Steward `0x0d68D50DB848dfE6012456781c1D79A11eD12a2e`.
+**Withdraw** the following assets from Aave V2 and V3 on Avalanche using the Pool Exposure Steward `0x0d68D50DB848dfE6012456781c1D79A11eD12a2e`.
 
 | Token             | Amount           | Withdraw to Underlying Asset                 |
 | ----------------- | ---------------- | -------------------------------------------- |
