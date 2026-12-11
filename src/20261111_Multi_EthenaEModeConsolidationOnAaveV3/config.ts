@@ -51,7 +51,8 @@ export const config: ConfigFile = {
           },
           {
             asset: 'USDe',
-            eModeCategory: '19',
+            eModeCategory:
+              'AaveV3EthereumEModes.USDe_PT_USDe_31JUL2025_PT_eUSDE_14AUG2025_PT_USDe_25SEP2025__USDC_USDT_USDe',
             collateral: 'KEEP_CURRENT',
             borrowable: 'KEEP_CURRENT',
             ltvzero: 'ENABLED',
@@ -191,23 +192,9 @@ export const config: ConfigFile = {
             borrowable: 'KEEP_CURRENT',
             ltvzero: 'ENABLED',
           },
-          {
-            asset: 'PT_srUSDe_22OCT2026',
-            eModeCategory: 'AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDC_USDT_USDe',
-            collateral: 'KEEP_CURRENT',
-            borrowable: 'KEEP_CURRENT',
-            ltvzero: 'ENABLED',
-          },
-          {
-            asset: 'PT_srUSDe_22OCT2026',
-            eModeCategory: 'AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDe',
-            collateral: 'KEEP_CURRENT',
-            borrowable: 'KEEP_CURRENT',
-            ltvzero: 'ENABLED',
-          },
         ],
       },
-      cache: {blockNumber: 26394174},
+      cache: {blockNumber: 26607287},
     },
     AaveV3Plasma: {
       configs: {
@@ -330,7 +317,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 37486717},
+      cache: {blockNumber: 40020220},
     },
     AaveV3Mantle: {
       configs: {
@@ -345,7 +332,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 103149891},
+      cache: {blockNumber: 104432793},
     },
     AaveV3Monad: {
       configs: {
@@ -370,7 +357,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 121417398},
+      cache: {blockNumber: 126800000},
     },
     AaveV3Avalanche: {
       configs: {
@@ -402,7 +389,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 100053881},
+      cache: {blockNumber: 102846074},
     },
     AaveV3XLayer: {
       configs: {
@@ -423,7 +410,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 75661061},
+      cache: {blockNumber: 78226866},
     },
   },
 };

@@ -54,14 +54,13 @@ Core #2, Plasma #2, Mantle #1 and Monad #2 already provide 90% LTV and 92% LT fo
 
 Each entry sets the asset's per-asset LTV-zero flag in the listed categories. Membership and isolation are unchanged, and category parameters are unchanged except for Plasma #21 and #23 (Part A).
 
-| Market | Asset               | E-Mode Categories                                 |
-| ------ | ------------------- | ------------------------------------------------- |
-| Core   | USDe                | 10, 12, 19, 20, 29, 30, 34, 35                    |
-| Core   | sUSDe               | 8, 17, 24, 31, 32, 36, 37, 38, 39, 44, 45, 47, 48 |
-| Core   | PT-srUSDe-22OCT2026 | 47, 48                                            |
-| Plasma | USDe                | 13, 14, 21, 22                                    |
-| Plasma | sUSDe               | 15, 16, 23, 24, 25, 26                            |
-| Plasma | PT-sUSDe-22OCT2026  | 25, 26                                            |
+| Market | Asset              | E-Mode Categories                                 |
+| ------ | ------------------ | ------------------------------------------------- |
+| Core   | USDe               | 10, 12, 19, 20, 29, 30, 34, 35                    |
+| Core   | sUSDe              | 8, 17, 24, 31, 32, 36, 37, 38, 39, 44, 45, 47, 48 |
+| Plasma | USDe               | 13, 14, 21, 22                                    |
+| Plasma | sUSDe              | 15, 16, 23, 24, 25, 26                            |
+| Plasma | PT-sUSDe-22OCT2026 | 25, 26                                            |
 
 ### Part C: Other Legacy Collateral
 

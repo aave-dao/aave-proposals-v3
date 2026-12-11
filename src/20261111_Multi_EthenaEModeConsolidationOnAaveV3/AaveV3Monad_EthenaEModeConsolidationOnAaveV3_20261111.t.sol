@@ -21,7 +21,7 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111_Test is ProtocolV
   AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('monad'), 121417398);
+    vm.createSelectFork(vm.rpcUrl('monad'), 126800000);
     proposal = new AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111();
   }
 

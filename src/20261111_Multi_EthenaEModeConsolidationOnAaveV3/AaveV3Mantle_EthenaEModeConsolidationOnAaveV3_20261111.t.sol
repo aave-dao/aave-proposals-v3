@@ -17,7 +17,7 @@ contract AaveV3Mantle_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
   AaveV3Mantle_EthenaEModeConsolidationOnAaveV3_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mantle'), 103149891);
+    vm.createSelectFork(vm.rpcUrl('mantle'), 104432793);
     proposal = new AaveV3Mantle_EthenaEModeConsolidationOnAaveV3_20261111();
   }
 

@@ -17,7 +17,7 @@ contract AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111_Test is Proto
   AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('avalanche'), 100053881);
+    vm.createSelectFork(vm.rpcUrl('avalanche'), 102846074);
     proposal = new AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111();
   }
 

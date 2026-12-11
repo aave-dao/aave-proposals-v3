@@ -41,7 +41,7 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111 is AaveV3Paylo
     returns (IAaveV3ConfigEngine.AssetEModeUpdate[] memory)
   {
     IAaveV3ConfigEngine.AssetEModeUpdate[]
-      memory assetEModeUpdates = new IAaveV3ConfigEngine.AssetEModeUpdate[](23);
+      memory assetEModeUpdates = new IAaveV3ConfigEngine.AssetEModeUpdate[](21);
 
     assetEModeUpdates[0] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3EthereumAssets.USDe_UNDERLYING,
@@ -59,8 +59,8 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111 is AaveV3Paylo
     });
     assetEModeUpdates[2] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3EthereumAssets.USDe_UNDERLYING,
-      // PT-USDe Stablecoins September 2025, no address book constant
-      eModeCategory: 19,
+      eModeCategory: AaveV3EthereumEModes
+        .USDe_PT_USDe_31JUL2025_PT_eUSDE_14AUG2025_PT_USDe_25SEP2025__USDC_USDT_USDe,
       borrowable: EngineFlags.KEEP_CURRENT,
       collateral: EngineFlags.KEEP_CURRENT,
       ltvzero: EngineFlags.ENABLED
@@ -194,20 +194,6 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111 is AaveV3Paylo
     });
     assetEModeUpdates[20] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3EthereumAssets.sUSDe_UNDERLYING,
-      eModeCategory: AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDe,
-      borrowable: EngineFlags.KEEP_CURRENT,
-      collateral: EngineFlags.KEEP_CURRENT,
-      ltvzero: EngineFlags.ENABLED
-    });
-    assetEModeUpdates[21] = IAaveV3ConfigEngine.AssetEModeUpdate({
-      asset: AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING,
-      eModeCategory: AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDC_USDT_USDe,
-      borrowable: EngineFlags.KEEP_CURRENT,
-      collateral: EngineFlags.KEEP_CURRENT,
-      ltvzero: EngineFlags.ENABLED
-    });
-    assetEModeUpdates[22] = IAaveV3ConfigEngine.AssetEModeUpdate({
-      asset: AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING,
       eModeCategory: AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDe,
       borrowable: EngineFlags.KEEP_CURRENT,
       collateral: EngineFlags.KEEP_CURRENT,

@@ -17,7 +17,7 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protoc
   AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26394174);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26607287);
     proposal = new AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111();
   }
 
@@ -63,14 +63,15 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protoc
   }
 
   function test_ltvzeroFlags() public {
-    address[] memory assets = new address[](23);
-    uint8[] memory eModes = new uint8[](23);
+    address[] memory assets = new address[](21);
+    uint8[] memory eModes = new uint8[](21);
     assets[0] = AaveV3EthereumAssets.USDe_UNDERLYING;
     eModes[0] = AaveV3EthereumEModes.USDe_PT_USDe_31JUL2025__USDC_USDT;
     assets[1] = AaveV3EthereumAssets.USDe_UNDERLYING;
     eModes[1] = AaveV3EthereumEModes.USDe_PT_USDe_31JUL2025__USDe;
     assets[2] = AaveV3EthereumAssets.USDe_UNDERLYING;
-    eModes[2] = 19;
+    eModes[2] = AaveV3EthereumEModes
+      .USDe_PT_USDe_31JUL2025_PT_eUSDE_14AUG2025_PT_USDe_25SEP2025__USDC_USDT_USDe;
     assets[3] = AaveV3EthereumAssets.USDe_UNDERLYING;
     eModes[3] = AaveV3EthereumEModes
       .USDe_PT_USDe_31JUL2025_PT_eUSDE_14AUG2025_PT_USDe_25SEP2025__USDe;
@@ -112,14 +113,10 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protoc
     eModes[19] = AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDC_USDT_USDe;
     assets[20] = AaveV3EthereumAssets.sUSDe_UNDERLYING;
     eModes[20] = AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDe;
-    assets[21] = AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING;
-    eModes[21] = AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDC_USDT_USDe;
-    assets[22] = AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING;
-    eModes[22] = AaveV3EthereumEModes.sUSDe_PT_srUSDe_22OCT2026__USDe;
 
-    uint128[] memory collateralBefore = new uint128[](23);
-    uint128[] memory borrowableBefore = new uint128[](23);
-    for (uint256 i = 0; i < 23; i++) {
+    uint128[] memory collateralBefore = new uint128[](21);
+    uint128[] memory borrowableBefore = new uint128[](21);
+    for (uint256 i = 0; i < 21; i++) {
       uint128 bit = uint128(1) << AaveV3Ethereum.POOL.getReserveData(assets[i]).id;
       collateralBefore[i] = AaveV3Ethereum.POOL.getEModeCategoryCollateralBitmap(eModes[i]);
       borrowableBefore[i] = AaveV3Ethereum.POOL.getEModeCategoryBorrowableBitmap(eModes[i]);
@@ -133,7 +130,7 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protoc
 
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    for (uint256 i = 0; i < 23; i++) {
+    for (uint256 i = 0; i < 21; i++) {
       uint128 bit = uint128(1) << AaveV3Ethereum.POOL.getReserveData(assets[i]).id;
       assertTrue(
         AaveV3Ethereum.POOL.getEModeCategoryLtvzeroBitmap(eModes[i]) & bit != 0,

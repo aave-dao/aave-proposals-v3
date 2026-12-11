@@ -16,7 +16,7 @@ contract AaveV3XLayer_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
   AaveV3XLayer_EthenaEModeConsolidationOnAaveV3_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('xlayer'), 75661061);
+    vm.createSelectFork(vm.rpcUrl('xlayer'), 78226866);
     proposal = new AaveV3XLayer_EthenaEModeConsolidationOnAaveV3_20261111();
   }
 

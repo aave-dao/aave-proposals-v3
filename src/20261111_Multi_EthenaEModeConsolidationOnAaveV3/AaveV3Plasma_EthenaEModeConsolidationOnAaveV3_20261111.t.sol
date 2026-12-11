@@ -17,7 +17,7 @@ contract AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
   AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('plasma'), 37486717);
+    vm.createSelectFork(vm.rpcUrl('plasma'), 40020220);
     proposal = new AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111();
   }
 
