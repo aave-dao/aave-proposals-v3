@@ -25,7 +25,7 @@ contract AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
   AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('optimism'), 159412475);
+    vm.createSelectFork(vm.rpcUrl('optimism'), 160699598);
     proposal = new AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

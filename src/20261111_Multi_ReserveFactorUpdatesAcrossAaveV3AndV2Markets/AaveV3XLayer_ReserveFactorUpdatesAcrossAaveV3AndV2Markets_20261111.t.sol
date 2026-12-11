@@ -21,7 +21,7 @@ contract AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test
   AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('xlayer'), 75654691);
+    vm.createSelectFork(vm.rpcUrl('xlayer'), 78228940);
     proposal = new AaveV3XLayer_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

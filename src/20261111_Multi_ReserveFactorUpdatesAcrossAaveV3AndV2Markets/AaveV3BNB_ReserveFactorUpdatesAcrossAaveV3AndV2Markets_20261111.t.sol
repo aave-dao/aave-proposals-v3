@@ -22,7 +22,7 @@ contract AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test is
   AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('bnb'), 133020760);
+    vm.createSelectFork(vm.rpcUrl('bnb'), 138735339);
     proposal = new AaveV3BNB_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

@@ -27,7 +27,7 @@ contract AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Tes
   AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('polygon'), 97145514);
+    vm.createSelectFork(vm.rpcUrl('polygon'), 98861644);
     proposal = new AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

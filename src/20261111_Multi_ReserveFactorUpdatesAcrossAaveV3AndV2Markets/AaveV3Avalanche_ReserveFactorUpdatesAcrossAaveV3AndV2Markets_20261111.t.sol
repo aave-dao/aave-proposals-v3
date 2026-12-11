@@ -27,7 +27,7 @@ contract AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_T
   AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('avalanche'), 100047514);
+    vm.createSelectFork(vm.rpcUrl('avalanche'), 102848544);
     proposal = new AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 
