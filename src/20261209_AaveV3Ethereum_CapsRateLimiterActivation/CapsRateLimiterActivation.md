@@ -149,7 +149,7 @@ No reserve configuration is changed by this payload. The snapshot diff is empty 
 
 This payload does not deploy CRE workflows or register Router routes. The order around it:
 
-1. Before the AIP: the deployer hands the caps RiskOracle to the admin Safe, which adds the `BorrowCapUpdate_Core` update type and authorizes the Router. TODO: pending at block 26,600,800.
+1. Before the AIP: the deployer added the `BorrowCapUpdate_Core` update type to the caps RiskOracle, authorized the Router and handed it to the admin Safe (Ethereum block 26,606,442).
 2. The AIP executes.
 3. The admin Safe sets up the parameter registry (market and every listed reserve): trigger (`triggerBps`), margin (`marginBps`, `minMarginTokens`), as on Arbitrum: a raise is due once headroom falls to 20% of the buffer, with a margin of 1% of the buffer and at least 1 token.
 4. The raise workflow is deployed and its route added, throttle off. Its first runs are checked.

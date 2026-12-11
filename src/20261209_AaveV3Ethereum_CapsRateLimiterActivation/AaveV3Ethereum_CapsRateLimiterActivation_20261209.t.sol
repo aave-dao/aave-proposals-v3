@@ -66,7 +66,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   uint256 internal cutAgentId;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26600800);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26606443);
     proposal = new AaveV3Ethereum_CapsRateLimiterActivation_20261209();
 
     uint256 startCount = HUB.getAgentCount();
@@ -148,8 +148,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   }
 
   /// @dev The operator setup that has to happen before the AIP: the admin Safe owns the RiskOracle, which knows
-  ///      the update type and accepts the Router. TODO: fails until the deployer EOA hands the RiskOracle over (at
-  ///      block 26,600,800 it still owns it, with no update type and no authorized sender).
+  ///      the update type and accepts the Router (done at block 26,606,442).
   function test_riskOracleHandedOver() public view {
     assertEq(
       IOwnable(RISK_ORACLE).owner(),
