@@ -71,7 +71,7 @@ actions${suffix}[0] = GovV3Helpers.buildAction(payload${ix});`,
 
       return `/**
     * @dev Deploy ${chain}
-    * deploy-command: make deploy-ledger contract=src/${folderName}/${fileName}.s.sol:Deploy${chain} chain=${getChainAlias(
+    * deploy-command: make deploy-account contract=src/${folderName}/${fileName}.s.sol:Deploy${chain} chain=${getChainAlias(
       chain,
     )}
     * verify-command: FOUNDRY_PROFILE=deploy npx catapulta-verify -b broadcast/${fileName}.s.sol/${
@@ -109,7 +109,7 @@ actions${suffix}[0] = GovV3Helpers.buildAction(payload${ix});`,
   if (proposalChains.length > 0) {
     template += `/**
       * @dev Create Proposal
-      * command: make deploy-ledger contract=src/${folderName}/${fileName}.s.sol:CreateProposal chain=mainnet
+      * command: make deploy-account contract=src/${folderName}/${fileName}.s.sol:CreateProposal chain=mainnet
       */
       contract CreateProposal is EthereumScript {
         function run() external {
