@@ -55,6 +55,8 @@ The parameters below follow the [LlamaRisk recommendation](https://governance.aa
 | Flashloanable            | Yes        |
 | eModes                   | -          |
 
+LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) is active on Arbitrum. Its AIP gives no onboarding period to a USDG listing that executes after it, so this payload starts a 21-day onboarding period for the USDG borrow cap. During this period the cap is not cut as long as it stays at or below the 27M listing cap. After the 21 days the cap is cut to current debt plus one buffer, and 27M stays as the hard maximum.
+
 The configuration excludes USDG from collateral use, consistent with its listings on the other Aave instances. It sets a 10% reserve factor, matching USDC and USD₮0 on Arbitrum and USDG on X Layer and Ink.
 
 We consider USDG's secondary-market liquidity on Arbitrum, concentrated in the Fluid USDG/USDC pool, sufficient for an initial listing.
@@ -88,8 +90,8 @@ TokenLogic and associated entities have no undisclosed material conflicts of int
 
 ## References
 
-- Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/753004a0e982eaa06ffbef380be2db7bafa0ebf4/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol)
-- Tests: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/753004a0e982eaa06ffbef380be2db7bafa0ebf4/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.t.sol)
+- Implementation: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.sol)
+- Tests: [AaveV3Arbitrum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261008_AaveV3Arbitrum_AaveV3ArbitrumUSDGListing/AaveV3Arbitrum_AaveV3ArbitrumUSDGListing_20261008.t.sol)
 - [Discussion](https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arbitrum/25811)
 
 ## Copyright
