@@ -76,8 +76,8 @@ The information provided should not be construed as legal, financial, tax, or pr
 
 ## References
 
-- Implementation: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261204_AaveV4Base_CollateralFactorUpdateCoinbaseEquities/AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204.sol)
-- Tests: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261204_AaveV4Base_CollateralFactorUpdateCoinbaseEquities/AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204.t.sol)
+- Implementation: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/499bafd7f0d68d8df55d30bb7b2a5c172bbb0db4/src/20261204_AaveV4Base_CollateralFactorUpdateCoinbaseEquities/AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204.sol)
+- Tests: [AaveV4Base](https://github.com/aave-dao/aave-proposals-v3/blob/499bafd7f0d68d8df55d30bb7b2a5c172bbb0db4/src/20261204_AaveV4Base_CollateralFactorUpdateCoinbaseEquities/AaveV4Base_CollateralFactorUpdateCoinbaseEquities_20261204.t.sol)
 - [Snapshot](https://snapshot.box/#/s:aavedao.eth/proposal/0xc477e52b43154d7cd9fa799e2af87d3fce389172a3da1a21126e8dd926587b66)
 - [Discussion](https://governance.aave.com/t/arfc-collateral-factor-update-for-coinbase-tokenized-equities-on-base/26482)
 - [Addendum: NFLXc, MSTRc, and ANTc](https://governance.aave.com/t/arfc-collateral-factor-update-for-coinbase-tokenized-equities-on-base/26482/3)
