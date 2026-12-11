@@ -1,0 +1,33 @@
+generator/templates/script.template.ts
+  s_bc912ca0efcb04::t_f78235bf628eb7 74,112
+generator/features/__snapshots__/assetListing.spec.ts.snap
+  s_bc912ca0efcb04::t_ce25a282f49902 257,279
+generator/features/__snapshots__/eModesCreation.spec.ts.snap
+  s_bc912ca0efcb04::t_5f4d3618f17826 418,440
+generator/features/__snapshots__/priceFeedsUpdate.spec.ts.snap
+  s_bc912ca0efcb04::t_e6f9dec5fc7542 141,163
+generator/features/__snapshots__/rateUpdates.spec.ts.snap
+  s_bc912ca0efcb04::t_fa9ed6f8d4c2e9 238,260
+generator/features/v4/__snapshots__/allModules.spec.ts.snap
+  s_bc912ca0efcb04::t_15d82c4faf9caa 1406,1428
+generator/features/v4/__snapshots__/hubSpokeConfigUpdate.spec.ts.snap
+  s_bc912ca0efcb04::t_795e67b1b8914e 172,194
+generator/features/v4/__snapshots__/useCases.spec.ts.snap
+  s_bc912ca0efcb04::t_6c52ac3218bebe 1085,1107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6257b17d4d0d2eaf369f56448622b838310a3d2b",
+  "prompts": {},
+  "sessions": {
+    "s_bc912ca0efcb04": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46b5e919-24bb-4bd8-8297-4a8d2c75bfab",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
