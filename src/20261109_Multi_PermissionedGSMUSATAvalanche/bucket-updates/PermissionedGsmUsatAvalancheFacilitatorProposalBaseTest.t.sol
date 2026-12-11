@@ -6,16 +6,14 @@ import {IGhoToken} from 'src/interfaces/IGhoToken.sol';
 
 import {PermissionedGsmUsatAvalancheFacilitatorProposalBase} from './PermissionedGsmUsatAvalancheFacilitatorProposalBase.sol';
 import {PermissionedGSMUSATAvalancheSetup as Setup} from '../setup/PermissionedGSMUSATAvalancheSetup.sol';
-import {SupportedChainsCheck} from 'src/helpers/gho-launch/tests/utils/SupportedChainsCheck.sol';
+import {GhoCCIPChains} from 'src/helpers/gho-launch/constants/GhoCCIPChains.sol';
+import {GhoCCIPLaneTestUtils} from 'src/helpers/gho-launch/tests/utils/GhoCCIPLaneTestUtils.sol';
 import {EXPECTED_BUCKET_CAPACITY} from '../setup/PermissionedGSMUSATAvalancheExpected.sol';
 
 /**
  * @dev Shared tests for the remote GHO networks.
  */
-abstract contract PermissionedGsmUsatAvalancheFacilitatorProposalBaseTest is
-  ProtocolV3TestBase,
-  SupportedChainsCheck
-{
+abstract contract PermissionedGsmUsatAvalancheFacilitatorProposalBaseTest is ProtocolV3TestBase {
   PermissionedGsmUsatAvalancheFacilitatorProposalBase internal proposal;
   uint64 internal chainSelector;
 
@@ -33,14 +31,24 @@ abstract contract PermissionedGsmUsatAvalancheFacilitatorProposalBaseTest is
 
   /// @dev The payload only raises the bucket; no lane config changes
   function test_lanesUntouched() public {
-    bytes32 before = _hashLanesConfig(proposal.GHO_CCIP_TOKEN_POOL(), chainSelector, 0);
+    bytes32 before = GhoCCIPLaneTestUtils.hashLanesConfig(
+      proposal.GHO_CCIP_TOKEN_POOL(),
+      chainSelector,
+      0
+    );
 
     executePayload(vm, address(proposal));
 
-    assertEq(_hashLanesConfig(proposal.GHO_CCIP_TOKEN_POOL(), chainSelector, 0), before);
+    assertEq(
+      GhoCCIPLaneTestUtils.hashLanesConfig(proposal.GHO_CCIP_TOKEN_POOL(), chainSelector, 0),
+      before
+    );
   }
 
   function test_supportedChainsMatchLibrary() public view {
-    _assertSupportedChainsMatchLibrary(proposal.GHO_CCIP_TOKEN_POOL(), chainSelector);
+    GhoCCIPLaneTestUtils.assertSupportedChains(
+      proposal.GHO_CCIP_TOKEN_POOL(),
+      GhoCCIPChains.getAllChainsExcept(chainSelector, false)
+    );
   }
 }
