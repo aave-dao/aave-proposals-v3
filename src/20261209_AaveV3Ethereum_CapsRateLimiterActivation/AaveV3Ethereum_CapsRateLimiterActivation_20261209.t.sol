@@ -22,6 +22,23 @@ import {ICapsBorrowForwarder} from '../interfaces/ICapsBorrowForwarder.sol';
 import {ICapsReducerOracle} from '../interfaces/ICapsReducerOracle.sol';
 import {ICreditDelegationToken} from 'aave-v3-origin/contracts/interfaces/ICreditDelegationToken.sol';
 
+/// @dev The Router entry points the cut keeper route uses.
+interface ILlamaguardRouter {
+  function addRoute(
+    bytes32 workflowId,
+    address forwarder,
+    address author,
+    bytes10 workflowName,
+    address riskOracle,
+    bytes4 publishSelector,
+    address agentHub,
+    uint256[] calldata agentIds,
+    uint64 maxReportAgeSeconds
+  ) external;
+
+  function onReport(bytes calldata metadata, bytes calldata report) external;
+}
+
 /// @dev RiskOracle getters the operator setup checks, not in IRiskOracle.
 interface IRiskOracleSetup {
   function isAuthorized(address sender) external view returns (bool);
@@ -53,6 +70,13 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   uint256 internal constant VARIABLE_RATE_MODE = 2;
   /// @dev The LlamaGuard Router, already in the address book.
   address internal constant ROUTER = MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER;
+
+  /// @dev Chainlink CRE forwarder on Ethereum, the only caller of `Router.onReport`.
+  address internal constant CRE_FORWARDER = 0x0b93082D9b3C7C97fAcd250082899BAcf3af3885;
+  /// @dev The cut keeper's write gas limit. The Router runs `check` over every listed reserve, then `execute`.
+  uint256 internal constant KEEPER_WRITE_GAS_LIMIT = 8_000_000;
+  /// @dev `publishBulkRiskParameterUpdates`, the selector of the keeper route.
+  bytes4 internal constant PUBLISH_BULK_SELECTOR = 0x031ed79c;
 
   struct Entry {
     address asset;
@@ -305,6 +329,59 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertLt(cap, capsBefore[i], 'cap not cut');
       assertGe(cap, _debtTokens(markets[i]), 'cap cut below debt');
     }
+  }
+
+  /// @dev The first keeper run, through the real `Router.onReport` with the keeper's gas limit: an empty bulk report,
+  ///      then `check` and `execute` on the cut agent in the same call. The Router catches an out-of-gas `check`, so
+  ///      a limit that is too low still lands the report but cuts nothing. Every due cap must be cut.
+  /// forge-config: default.isolate = true
+  function test_firstCutThroughOnReport() public {
+    executePayload(vm, address(proposal));
+
+    bytes32 workflowId = keccak256('caps-cut-keeper');
+    bytes10 workflowName = bytes10('capskeeper');
+    address workflowOwner = makeAddr('workflowOwner');
+    uint256[] memory ids = new uint256[](1);
+    ids[0] = cutAgentId;
+    vm.prank(IOwnable(ROUTER).owner());
+    ILlamaguardRouter(ROUTER).addRoute(
+      workflowId,
+      CRE_FORWARDER,
+      workflowOwner,
+      workflowName,
+      RISK_ORACLE,
+      PUBLISH_BULK_SELECTOR,
+      address(HUB),
+      ids,
+      360
+    );
+
+    (, IAgentHub.ActionData[] memory actions) = HUB.check(ids);
+    address[] memory markets = actions[0].markets;
+    uint256[] memory capsBefore = new uint256[](markets.length);
+    for (uint256 i; i < markets.length; ++i) capsBefore[i] = _borrowCap(markets[i]);
+
+    bytes memory empty = abi.encode(
+      new string[](0),
+      new bytes[](0),
+      new string[](0),
+      new address[](0),
+      new bytes[](0)
+    );
+    vm.prank(CRE_FORWARDER);
+    ILlamaguardRouter(ROUTER).onReport{gas: KEEPER_WRITE_GAS_LIMIT}(
+      abi.encodePacked(workflowId, workflowName, workflowOwner),
+      abi.encode(uint64(block.timestamp), empty)
+    );
+
+    for (uint256 i; i < markets.length; ++i) {
+      uint256 cap = _borrowCap(markets[i]);
+      assertLt(cap, capsBefore[i], 'cap not cut');
+      assertGe(cap, _debtTokens(markets[i]), 'cap cut below debt');
+    }
+    assertTrue(_isDue(markets, AaveV3EthereumAssets.mUSD_UNDERLYING), 'mUSD not due');
+    (bool stillDue, ) = HUB.check(ids);
+    assertFalse(stillDue, 'cut still due after the run');
   }
 
   /// @dev After a cut and a borrow, a raise one token above debt plus one buffer is refused and a raise to exactly
@@ -601,6 +678,11 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
     // Both agents delegatecall the config engine, so the PoolConfigurator checks the role on the agent.
     assertTrue(AaveV3Ethereum.ACL_MANAGER.isRiskAdmin(agent), 'agent is not a risk admin');
+  }
+
+  function _isDue(address[] memory markets, address asset) internal pure returns (bool) {
+    for (uint256 i; i < markets.length; ++i) if (markets[i] == asset) return true;
+    return false;
   }
 
   function _borrowCap(address asset) internal view returns (uint256) {

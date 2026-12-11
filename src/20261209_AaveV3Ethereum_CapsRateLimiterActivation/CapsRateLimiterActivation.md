@@ -139,13 +139,13 @@ Supply caps are unchanged.
 | Agent admin  | `MiscEthereum.PROTOCOL_GUARDIAN`            | disable either agent, change the delay and the permissioned senders     |
 | Operator     | `LLAMARISK_RISK_ORACLE_ADMIN_SAFE`          | own the Router and the RiskOracle, set the trigger and margin per asset |
 
-Each part can be switched off on its own. The Protocol Guardian can disable either agent and, as the Router's guardian, pause the Router, which stops both agents. The operator can disable the Router route or one asset in the registry, and the Risk Council can retire a reserve, which hands its cap back to the Risk Stewards. A frozen or paused reserve never gets a raise.
+Each part can be switched off on its own. The Protocol Guardian can disable either agent and, as the Router's guardian, pause the Router, which stops both agents. The operator can disable the Router route or one asset in the registry, and the Risk Council can retire a reserve, which hands its cap back to the Risk Stewards. A frozen or paused reserve never gets a raise, but its cap can still be cut.
 
 No reserve configuration is changed by this payload. The snapshot diff is empty by design.
 
 ### Expected caps after activation
 
-The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 10 December 2026 (Ethereum block 26,600,677), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it.
+The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 10 December 2026 (Ethereum block 26,600,677), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too.
 
 | Reserve | Borrow cap today | Debt today    | Expected cap after the first cut |
 | ------- | ---------------- | ------------- | -------------------------------- |
@@ -163,6 +163,7 @@ The cut keeper's route is added only after the raise route is live. Its first ru
 | RLUSD   | 9,000,000        | 1,341,757     | ~1,942,000                       |
 | USDtb   | 13,500,000       | 7,086,637     | ~7,795,000                       |
 | EURC    | 30,000,000       | 23,644,592    | ~26,010,000                      |
+| mUSD    | 900,000          | 13,545        | ~613,500                         |
 | USDG    | 9,000,000        | 1,408,354     | ~2,008,000                       |
 | cirBTC  | 20               | 1             | ~14                              |
 
