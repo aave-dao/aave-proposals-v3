@@ -53,7 +53,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   uint256 internal constant COLLATERAL_AMOUNT = 200e8;
   uint256 internal constant BORROW_AMOUNT = 1_000 ether;
   uint256 internal constant VARIABLE_RATE_MODE = 2;
-  /// @dev The reused PT Router.
+  /// @dev The LlamaGuard Router, already in the address book.
   address internal constant ROUTER = MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER;
 
   struct Entry {

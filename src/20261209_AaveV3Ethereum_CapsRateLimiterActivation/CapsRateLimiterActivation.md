@@ -32,7 +32,7 @@ The payload performs three groups of actions.
 | Raise | 7        | `LLAMARISK_CAPS_RISK_ORACLE`    | `BorrowCapUpdate_Core` | 30 minutes    | 1 minute          |
 | Cut   | 8        | `LLAMARISK_CAPS_REDUCER_ORACLE` | `BorrowCapUpdate_Core` | none          | 1 minute          |
 
-Both agents are permissioned, with `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER` as their only sender, and read their markets from the agent (`isMarketsFromAgentEnabled`). This is the LlamaGuard Router the PT agents already use on Ethereum; the caps workflows get their own routes on it. Only a routed CRE report can execute them. A cut can't be bundled with a repay in the same transaction, and pausing the Router also stops a raise that is still pending in the RiskOracle. The short expiration limits how long a published raise stays applicable. Both settings follow from the Certora review (M-01 and L-04).
+Both agents are permissioned, with `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER` as their only sender, and read their markets from the agent (`isMarketsFromAgentEnabled`). Only a routed CRE report can execute them. A cut can't be bundled with a repay in the same transaction, and pausing the Router also stops a raise that is still pending in the RiskOracle. The short expiration limits how long a published raise stays applicable. Both settings follow from the Certora review (M-01 and L-04).
 
 The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The workflow configs name these ids. If another registration lands first, the payload reverts instead of wiring the module to the wrong agents.
 
@@ -141,7 +141,7 @@ Supply caps are unchanged.
 | Agent admin  | `MiscEthereum.PROTOCOL_GUARDIAN`            | disable either agent, change the delay and the permissioned senders     |
 | Operator     | `LLAMARISK_RISK_ORACLE_ADMIN_SAFE`          | own the Router and the RiskOracle, set the trigger and margin per asset |
 
-Each part can be switched off on its own. The Protocol Guardian can disable either agent and, as the Router's guardian, pause the Router, which stops both agents (and the PT agents that share it). The operator can disable the Router route or one asset in the registry, and the Risk Council can retire a reserve, which hands its cap back to the Risk Stewards. A frozen or paused reserve never gets a raise.
+Each part can be switched off on its own. The Protocol Guardian can disable either agent and, as the Router's guardian, pause the Router, which stops both agents. The operator can disable the Router route or one asset in the registry, and the Risk Council can retire a reserve, which hands its cap back to the Risk Stewards. A frozen or paused reserve never gets a raise.
 
 No reserve configuration is changed by this payload. The snapshot diff is empty by design.
 
@@ -182,7 +182,7 @@ The first keeper run cuts each cap that sits above debt plus one buffer and the 
 
 - `LLAMARISK_RISK_ORACLE_ADMIN_SAFE`: [0x1a0267E9E5929a5914Ae9DbBf23Bc07B14365471](https://etherscan.io/address/0x1a0267E9E5929a5914Ae9DbBf23Bc07B14365471)
 - `LLAMARISK_CAPS_RISK_ORACLE`: [0x1dc77289a6f6A03419d6773047A479b1A42dfE41](https://etherscan.io/address/0x1dc77289a6f6A03419d6773047A479b1A42dfE41)
-- `LLAMARISK_RISK_ORACLE_ROUTER`: [0x1D85000D54ea1185C43E4f2b32833524d3cF3507](https://etherscan.io/address/0x1D85000D54ea1185C43E4f2b32833524d3cF3507) (the PT Router, reused)
+- `LLAMARISK_RISK_ORACLE_ROUTER`: [0x1D85000D54ea1185C43E4f2b32833524d3cF3507](https://etherscan.io/address/0x1D85000D54ea1185C43E4f2b32833524d3cF3507)
 - `LLAMARISK_CAPS_PARAMETER_REGISTRY`: [0xf2482741fD460ED5177eF252B0BD33641D721019](https://etherscan.io/address/0xf2482741fD460ED5177eF252B0BD33641D721019)
 - `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE`: [0x0668c12F4B50FFb124CCB0aDD2f3C0E5097fEEcE](https://etherscan.io/address/0x0668c12F4B50FFb124CCB0aDD2f3C0E5097fEEcE)
 - `LLAMARISK_CAPS_REDUCER_ORACLE`: [0x4523904BC22C54468C9D5622705Bf507a8cd3420](https://etherscan.io/address/0x4523904BC22C54468C9D5622705Bf507a8cd3420)

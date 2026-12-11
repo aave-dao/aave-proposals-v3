@@ -13,7 +13,7 @@ import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValida
  * @dev LlamaGuard Caps contracts on Ethereum Core, under the address book key names they move to once listed.
  *      Deployed 9 Dec 2026 from the LlamaRisk prod EOA.
  *      TODO: MiscEthereum.LLAMARISK_CAPS_* once the address book ships.
- *      The Router is the existing `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER` (reused PT Router), already listed.
+ *      The Router is the existing `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER`, already in the address book.
  */
 library EthereumLlamaGuardCaps {
   address internal constant LLAMARISK_CAPS_RISK_ORACLE = 0x1dc77289a6f6A03419d6773047A479b1A42dfE41;
