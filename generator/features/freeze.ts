@@ -1,4 +1,5 @@
-import {confirm} from '@inquirer/prompts';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {FreezeUpdate} from './types';
 import {
@@ -25,21 +26,18 @@ function freezeUpdateOverrides(market: MarketIdentifier, cfgs: FreezeUpdate[]): 
 export const freezeUpdates: FeatureModule<FreezeUpdate[]> = {
   value: FEATURE.FREEZE,
   description: 'Freeze/Unfreeze a reserve',
-  async cli({market}) {
-    const response: FreezeUpdate[] = [];
-    const assets = await assetsSelectPrompt({
+  cli: Effect.fn('freezeUpdates.cli')(function* ({market}) {
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to change',
       market,
     });
-    for (const asset of assets) {
-      console.log(`collecting info for ${asset}`);
-      response.push({
-        asset,
-        shouldBeFrozen: await confirm({message: 'Should the asset be frozen?'}),
-      });
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`collecting info for ${asset}`).pipe(
+        Effect.andThen(Prompt.Confirm({message: 'Should the asset be frozen?'})),
+        Effect.map((shouldBeFrozen): FreezeUpdate => ({asset, shouldBeFrozen})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

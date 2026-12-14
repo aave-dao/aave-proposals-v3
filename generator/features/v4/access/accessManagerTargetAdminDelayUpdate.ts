@@ -1,4 +1,5 @@
-import {input, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule} from '../../../types';
 import {V4TargetAdminDelayUpdate} from '../../types';
 import {addressPrompt} from '../../../prompts/addressPrompt';
@@ -7,20 +8,20 @@ import {buildAddressConstant} from '../constants';
 export const accessManagerTargetAdminDelayUpdate: FeatureModule<V4TargetAdminDelayUpdate[]> = {
   value: FEATURE.V4_AM_TARGET_ADMIN_DELAY_UPDATE,
   description: 'AccessManager: update target admin delay',
-  async cli() {
+  cli: Effect.fn('accessManagerTargetAdminDelayUpdate.cli')(function* () {
     const response: V4TargetAdminDelayUpdate[] = [];
     let more = true;
     while (more) {
-      const target = await addressPrompt({message: 'Target contract address', required: true});
-      const newDelay = await input({message: 'New admin delay (seconds, uint32)'});
+      const target = yield* addressPrompt({message: 'Target contract address', required: true});
+      const newDelay = yield* Prompt.String({message: 'New admin delay (seconds, uint32)'});
       response.push({
         target: target as `0x${string}`,
         newDelay,
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const constants: string[] = [];
     const targetExprs: string[] = [];

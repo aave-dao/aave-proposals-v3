@@ -44,10 +44,11 @@ export const proposalTemplate = (
     .join('\n');
 
   let optionalExecute = '';
-  const usesConfigEngine = Object.keys(marketConfig.configs).some(
+  const features = Object.keys(marketConfig.configs) as FEATURE[];
+  const usesConfigEngine = features.some(
     (f) => ![FEATURE.OTHERS, FEATURE.FLASH_BORROWER, FEATURE.FREEZE].includes(f),
   );
-  const isAssetListing = Object.keys(marketConfig.configs).some((f) =>
+  const isAssetListing = features.some((f) =>
     [FEATURE.ASSET_LISTING, FEATURE.ASSET_LISTING_CUSTOM].includes(f),
   );
   if (innerExecute) {

@@ -4,6 +4,9 @@ import {fetchRateStrategyParamsV3} from './rateUpdates';
 import {fetchCollateralUpdate} from './collateralsUpdates';
 import {fetchCapsUpdate} from './capsUpdates';
 import {Listing, ListingWithCustomImpl, TokenImplementations} from './types';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
+import {IERC20Metadata_ABI} from '@aave-effect/evm';
 import {
   CHAIN_TO_CHAIN_ID,
   getMarketChain,
@@ -11,40 +14,39 @@ import {
   toSolidityIdentifier,
   toSolidityString,
 } from '../common';
-import {getContract, isAddress} from 'viem';
-import {confirm} from '@inquirer/prompts';
+import {isAddress} from 'viem';
 import {testExecuteProposal} from '../utils/constants';
 import {addressPrompt, translateJsAddressToSol} from '../prompts/addressPrompt';
 import {stringPrompt} from '../prompts/stringPrompt';
 import {translateJsBoolToSol} from '../prompts/boolPrompt';
 import {transformNumberToPercent, translateJsPercentToSol} from '../prompts/percentPrompt';
 import {transformNumberToHumanReadable, translateJsNumberToSol} from '../prompts/numberPrompt';
-import {getClient, IERC20Metadata_ABI} from '@aave-dao/toolbox';
+import {readChain} from '../effect/chain';
 
-async function fetchListing(market: MarketIdentifier): Promise<Listing> {
-  const asset = await addressPrompt({
+const fetchListing = Effect.fn('fetchListing')(function* (market: MarketIdentifier) {
+  const asset = yield* addressPrompt({
     message: 'Enter the address of the asset you want to list',
     required: true,
   });
 
-  const chain = getMarketChain(market);
-  const erc20 = getContract({
-    abi: IERC20Metadata_ABI,
-    client: getClient(CHAIN_TO_CHAIN_ID[chain], {}),
-    address: asset,
-  });
-  let symbol: string | undefined;
-  try {
-    symbol = await erc20.read.symbol();
-  } catch (e) {
-    console.log('could not fetch the symbol - this is likely an error');
-    console.log(e);
-  }
-  const decimals = await erc20.read.decimals();
+  const read = <const F extends 'symbol' | 'decimals'>(functionName: F) =>
+    readChain(market, `ERC20.${functionName}`, (client) =>
+      client.readContract({address: asset, abi: IERC20Metadata_ABI, functionName}),
+    );
+  const symbol = yield* read('symbol').pipe(
+    Effect.map((symbol): string | undefined => symbol),
+    Effect.catch((e) =>
+      Console.log('could not fetch the symbol - this is likely an error').pipe(
+        Effect.andThen(Console.log(e)),
+        Effect.as(undefined),
+      ),
+    ),
+  );
+  const decimals = yield* read('decimals');
   const onchainSymbol =
-    symbol ?? (await stringPrompt({message: 'Enter the onchain symbol', required: true}));
+    symbol ?? (yield* stringPrompt({message: 'Enter the onchain symbol', required: true}));
   const assetSymbol = toSolidityIdentifier(
-    await stringPrompt({
+    yield* stringPrompt({
       message: 'Enter the asset symbol',
       required: true,
       defaultValue: toSolidityIdentifier(onchainSymbol),
@@ -55,21 +57,21 @@ async function fetchListing(market: MarketIdentifier): Promise<Listing> {
     assetSymbol,
     onchainSymbol,
     decimals,
-    priceFeed: await addressPrompt({message: 'PriceFeed address', required: true}),
-    ...(await fetchCollateralUpdate(market, true)),
-    ...(await fetchBorrowUpdate(true)),
-    ...(await fetchCapsUpdate(true)),
-    rateStrategyParams: await fetchRateStrategyParamsV3(true),
+    priceFeed: yield* addressPrompt({message: 'PriceFeed address', required: true}),
+    ...(yield* fetchCollateralUpdate(market, true)),
+    ...(yield* fetchBorrowUpdate(true)),
+    ...(yield* fetchCapsUpdate(true)),
+    rateStrategyParams: yield* fetchRateStrategyParamsV3(true),
     asset,
   };
-}
+});
 
-async function fetchCustomImpl(): Promise<TokenImplementations> {
+const fetchCustomImpl = Effect.fn('fetchCustomImpl')(function* () {
   return {
-    aToken: await addressPrompt({message: 'aToken implementation', required: true}),
-    vToken: await addressPrompt({message: 'vToken implementation', required: true}),
-  };
-}
+    aToken: yield* addressPrompt({message: 'aToken implementation', required: true}),
+    vToken: yield* addressPrompt({message: 'vToken implementation', required: true}),
+  } satisfies TokenImplementations;
+});
 
 // Relax address fields because rendered Solidity may use variable names instead of literal addresses.
 type RenderableListing = Omit<Listing, 'asset' | 'priceFeed'> & {
@@ -138,16 +140,16 @@ function listingOverrides(cfgs: Listing[], fnName: string): string[] {
 export const assetListing: FeatureModule<Listing[]> = {
   value: FEATURE.ASSET_LISTING,
   description: 'newListings (listing a new asset)',
-  async cli({market}) {
+  cli: Effect.fn('assetListing.cli')(function* ({market}) {
     const response: Listing[] = [];
-    console.log(`Fetching information for Assets assets on ${market}`);
+    yield* Console.log(`Fetching information for Assets assets on ${market}`);
     let more: boolean = true;
     while (more) {
-      response.push(await fetchListing(market));
-      more = await confirm({message: 'Do you want to list another asset?', default: false});
+      response.push(yield* fetchListing(market));
+      more = yield* Prompt.Confirm({message: 'Do you want to list another asset?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const listingTests = cfg.map(
       (cfg) => `function test_dustBinHas${cfg.assetSymbol}Funds() public {
@@ -242,15 +244,15 @@ export const assetListing: FeatureModule<Listing[]> = {
 export const assetListingCustom: FeatureModule<ListingWithCustomImpl[]> = {
   value: FEATURE.ASSET_LISTING_CUSTOM,
   description: 'newListingsCustom (listing a new asset, with custom implementations)',
-  async cli({market}) {
+  cli: Effect.fn('assetListingCustom.cli')(function* ({market}) {
     const response: ListingWithCustomImpl[] = [];
     let more: boolean = true;
     while (more) {
-      response.push({base: await fetchListing(market), implementations: await fetchCustomImpl()});
-      more = await confirm({message: 'Do you want to list another asset?', default: false});
+      response.push({base: yield* fetchListing(market), implementations: yield* fetchCustomImpl()});
+      more = yield* Prompt.Confirm({message: 'Do you want to list another asset?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const listingTests = cfg.map(
       (cfg) => `function test_dustBinHas${cfg.base.assetSymbol}Funds() public {

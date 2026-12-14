@@ -1,4 +1,5 @@
-import {confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4SpokeLiquidationConfigUpdate} from '../../types';
 import {selectSpoke} from '../hubSpokeSelect';
@@ -17,23 +18,23 @@ function assertField(field: string, s: Sentinel, rendered: string, cfgVar = 'cfg
 export const spokeLiquidationConfigUpdate: FeatureModule<V4SpokeLiquidationConfigUpdate[]> = {
   value: FEATURE.V4_SPOKE_LIQUIDATION_CONFIG_UPDATE,
   description: 'Spoke: update liquidation config (targetHF, hfForMaxBonus, bonusFactor)',
-  async cli({market}) {
+  cli: Effect.fn('spokeLiquidationConfigUpdate.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4SpokeLiquidationConfigUpdate[] = [];
     let more = true;
     while (more) {
-      const spoke = await selectSpoke(m);
+      const spoke = yield* selectSpoke(m);
       response.push({
         spokeLib: spoke.expr,
         spoke: spoke.expr,
-        targetHealthFactor: await sentinelWad('targetHealthFactor (health factor, e.g. 1.05)'),
-        healthFactorForMaxBonus: await sentinelWad('healthFactorForMaxBonus (health factor)'),
-        liquidationBonusFactor: await sentinelPercent('liquidationBonusFactor (%)'),
+        targetHealthFactor: yield* sentinelWad('targetHealthFactor (health factor, e.g. 1.05)'),
+        healthFactorForMaxBonus: yield* sentinelWad('healthFactorForMaxBonus (health factor)'),
+        liquidationBonusFactor: yield* sentinelPercent('liquidationBonusFactor (%)'),
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const rendered = (c: V4SpokeLiquidationConfigUpdate) => ({
       target: renderWadSentinel(c.targetHealthFactor),

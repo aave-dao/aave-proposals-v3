@@ -1,4 +1,4 @@
-import {select} from '@inquirer/prompts';
+import {Prompt} from 'effect/cli';
 import {ENGINE_FLAGS} from '../types';
 import {GenericPrompt} from './types';
 
@@ -7,28 +7,29 @@ export type BooleanSelectValues =
   | typeof ENGINE_FLAGS.ENABLED
   | typeof ENGINE_FLAGS.DISABLED;
 
-export async function boolPrompt<T extends boolean>({
+type BoolAnswer<T extends boolean> = T extends true
+  ? Exclude<BooleanSelectValues, 'KEEP_CURRENT'>
+  : BooleanSelectValues;
+
+export const boolPrompt = <T extends boolean = false>({
   message,
   required,
   defaultValue,
-}: GenericPrompt<T> & {
-  defaultValue?: T extends true
-    ? Exclude<BooleanSelectValues, 'KEEP_CURRENT'>
-    : BooleanSelectValues;
-}): Promise<T extends true ? Exclude<BooleanSelectValues, 'KEEP_CURRENT'> : BooleanSelectValues> {
-  const choices = [
-    ...(required ? [] : [{value: ENGINE_FLAGS.KEEP_CURRENT}]),
-    {value: ENGINE_FLAGS.ENABLED},
-    {value: ENGINE_FLAGS.DISABLED},
+}: GenericPrompt<T> & {defaultValue?: BoolAnswer<T>}): Prompt.Prompt<BoolAnswer<T>> => {
+  const values: BooleanSelectValues[] = [
+    ...(required ? [] : [ENGINE_FLAGS.KEEP_CURRENT]),
+    ENGINE_FLAGS.ENABLED,
+    ENGINE_FLAGS.DISABLED,
   ];
-  return select<
-    T extends true ? Exclude<BooleanSelectValues, 'KEEP_CURRENT'> : BooleanSelectValues
-  >({
+  return Prompt.Select({
     message,
-    choices: choices as any,
-    default: defaultValue,
+    choices: values.map((value) => ({
+      title: value,
+      value: value as BoolAnswer<T>,
+      selected: value === defaultValue,
+    })),
   });
-}
+};
 
 export function translateJsBoolToSol(value: string) {
   switch (value) {

@@ -1,4 +1,5 @@
-import {confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import * as addressBook from '@aave-dao/aave-address-book';
 import {MarketIdentifierV4} from '../../types';
 import {getMarketChain} from '../../common';
@@ -9,21 +10,23 @@ import {resolveEntity} from './entityInput';
 /// expression. Defaults to the market chain's Executor LVL1 (with the option to
 /// override); a custom address is reverse-resolved against the address book or
 /// emitted as a labeled constant.
-export async function promptProxyAdminOwner(m: MarketIdentifierV4): Promise<string> {
+export const promptProxyAdminOwner = Effect.fn('promptProxyAdminOwner')(function* (
+  m: MarketIdentifierV4,
+) {
   const chain = getMarketChain(m);
   const executor = (addressBook as Record<string, {EXECUTOR_LVL_1?: string}>)[
     `GovernanceV3${chain}`
   ]?.EXECUTOR_LVL_1;
   if (executor) {
-    const useExecutor = await confirm({
+    const useExecutor = yield* Prompt.Confirm({
       message: `Use Executor LVL1 (${executor}) as TokenizationSpoke proxy admin owner?`,
-      default: true,
+      initial: true,
     });
     if (useExecutor) return `GovernanceV3${chain}.EXECUTOR_LVL_1`;
   }
-  const value = await addressPrompt({
+  const value = yield* addressPrompt({
     message: 'TokenizationSpoke proxy admin owner',
     required: true,
   });
-  return (await resolveEntity(m, value, 'account')).expr;
-}
+  return (yield* resolveEntity(m, value, 'account')).expr;
+});

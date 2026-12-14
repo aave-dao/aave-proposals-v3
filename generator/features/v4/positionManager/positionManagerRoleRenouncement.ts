@@ -1,4 +1,5 @@
-import {select, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4PMRoleRenouncement} from '../../types';
 import {addressPrompt} from '../../../prompts/addressPrompt';
@@ -10,26 +11,26 @@ import {buildAddressConstant} from '../constants';
 export const positionManagerRoleRenouncement: FeatureModule<V4PMRoleRenouncement[]> = {
   value: FEATURE.V4_PM_ROLE_RENOUNCEMENT,
   description: 'PositionManager: renounce a role',
-  async cli({market}) {
+  cli: Effect.fn('positionManagerRoleRenouncement.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4PMRoleRenouncement[] = [];
     let more = true;
     while (more) {
-      const pm = await select({
+      const pm = yield* Prompt.Select({
         message: 'Select PositionManager',
-        choices: positionManagerKeys(m).map((k) => ({name: k, value: k})),
+        choices: positionManagerKeys(m).map((k) => ({title: k, value: k})),
       });
-      const spoke = await selectSpoke(m);
-      const user = await addressPrompt({message: 'User to renounce role for', required: true});
+      const spoke = yield* selectSpoke(m);
+      const user = yield* addressPrompt({message: 'User to renounce role for', required: true});
       response.push({
         positionManager: positionManagerLibAccessor(m, pm) as `0x${string}`,
         spoke: spoke.expr,
         user: user as `0x${string}`,
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const constants: string[] = [];
     const entries = cfg.map((c, ix) => {

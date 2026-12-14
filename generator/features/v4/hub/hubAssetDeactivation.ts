@@ -1,4 +1,5 @@
-import {checkbox} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4HubAssetDeactivation} from '../../types';
 import {assetKeys, assetLibAccessor} from '../marketBook';
@@ -8,20 +9,20 @@ import {accessorIdentifier, shortKey, checksumAddress} from '../testHelpers';
 export const hubAssetDeactivation: FeatureModule<V4HubAssetDeactivation[]> = {
   value: FEATURE.V4_HUB_ASSET_DEACTIVATION,
   description: 'Hub: deactivate assets',
-  async cli({market}) {
+  cli: Effect.fn('hubAssetDeactivation.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
-    const hub = await selectHub(m);
-    const assets = await checkbox({
+    const hub = yield* selectHub(m);
+    const assets = yield* Prompt.MultiSelect({
       message: 'Select assets to deactivate',
-      choices: assetKeys(m).map((k) => ({name: k, value: k})),
-      required: true,
+      choices: assetKeys(m).map((k) => ({title: k, value: k})),
+      min: 1,
     });
     return assets.map((asset) => ({
       hubLib: hub.expr,
       hub: hub.key,
       underlying: assetLibAccessor(m, asset),
     }));
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.AssetDeactivation({

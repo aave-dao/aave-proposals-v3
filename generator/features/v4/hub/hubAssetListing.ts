@@ -1,4 +1,5 @@
-import {confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {Hex, isHex} from 'viem';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4HubAssetListing, V4InterestRateData} from '../../types';
@@ -87,25 +88,25 @@ function tokenizationSpokeExpr(c: V4HubAssetListing): string {
 export const hubAssetListing: FeatureModule<V4HubAssetListing[]> = {
   value: FEATURE.V4_HUB_ASSET_LISTING,
   description: 'Hub: list a new asset (with optional TokenizationSpoke)',
-  async cli({market}) {
+  cli: Effect.fn('hubAssetListing.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4HubAssetListing[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const asset = await selectAsset(m);
+      const hub = yield* selectHub(m);
+      const asset = yield* selectAsset(m);
       response.push(
-        await promptHubAssetListing(m, {
+        yield* promptHubAssetListing(m, {
           hubLib: hub.expr,
           hub: hub.key,
           underlying: asset.expr,
           underlyingAddress: asset.underlying,
         }),
       );
-      more = await confirm({message: 'Add another listing?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another listing?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const constants: string[] = [];
     const prepared = cfg.map((c) => {

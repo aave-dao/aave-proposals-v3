@@ -1,4 +1,5 @@
-import {input, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule} from '../../../types';
 import {V4RoleUpdate} from '../../types';
 import {keepCurrentUint64, keepCurrentUint32, literal, renderSentinel} from '../sentinels';
@@ -6,34 +7,32 @@ import {Sentinel} from '../../types';
 import {isLiteral, literalValue} from '../testHelpers';
 import {sanitizeIdentifier} from '../constants';
 
-async function uint64SentinelPrompt(message: string): Promise<Sentinel> {
-  const v = await input({message: `${message} (empty = keep current)`});
-  if (!v) return keepCurrentUint64();
-  return literal(v);
-}
+const uint64SentinelPrompt = (message: string): Prompt.Prompt<Sentinel> =>
+  Prompt.String({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrentUint64())),
+  );
 
-async function uint32SentinelPrompt(message: string): Promise<Sentinel> {
-  const v = await input({message: `${message} (empty = keep current)`});
-  if (!v) return keepCurrentUint32();
-  return literal(v);
-}
+const uint32SentinelPrompt = (message: string): Prompt.Prompt<Sentinel> =>
+  Prompt.String({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrentUint32())),
+  );
 
 export const accessManagerRoleUpdate: FeatureModule<V4RoleUpdate[]> = {
   value: FEATURE.V4_AM_ROLE_UPDATE,
   description: 'AccessManager: update role admin, guardian, grant delay, and/or label',
-  async cli() {
+  cli: Effect.fn('accessManagerRoleUpdate.cli')(function* () {
     const response: V4RoleUpdate[] = [];
     let more = true;
     while (more) {
-      const roleId = await input({message: 'Role ID (uint64)'});
-      const admin = await uint64SentinelPrompt('New admin role (uint64)');
-      const guardian = await uint64SentinelPrompt('New guardian role (uint64)');
-      const grantDelay = await uint32SentinelPrompt('New grant delay (uint32, seconds)');
-      const label = await input({message: 'New label (empty = keep current)'});
+      const roleId = yield* Prompt.String({message: 'Role ID (uint64)'});
+      const admin = yield* uint64SentinelPrompt('New admin role (uint64)');
+      const guardian = yield* uint64SentinelPrompt('New guardian role (uint64)');
+      const grantDelay = yield* uint32SentinelPrompt('New grant delay (uint32, seconds)');
+      const label = yield* Prompt.String({message: 'New label (empty = keep current)'});
       const labelUpdate = label
-        ? await confirm({
+        ? yield* Prompt.Confirm({
             message: 'Is the role already labeled? (relabel clears the existing label first)',
-            default: false,
+            initial: false,
           })
         : false;
       response.push({
@@ -44,10 +43,10 @@ export const accessManagerRoleUpdate: FeatureModule<V4RoleUpdate[]> = {
         label,
         labelUpdate,
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.RoleUpdate({

@@ -1,5 +1,6 @@
-import {expect, describe, it} from 'vitest';
-import {render} from '@inquirer/testing';
+import {describe, expect, it} from '@effect/vitest';
+import {Effect} from 'effect';
+import {scriptedTerminal} from './effect/testing';
 import {
   numberPrompt,
   transformNumberToHumanReadable,
@@ -11,36 +12,31 @@ import {
   translateJsPercentToSol,
 } from './prompts/percentPrompt';
 
+const enter = {key: 'enter'};
+
 describe('prompts', () => {
   describe('numberInput', () => {
-    it('handles "yes"', async () => {
-      const {answer, events, getScreen} = await render(numberPrompt, {
-        message: 'Enter number?',
-      });
-
-      expect(getScreen()).toMatchInlineSnapshot('"? Enter number?"');
-
-      events.type('yes112.3');
-      expect(getScreen()).toMatchInlineSnapshot('"? Enter number? 1,123"');
-
-      events.keypress('enter');
-      await expect(answer).resolves.toEqual('1123');
+    it.effect('handles "yes"', () => {
+      const terminal = scriptedTerminal(['yes112.3', enter]);
+      return Effect.gen(function* () {
+        expect(yield* numberPrompt({message: 'Enter number?'})).toEqual('1123');
+        const screens = terminal.screens();
+        expect(screens[0]).toEqual('? Enter number?');
+        expect(screens).toContain('? Enter number? 1,123');
+        expect(screens).toContain('? Enter number? 112\n> Only full numbers are allowed');
+      }).pipe(Effect.provide(terminal.layer));
     });
   });
 
   describe('percentPrompt', () => {
-    it('handles "yes"', async () => {
-      const {answer, events, getScreen} = await render(percentPrompt, {
-        message: 'Enter number?',
-      });
-
-      expect(getScreen()).toMatchInlineSnapshot('"? Enter number?"');
-
-      events.type('yes12.3');
-      expect(getScreen()).toMatchInlineSnapshot('"? Enter number? 12.3 %"');
-
-      events.keypress('enter');
-      await expect(answer).resolves.toEqual('12.3');
+    it.effect('handles "yes"', () => {
+      const terminal = scriptedTerminal(['yes12.3', enter]);
+      return Effect.gen(function* () {
+        expect(yield* percentPrompt({message: 'Enter number?'})).toEqual('12.3');
+        const screens = terminal.screens();
+        expect(screens[0]).toEqual('? Enter number?');
+        expect(screens).toContain('? Enter number? 12.3 %');
+      }).pipe(Effect.provide(terminal.layer));
     });
   });
   /**

@@ -1,43 +1,31 @@
-import {confirm} from '@inquirer/prompts';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
-import {getContract} from 'viem';
+import {IERC20Metadata_ABI} from '@aave-effect/evm';
 import {CHAIN_TO_CHAIN_ID, getMarketChain, getExplorerLink, toSolidityIdentifier} from '../common';
 import {testExecuteProposal} from '../utils/constants';
 import {EmissionUpdate} from './types';
 import {addressPrompt, translateJsAddressToSol} from '../prompts/addressPrompt';
-import {getClient} from '@aave-dao/toolbox';
+import {readChain} from '../effect/chain';
 
-async function fetchEmission(market: MarketIdentifier): Promise<EmissionUpdate> {
-  const asset = await addressPrompt({
+const fetchEmission = Effect.fn('fetchEmission')(function* (market: MarketIdentifier) {
+  const asset = yield* addressPrompt({
     message: 'Address of the reward asset for which emission admin will be set',
     required: true,
   });
 
-  const chain = getMarketChain(market);
-  const erc20 = getContract({
-    abi: [
-      {
-        constant: true,
-        inputs: [],
-        name: 'symbol',
-        outputs: [{internalType: 'string', name: '', type: 'string'}],
-        payable: false,
-        stateMutability: 'view',
-        type: 'function',
-      },
-    ],
-    client: getClient(CHAIN_TO_CHAIN_ID[chain], {}),
-    address: asset,
-  });
-  let symbol = '';
-  try {
-    symbol = await erc20.read.symbol();
-  } catch (e) {
-    console.log('could not fetch the symbol - this is likely an error');
-    console.log(e);
-  }
+  const symbol = yield* readChain(market, 'ERC20.symbol', (client) =>
+    client.readContract({address: asset, abi: IERC20Metadata_ABI, functionName: 'symbol'}),
+  ).pipe(
+    Effect.catch((e) =>
+      Console.log('could not fetch the symbol - this is likely an error').pipe(
+        Effect.andThen(Console.log(e)),
+        Effect.as(''),
+      ),
+    ),
+  );
 
-  const admin = await addressPrompt({
+  const admin = yield* addressPrompt({
     message: `Address of the emission admin for the selected reward asset (${symbol})`,
     required: true,
   });
@@ -45,24 +33,24 @@ async function fetchEmission(market: MarketIdentifier): Promise<EmissionUpdate> 
     asset: asset,
     symbol: toSolidityIdentifier(symbol),
     admin: admin,
-  };
-}
+  } satisfies EmissionUpdate;
+});
 
 export const emissionUpdates: FeatureModule<EmissionUpdate[]> = {
   value: FEATURE.EMISSION,
   description: 'Set the emission admin for an asset',
-  async cli({market}) {
+  cli: Effect.fn('emissionUpdates.cli')(function* ({market}) {
     const response: EmissionUpdate[] = [];
     let more: boolean = true;
     while (more) {
-      response.push(await fetchEmission(market));
-      more = await confirm({
+      response.push(yield* fetchEmission(market));
+      more = yield* Prompt.Confirm({
         message: 'Do you want to assign an emission admin to another asset?',
-        default: false,
+        initial: false,
       });
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

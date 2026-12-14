@@ -1,4 +1,4 @@
-import {checkbox} from '@inquirer/prompts';
+import {Prompt} from 'effect/cli';
 import {GenericMarketPrompt} from './types';
 import {getAssets} from '../common';
 import {FEATURE, MarketConfig, MarketIdentifier} from '../types';
@@ -7,24 +7,18 @@ interface AssetsSelectPrompt extends GenericMarketPrompt {
   additionalAssets?: string[];
 }
 
-/**
- * allows selecting multiple assets
- * TODO: enforce selection of at least one asset (next version of inquirer ships with required)
- */
-export async function assetsSelectPrompt({
+export const assetsSelectPrompt = ({
   market,
   message,
   additionalAssets = [],
-}: AssetsSelectPrompt) {
-  const choices = [
-    ...getAssets(market).map((asset) => ({name: asset, value: asset})),
-    ...additionalAssets.map((asset) => ({name: `${asset} (new listing)`, value: asset})),
-  ];
-  return await checkbox({
+}: AssetsSelectPrompt): Prompt.Prompt<Array<string>> =>
+  Prompt.MultiSelect({
     message,
-    choices,
+    choices: [
+      ...getAssets(market).map((asset) => ({title: asset, value: asset})),
+      ...additionalAssets.map((asset) => ({title: `${asset} (new listing)`, value: asset})),
+    ],
   });
-}
 
 export function translateAssetToAssetLibUnderlying(
   value: string,

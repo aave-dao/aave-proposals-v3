@@ -1,4 +1,5 @@
-import {checkbox} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4HubAssetCapsReset} from '../../types';
 import {assetKeys, assetLibAccessor} from '../marketBook';
@@ -8,20 +9,20 @@ import {accessorIdentifier, shortKey, checksumAddress} from '../testHelpers';
 export const hubAssetCapsReset: FeatureModule<V4HubAssetCapsReset[]> = {
   value: FEATURE.V4_HUB_ASSET_CAPS_RESET,
   description: 'Hub: reset asset caps',
-  async cli({market}) {
+  cli: Effect.fn('hubAssetCapsReset.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
-    const hub = await selectHub(m);
-    const assets = await checkbox({
+    const hub = yield* selectHub(m);
+    const assets = yield* Prompt.MultiSelect({
       message: 'Select assets to reset caps',
-      choices: assetKeys(m).map((k) => ({name: k, value: k})),
-      required: true,
+      choices: assetKeys(m).map((k) => ({title: k, value: k})),
+      min: 1,
     });
     return assets.map((asset) => ({
       hubLib: hub.expr,
       hub: hub.key,
       underlying: assetLibAccessor(m, asset),
     }));
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.AssetCapsReset({

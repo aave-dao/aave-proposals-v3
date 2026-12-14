@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {CapsUpdate, CapsUpdatePartial} from './types';
 import {
@@ -6,18 +8,14 @@ import {
 } from '../prompts/assetsSelectPrompt';
 import {numberPrompt, translateJsNumberToSol} from '../prompts/numberPrompt';
 
-export async function fetchCapsUpdate(required?: boolean): Promise<CapsUpdatePartial> {
-  return {
-    supplyCap: await numberPrompt({
-      message: 'New supply cap',
-      required,
-    }),
-    borrowCap: await numberPrompt({
+export const fetchCapsUpdate = (required?: boolean): Prompt.Prompt<CapsUpdatePartial> =>
+  Prompt.all({
+    supplyCap: numberPrompt({message: 'New supply cap', required}),
+    borrowCap: numberPrompt({
       message: 'New borrow cap (must be 1 for asset not borrowable)',
       required,
     }),
-  };
-}
+  });
 
 type CapsUpdates = CapsUpdate[];
 
@@ -48,20 +46,19 @@ function capsUpdateOverrides(market: MarketIdentifier, cfgs: CapsUpdates): strin
 export const capsUpdates: FeatureModule<CapsUpdates> = {
   value: FEATURE.CAPS_UPDATE,
   description: 'CapsUpdates (supplyCap, borrowCap)',
-  async cli({market}) {
-    console.log(`Fetching information for CapsUpdates on ${market}`);
-    const assets = await assetsSelectPrompt({
+  cli: Effect.fn('capsUpdates.cli')(function* ({market}) {
+    yield* Console.log(`Fetching information for CapsUpdates on ${market}`);
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to amend',
       market,
     });
-
-    const response: CapsUpdates = [];
-    for (const asset of assets) {
-      console.log(`collecting info for ${asset}`);
-      response.push({asset, ...(await fetchCapsUpdate())});
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`collecting info for ${asset}`).pipe(
+        Effect.andThen(fetchCapsUpdate()),
+        Effect.map((caps): CapsUpdate => ({asset, ...caps})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

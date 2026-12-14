@@ -1,4 +1,5 @@
-import {input, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../../../types';
 import {V4TargetFunctionRoleUpdate} from '../../types';
 import {addressPrompt} from '../../../prompts/addressPrompt';
@@ -59,13 +60,13 @@ function targetTestCodegen(c: V4TargetFunctionRoleUpdate): string {
 export const accessManagerTargetFunctionRoleUpdate: FeatureModule<V4TargetFunctionRoleUpdate[]> = {
   value: FEATURE.V4_AM_TARGET_FUNCTION_ROLE_UPDATE,
   description: 'AccessManager: map selectors to a role on a target',
-  async cli() {
+  cli: Effect.fn('accessManagerTargetFunctionRoleUpdate.cli')(function* () {
     const response: V4TargetFunctionRoleUpdate[] = [];
     let more = true;
     while (more) {
-      const target = await addressPrompt({message: 'Target contract address', required: true});
-      const roleId = await input({message: 'Role ID (uint64)'});
-      const selectorsCsv = await input({
+      const target = yield* addressPrompt({message: 'Target contract address', required: true});
+      const roleId = yield* Prompt.String({message: 'Role ID (uint64)'});
+      const selectorsCsv = yield* Prompt.String({
         message: 'Selectors (comma-separated, e.g. 0x12345678,0xabcdef00)',
       });
       const selectors = selectorsCsv
@@ -77,10 +78,10 @@ export const accessManagerTargetFunctionRoleUpdate: FeatureModule<V4TargetFuncti
         selectors,
         roleId,
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const constants: string[] = [];
     const entries = cfg.map((c) => {

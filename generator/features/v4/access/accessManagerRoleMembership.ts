@@ -1,4 +1,5 @@
-import {input, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule} from '../../../types';
 import {V4RoleMembership} from '../../types';
 import {addressPrompt} from '../../../prompts/addressPrompt';
@@ -7,17 +8,20 @@ import {buildAddressConstant, sanitizeIdentifier} from '../constants';
 export const accessManagerRoleMembership: FeatureModule<V4RoleMembership[]> = {
   value: FEATURE.V4_AM_ROLE_MEMBERSHIP,
   description: 'AccessManager: grant or revoke a role',
-  async cli() {
+  cli: Effect.fn('accessManagerRoleMembership.cli')(function* () {
     const response: V4RoleMembership[] = [];
     let more = true;
     while (more) {
-      const granted = await confirm({message: 'Grant the role? (no = revoke)', default: true});
-      const roleId = await input({
+      const granted = yield* Prompt.Confirm({
+        message: 'Grant the role? (no = revoke)',
+        initial: true,
+      });
+      const roleId = yield* Prompt.String({
         message: 'Role ID (uint64). Hint: AccessManagerRoles library accessor.',
       });
-      const account = await addressPrompt({message: 'Account address', required: true});
+      const account = yield* addressPrompt({message: 'Account address', required: true});
       const executionDelay = granted
-        ? await input({message: 'Execution delay (seconds, uint32)', default: '0'})
+        ? yield* Prompt.String({message: 'Execution delay (seconds, uint32)', default: '0'})
         : '0';
       response.push({
         roleId,
@@ -25,10 +29,10 @@ export const accessManagerRoleMembership: FeatureModule<V4RoleMembership[]> = {
         granted,
         executionDelay,
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const constants: string[] = [];
     const entries = cfg.map((c, ix) => {

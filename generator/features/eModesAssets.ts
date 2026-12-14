@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {eModeSelect} from '../prompts';
 import {AssetEModeUpdate} from './types';
@@ -8,46 +10,49 @@ import {
 } from '../prompts/assetsSelectPrompt';
 import {boolPrompt, translateJsBoolToSol} from '../prompts/boolPrompt';
 
-async function subCli(market: MarketIdentifier, additionalAssets: string[]) {
-  console.log(`Fetching information for Emode assets on ${market}`);
-  const assets = await assetsSelectPrompt({
+const subCli = Effect.fn('eModeAssets.subCli')(function* (
+  market: MarketIdentifier,
+  additionalAssets: string[],
+) {
+  yield* Console.log(`Fetching information for Emode assets on ${market}`);
+  const assets = yield* assetsSelectPrompt({
     message: 'Select the assets you want to amend eMode for',
     market,
     additionalAssets,
   });
-  const answers: EmodeAssetUpdates = [];
-  for (const asset of assets) {
-    console.log(`collecting info for ${asset}`);
-    answers.push({
-      asset,
-      eModeCategory: await eModeSelect({
+  return yield* Effect.forEach(
+    assets,
+    Effect.fnUntraced(function* (asset) {
+      yield* Console.log(`collecting info for ${asset}`);
+      const eModeCategory = yield* eModeSelect({
         message: `Select the eMode you want to assign to ${asset}`,
-        disableKeepCurrent: true,
         market,
-      }),
-      collateral: await boolPrompt({
-        message: `Should the asset ${asset} be enabled as collateral inside the EMode?`,
-      }),
-      borrowable: await boolPrompt({
-        message: `Should the asset ${asset} be enabled as borrowable inside the EMode?`,
-      }),
-      ltvzero: await boolPrompt({
-        message: `Should ltvzero be enabled for the asset ${asset} inside the EMode?`,
-      }),
-    });
-  }
-  return answers;
-}
+      });
+      const flags = yield* Prompt.all({
+        collateral: boolPrompt({
+          message: `Should the asset ${asset} be enabled as collateral inside the EMode?`,
+        }),
+        borrowable: boolPrompt({
+          message: `Should the asset ${asset} be enabled as borrowable inside the EMode?`,
+        }),
+        ltvzero: boolPrompt({
+          message: `Should ltvzero be enabled for the asset ${asset} inside the EMode?`,
+        }),
+      });
+      return {asset, eModeCategory, ...flags} satisfies AssetEModeUpdate;
+    }),
+  );
+});
 
 type EmodeAssetUpdates = AssetEModeUpdate[];
 
 export const eModeAssets: FeatureModule<EmodeAssetUpdates> = {
   value: FEATURE.EMODES_ASSETS,
   description: 'assetsEModeUpdates (setting eMode for an asset)',
-  async cli({market, configs}) {
-    const response: EmodeAssetUpdates = await subCli(market, getNewListingSymbols(configs));
+  cli: Effect.fn('eModeAssets.cli')(function* ({market, configs}) {
+    const response: EmodeAssetUpdates = yield* subCli(market, getNewListingSymbols(configs));
     return response;
-  },
+  }),
   build({market, cfg, configs}) {
     const newListings = new Set(getNewListingSymbols(configs));
     const response: CodeArtifact = {

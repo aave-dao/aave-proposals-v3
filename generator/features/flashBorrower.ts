@@ -1,3 +1,4 @@
+import {Console, Effect} from 'effect';
 import {CodeArtifact, FEATURE, FeatureModule} from '../types';
 import {Hex} from 'viem';
 import {testExecuteProposal} from '../utils/constants';
@@ -11,16 +12,16 @@ export type FlashBorrower = {
 export const flashBorrower: FeatureModule<FlashBorrower> = {
   value: FEATURE.FLASH_BORROWER,
   description: 'FlashBorrower (whitelist address as 0% fee flashborrower)',
-  async cli({market}) {
-    console.log(`Fetching information for FlashBorrower on ${market}`);
+  cli: Effect.fn('flashBorrower.cli')(function* ({market}) {
+    yield* Console.log(`Fetching information for FlashBorrower on ${market}`);
     const response: FlashBorrower = {
-      address: await addressPrompt({
+      address: yield* addressPrompt({
         message: 'Who do you want to grant the flashBorrower role',
         required: true,
       }),
     };
     return response;
-  },
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

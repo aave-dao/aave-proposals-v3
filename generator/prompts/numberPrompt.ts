@@ -12,21 +12,17 @@ export function transformNumberToHumanReadable(value: string) {
   return value;
 }
 
-export async function numberPrompt({message, required}: GenericPrompt, opts?) {
-  return await advancedInput(
-    {
-      message,
-      transformer: transformNumberToHumanReadable,
-      validate: (v) => {
-        if (required && v.length == 0) return false;
-        return isNumber(v);
-      },
-      pattern: /^[0-9]*$/,
-      patternError: 'Only full numbers are allowed',
+export const numberPrompt = ({message, required}: GenericPrompt) =>
+  advancedInput({
+    message,
+    transformer: transformNumberToHumanReadable,
+    validate: (v) => {
+      if (required && v.length == 0) return false;
+      return isNumber(v);
     },
-    opts,
-  );
-}
+    pattern: /^[0-9]*$/,
+    patternError: 'Only full numbers are allowed',
+  });
 
 export function translateJsNumberToSol(value?: string) {
   if (!value) return `EngineFlags.KEEP_CURRENT`;

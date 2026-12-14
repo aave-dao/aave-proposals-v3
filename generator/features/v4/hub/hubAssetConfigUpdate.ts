@@ -1,4 +1,5 @@
-import {select, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4HubAssetConfigUpdate} from '../../types';
 import {percentPrompt} from '../../../prompts/percentPrompt';
@@ -24,48 +25,48 @@ function renderCastBps(s: Sentinel, cast: 'uint16' | 'uint32'): string {
   return renderSentinel(s);
 }
 
-async function sentinelPercentUint16(message: string): Promise<Sentinel> {
-  const v = await percentPrompt({message: `${message} (empty = keep current)`});
-  return v ? literal(v) : keepCurrentUint16();
-}
+const sentinelPercentUint16 = (message: string): Prompt.Prompt<Sentinel> =>
+  percentPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrentUint16())),
+  );
 
-async function sentinelPercentUint32(message: string): Promise<Sentinel> {
-  const v = await percentPrompt({message: `${message} (empty = keep current)`});
-  return v ? literal(v) : keepCurrentUint32();
-}
+const sentinelPercentUint32 = (message: string): Prompt.Prompt<Sentinel> =>
+  percentPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrentUint32())),
+  );
 
 export const hubAssetConfigUpdate: FeatureModule<V4HubAssetConfigUpdate[]> = {
   value: FEATURE.V4_HUB_ASSET_CONFIG_UPDATE,
   description: 'Hub: update asset config (fee, IR strategy/data, reinvestment controller)',
-  async cli({market}) {
+  cli: Effect.fn('hubAssetConfigUpdate.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4HubAssetConfigUpdate[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const asset = await select({
+      const hub = yield* selectHub(m);
+      const asset = yield* Prompt.Select({
         message: 'Select asset',
-        choices: assetKeys(m).map((k) => ({name: k, value: k})),
+        choices: assetKeys(m).map((k) => ({title: k, value: k})),
       });
       response.push({
         hubLib: hub.expr,
         hub: hub.key,
         underlying: assetLibAccessor(m, asset),
-        liquidityFee: await sentinelPercent('liquidityFee (%)'),
-        feeReceiver: await sentinelAddress('feeReceiver'),
-        irStrategy: await sentinelAddress('irStrategy'),
+        liquidityFee: yield* sentinelPercent('liquidityFee (%)'),
+        feeReceiver: yield* sentinelAddress('feeReceiver'),
+        irStrategy: yield* sentinelAddress('irStrategy'),
         irData: {
-          optimalUsageRatio: await sentinelPercentUint16('optimalUsageRatio (%)'),
-          baseDrawnRate: await sentinelPercentUint32('baseDrawnRate (%)'),
-          rateGrowthBeforeOptimal: await sentinelPercentUint32('rateGrowthBeforeOptimal (%)'),
-          rateGrowthAfterOptimal: await sentinelPercentUint32('rateGrowthAfterOptimal (%)'),
+          optimalUsageRatio: yield* sentinelPercentUint16('optimalUsageRatio (%)'),
+          baseDrawnRate: yield* sentinelPercentUint32('baseDrawnRate (%)'),
+          rateGrowthBeforeOptimal: yield* sentinelPercentUint32('rateGrowthBeforeOptimal (%)'),
+          rateGrowthAfterOptimal: yield* sentinelPercentUint32('rateGrowthAfterOptimal (%)'),
         },
-        reinvestmentController: await sentinelAddress('reinvestmentController'),
+        reinvestmentController: yield* sentinelAddress('reinvestmentController'),
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.AssetConfigUpdate({

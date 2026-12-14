@@ -1,4 +1,5 @@
-import {checkbox} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4HubSpokeConfigUpdate} from '../../types';
 import {assetKeys, assetLibAccessor} from '../marketBook';
@@ -19,16 +20,16 @@ import {
 export const hubSpokeConfigUpdate: FeatureModule<V4HubSpokeConfigUpdate[]> = {
   value: FEATURE.V4_HUB_SPOKE_CONFIG_UPDATE,
   description: 'Hub: update Spoke config (caps, riskPremiumThreshold, active, halted)',
-  async cli({market}) {
+  cli: Effect.fn('hubSpokeConfigUpdate.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4HubSpokeConfigUpdate[] = [];
-    const hub = await selectHub(m);
-    const spokes = await selectSpokes(m, {message: 'Select spokes to update', raw: true});
+    const hub = yield* selectHub(m);
+    const spokes = yield* selectSpokes(m, {message: 'Select spokes to update', raw: true});
     for (const spoke of spokes) {
-      const assets = await checkbox({
+      const assets = yield* Prompt.MultiSelect({
         message: `Select assets for ${spoke.key}`,
-        choices: assetKeys(m).map((k) => ({name: k, value: k})),
-        required: true,
+        choices: assetKeys(m).map((k) => ({title: k, value: k})),
+        min: 1,
       });
       for (const asset of assets) {
         response.push({
@@ -36,18 +37,18 @@ export const hubSpokeConfigUpdate: FeatureModule<V4HubSpokeConfigUpdate[]> = {
           hub: hub.key,
           underlying: assetLibAccessor(m, asset),
           spoke: spoke.expr,
-          addCap: await sentinelWhole(`${spoke.key}/${asset} new addCap (whole units)`),
-          drawCap: await sentinelWhole(`${spoke.key}/${asset} new drawCap (whole units)`),
-          riskPremiumThreshold: await sentinelPercent(
+          addCap: yield* sentinelWhole(`${spoke.key}/${asset} new addCap (whole units)`),
+          drawCap: yield* sentinelWhole(`${spoke.key}/${asset} new drawCap (whole units)`),
+          riskPremiumThreshold: yield* sentinelPercent(
             `${spoke.key}/${asset} new riskPremiumThreshold (%)`,
           ),
-          active: await sentinelBool(`${spoke.key}/${asset} active?`),
-          halted: await sentinelBool(`${spoke.key}/${asset} halted?`),
+          active: yield* sentinelBool(`${spoke.key}/${asset} active?`),
+          halted: yield* sentinelBool(`${spoke.key}/${asset} halted?`),
         });
       }
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.SpokeConfigUpdate({

@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule} from '../types';
 import {RateStrategyParams, RateStrategyUpdate} from './types';
 import {
@@ -6,72 +8,70 @@ import {
 } from '../prompts/assetsSelectPrompt';
 import {percentPrompt, translateJsPercentToSol} from '../prompts/percentPrompt';
 
-export async function fetchRateStrategyParamsV2(required?: boolean): Promise<RateStrategyParams> {
-  return {
-    optimalUtilizationRate: await percentPrompt({
+export const fetchRateStrategyParamsV2 = (required?: boolean): Prompt.Prompt<RateStrategyParams> =>
+  Prompt.all({
+    optimalUtilizationRate: percentPrompt({
       message: 'optimalUtilizationRate',
       required,
     }),
-    baseVariableBorrowRate: await percentPrompt({
+    baseVariableBorrowRate: percentPrompt({
       message: 'baseVariableBorrowRate',
       required,
     }),
-    variableRateSlope1: await percentPrompt({
+    variableRateSlope1: percentPrompt({
       message: 'variableRateSlope1',
       required,
     }),
-    variableRateSlope2: await percentPrompt({
+    variableRateSlope2: percentPrompt({
       message: 'variableRateSlope2',
       required,
     }),
-    stableRateSlope1: await percentPrompt({
+    stableRateSlope1: percentPrompt({
       message: 'stableRateSlope1',
       required,
     }),
-    stableRateSlope2: await percentPrompt({
+    stableRateSlope2: percentPrompt({
       message: 'stableRateSlope2',
       required,
     }),
-  };
-}
+  });
 
-export async function fetchRateStrategyParamsV3(required?: boolean) {
-  return {
-    optimalUtilizationRate: await percentPrompt({
+export const fetchRateStrategyParamsV3 = (required?: boolean) =>
+  Prompt.all({
+    optimalUtilizationRate: percentPrompt({
       message: 'optimalUtilizationRate',
       required,
     }),
-    baseVariableBorrowRate: await percentPrompt({
+    baseVariableBorrowRate: percentPrompt({
       message: 'baseVariableBorrowRate',
       required,
     }),
-    variableRateSlope1: await percentPrompt({
+    variableRateSlope1: percentPrompt({
       message: 'variableRateSlope1',
       required,
     }),
-    variableRateSlope2: await percentPrompt({
+    variableRateSlope2: percentPrompt({
       message: 'variableRateSlope2',
       required,
     }),
-  };
-}
+  });
 
 export const rateUpdatesV2: FeatureModule<RateStrategyUpdate[]> = {
   value: FEATURE.RATE_UPDATE_V2,
   description: 'RateStrategiesUpdates',
-  async cli({market}) {
-    console.log(`Fetching information for RatesUpdate on ${market}`);
-    const assets = await assetsSelectPrompt({
+  cli: Effect.fn('rateUpdatesV2.cli')(function* ({market}) {
+    yield* Console.log(`Fetching information for RatesUpdate on ${market}`);
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to amend',
       market,
     });
-    const response: RateStrategyUpdate[] = [];
-    for (const asset of assets) {
-      console.log(`Fetching info for ${asset}`);
-      response.push({asset, params: await fetchRateStrategyParamsV2()});
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`Fetching info for ${asset}`).pipe(
+        Effect.andThen(fetchRateStrategyParamsV2()),
+        Effect.map((params): RateStrategyUpdate => ({asset, params})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {
@@ -126,19 +126,19 @@ export const rateUpdatesV2: FeatureModule<RateStrategyUpdate[]> = {
 export const rateUpdatesV3: FeatureModule<RateStrategyUpdate[]> = {
   value: FEATURE.RATE_UPDATE_V3,
   description: 'RateStrategiesUpdates',
-  async cli({market}) {
-    console.log(`Fetching information for RatesUpdate on ${market}`);
-    const assets = await assetsSelectPrompt({
+  cli: Effect.fn('rateUpdatesV3.cli')(function* ({market}) {
+    yield* Console.log(`Fetching information for RatesUpdate on ${market}`);
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to amend',
       market,
     });
-    const response: RateStrategyUpdate[] = [];
-    for (const asset of assets) {
-      console.log(`Fetching info for ${asset}`);
-      response.push({asset, params: await fetchRateStrategyParamsV3()});
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`Fetching info for ${asset}`).pipe(
+        Effect.andThen(fetchRateStrategyParamsV3()),
+        Effect.map((params): RateStrategyUpdate => ({asset, params})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

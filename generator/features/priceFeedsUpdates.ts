@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule} from '../types';
 import {PriceFeedUpdate, PriceFeedUpdatePartial} from './types';
 import {addressPrompt, translateJsAddressToSol} from '../prompts/addressPrompt';
@@ -6,30 +8,29 @@ import {
   translateAssetToAssetLibUnderlying,
 } from '../prompts/assetsSelectPrompt';
 
-async function fetchPriceFeedUpdate(): Promise<PriceFeedUpdatePartial> {
-  return {
-    priceFeed: await addressPrompt({
+const fetchPriceFeedUpdate = (): Prompt.Prompt<PriceFeedUpdatePartial> =>
+  Prompt.all({
+    priceFeed: addressPrompt({
       message: 'New price feed address',
       required: true,
     }),
-  };
-}
+  });
 
 export const priceFeedsUpdates: FeatureModule<PriceFeedUpdate[]> = {
   value: FEATURE.PRICE_FEEDS_UPDATE,
   description: 'PriceFeedsUpdates (replacing priceFeeds)',
-  async cli({market}) {
-    const response: PriceFeedUpdate[] = [];
-    const assets = await assetsSelectPrompt({
+  cli: Effect.fn('priceFeedsUpdates.cli')(function* ({market}) {
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to amend',
       market,
     });
-    for (const asset of assets) {
-      console.log(`collecting info for ${asset}`);
-      response.push({asset, ...(await fetchPriceFeedUpdate())});
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`collecting info for ${asset}`).pipe(
+        Effect.andThen(fetchPriceFeedUpdate()),
+        Effect.map((update): PriceFeedUpdate => ({asset, ...update})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

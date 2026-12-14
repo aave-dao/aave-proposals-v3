@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {BorrowUpdate} from './types';
 import {
@@ -7,22 +9,21 @@ import {
 import {boolPrompt, translateJsBoolToSol} from '../prompts/boolPrompt';
 import {percentPrompt, translateJsPercentToSol} from '../prompts/percentPrompt';
 
-export async function fetchBorrowUpdate<T extends boolean>(required?: T) {
-  return {
-    enabledToBorrow: await boolPrompt({
+export const fetchBorrowUpdate = <T extends boolean>(required?: T) =>
+  Prompt.all({
+    enabledToBorrow: boolPrompt({
       message: 'enabled to borrow',
       required,
     }),
-    flashloanable: await boolPrompt({
+    flashloanable: boolPrompt({
       message: 'flashloanable',
       required,
     }),
-    reserveFactor: await percentPrompt({
+    reserveFactor: percentPrompt({
       message: 'reserve factor',
       required,
     }),
-  };
-}
+  });
 
 type BorrowUpdates = BorrowUpdate[];
 
@@ -54,18 +55,18 @@ function borrowUpdateOverrides(market: MarketIdentifier, cfgs: BorrowUpdates): s
 export const borrowsUpdates: FeatureModule<BorrowUpdates> = {
   value: FEATURE.BORROWS_UPDATE,
   description: 'BorrowsUpdates (enabledToBorrow, flashloanable, reserveFactor)',
-  async cli({market}) {
-    const assets = await assetsSelectPrompt({
+  cli: Effect.fn('borrowsUpdates.cli')(function* ({market}) {
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to amend',
       market,
     });
-    const response: BorrowUpdates = [];
-    for (const asset of assets) {
-      console.log(`Fetching information for BorrowUpdates on ${market} ${asset}`);
-      response.push({...(await fetchBorrowUpdate(false)), asset});
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`Fetching information for BorrowUpdates on ${market} ${asset}`).pipe(
+        Effect.andThen(fetchBorrowUpdate(false)),
+        Effect.map((update): BorrowUpdate => ({...update, asset})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

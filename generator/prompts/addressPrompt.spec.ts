@@ -1,42 +1,35 @@
-import {expect, describe, it} from 'vitest';
-import {render} from '@inquirer/testing';
+import {describe, expect, it} from '@effect/vitest';
+import {Effect} from 'effect';
+import {scriptedTerminal} from '../effect/testing';
 import {addressPrompt, translateJsAddressToSol} from './addressPrompt';
+
+const enter = {key: 'enter'};
 
 describe('addresses', () => {
   describe('addressPrompt', () => {
-    it('handles "required"', async () => {
-      const {answer, events, getScreen} = await render(addressPrompt, {
-        message: 'Enter address?',
-        required: true,
-      });
-
-      expect(getScreen()).toMatchInlineSnapshot('"? Enter address?*"');
-
-      events.keypress('enter');
-      await Promise.resolve();
-      expect(getScreen()).toMatchInlineSnapshot(
-        '"? Enter address?*\n> You must provide a valid value"',
-      );
-
-      events.type('XX0xXXae7ab96520de3a18e5e111b5eaab095312d7fe84');
-      expect(getScreen()).toMatchInlineSnapshot(
-        '"? Enter address?* 0xae7ab96520de3a18e5e111b5eaab095312d7fe84"',
-      );
-
-      events.keypress('enter');
-      await expect(answer).resolves.toEqual('0xae7ab96520de3a18e5e111b5eaab095312d7fe84');
+    it.effect('handles "required"', () => {
+      const terminal = scriptedTerminal([
+        enter,
+        'XX0xXXae7ab96520de3a18e5e111b5eaab095312d7fe84',
+        enter,
+      ]);
+      return Effect.gen(function* () {
+        expect(yield* addressPrompt({message: 'Enter address?', required: true})).toEqual(
+          '0xae7ab96520de3a18e5e111b5eaab095312d7fe84',
+        );
+        const screens = terminal.screens();
+        expect(screens[0]).toEqual('? Enter address?*');
+        expect(screens).toContain('? Enter address?*\n> You must provide a valid value');
+        expect(screens).toContain('? Enter address?* 0xae7ab96520de3a18e5e111b5eaab095312d7fe84');
+      }).pipe(Effect.provide(terminal.layer));
     });
 
-    it('handles "optional"', async () => {
-      const {answer, events, getScreen} = await render(addressPrompt, {
-        message: 'Enter address?',
-      });
-
-      expect(getScreen()).toMatchInlineSnapshot('"? Enter address?"');
-
-      events.keypress('enter');
-      await Promise.resolve();
-      await expect(answer).resolves.toEqual('');
+    it.effect('handles "optional"', () => {
+      const terminal = scriptedTerminal([enter]);
+      return Effect.gen(function* () {
+        expect(yield* addressPrompt({message: 'Enter address?'})).toEqual('');
+        expect(terminal.screens()[0]).toEqual('? Enter address?');
+      }).pipe(Effect.provide(terminal.layer));
     });
   });
 

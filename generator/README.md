@@ -46,6 +46,19 @@ pnpm generate -- \
   --author "Risk DAO"
 ```
 
+## Architecture
+
+The generator is an [Effect](https://effect.website) program built on `effect/cli`. Its side effects are services that `cli.ts` provides as layers and the specs replace:
+
+| Service                       | Live layer                                                | Test layer                |
+| ----------------------------- | --------------------------------------------------------- | ------------------------- |
+| `Terminal` (prompts)          | Node terminal                                             | `scriptedTerminal(keys)`  |
+| `Rpc` (`@aave-effect/chains`) | `RPC_<CHAIN>`, then `ALCHEMY_API_KEY`, from env or `.env` | `Rpc.layerTest(handlers)` |
+| `Formatter` (prettier)        | the repository's prettier config                          | same                      |
+| `FileSystem`, `ProjectRoot`   | Node filesystem, `process.cwd()`                          | in-memory map, `/repo`    |
+
+A feature module's `cli` is an `Effect` that collects the feature's inputs, and its `build` is a pure function from those inputs to code.
+
 ## Interactive Mode
 
 After running `pnpm generate`, an interactive mode will be opened. Select required options from the list in 3 following steps: market selection, metadata entry, and feature selection.

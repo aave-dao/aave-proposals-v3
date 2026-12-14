@@ -1,8 +1,9 @@
-import {Hex, PublicClient, erc20Abi} from 'viem';
+import {Effect} from 'effect';
+import {Hex} from 'viem';
+import {IERC20Metadata_ABI} from '@aave-effect/evm';
 import {IHubV4_ABI, ISpokeV4_ABI} from '@aave-dao/aave-address-book/abis';
-import {CHAIN_TO_CHAIN_ID, getMarketChain} from '../../common';
 import {MarketIdentifierV4} from '../../types';
-import {getClient} from '@aave-dao/toolbox';
+import {readChain} from '../../effect/chain';
 
 export const PAUSED_MASK = 0x01;
 export const FROZEN_MASK = 0x02;
@@ -33,125 +34,135 @@ export type SpokeReserveSnapshot = {
   dynamicConfigKey: number;
 };
 
-export function getViemClientForMarket(
-  market: MarketIdentifierV4,
-  _blockNumber?: number,
-): PublicClient {
-  const chain = getMarketChain(market);
-  return getClient(CHAIN_TO_CHAIN_ID[chain], {
-    providerConfig: {alchemyKey: process.env.ALCHEMY_API_KEY},
-  }) as unknown as PublicClient;
-}
+// Bounded fan-out for per-index reads: fast, without tripping RPC rate limits.
+const READ_CONCURRENCY = 8;
 
-export async function readHubAssets(
+const at = (blockNumber?: number) => (blockNumber !== undefined ? BigInt(blockNumber) : undefined);
+
+const indices = (count: bigint | number) => Array.from({length: Number(count)}, (_, i) => i);
+
+export const readHubAssets = Effect.fn('readHubAssets')(function* (
   market: MarketIdentifierV4,
   hub: Hex,
   blockNumber?: number,
-): Promise<HubAssetSnapshot[]> {
-  const client = getViemClientForMarket(market);
-  const count = await client.readContract({
-    address: hub,
-    abi: IHubV4_ABI,
-    functionName: 'getAssetCount',
-    blockNumber: blockNumber !== undefined ? BigInt(blockNumber) : undefined,
-  });
-  const out: HubAssetSnapshot[] = [];
-  for (let assetId = 0; assetId < Number(count); assetId++) {
-    const asset = (await client.readContract({
+) {
+  const count = yield* readChain(market, 'Hub.getAssetCount', (client) =>
+    client.readContract({
       address: hub,
       abi: IHubV4_ABI,
-      functionName: 'getAsset',
-      args: [BigInt(assetId)],
-      blockNumber: blockNumber !== undefined ? BigInt(blockNumber) : undefined,
-    })) as any;
-    out.push({
-      assetId,
-      underlying: asset.underlying,
-      decimals: Number(asset.decimals),
-      liquidityFee: Number(asset.liquidityFee),
-      irStrategy: asset.irStrategy,
-      reinvestmentController: asset.reinvestmentController,
-      feeReceiver: asset.feeReceiver,
-    });
-  }
-  return out;
-}
+      functionName: 'getAssetCount',
+      blockNumber: at(blockNumber),
+    }),
+  );
+  return yield* Effect.forEach(
+    indices(count),
+    (assetId) =>
+      readChain(market, 'Hub.getAsset', (client) =>
+        client.readContract({
+          address: hub,
+          abi: IHubV4_ABI,
+          functionName: 'getAsset',
+          args: [BigInt(assetId)],
+          blockNumber: at(blockNumber),
+        }),
+      ).pipe(
+        Effect.map(
+          (asset): HubAssetSnapshot => ({
+            assetId,
+            underlying: asset.underlying,
+            decimals: Number(asset.decimals),
+            liquidityFee: Number(asset.liquidityFee),
+            irStrategy: asset.irStrategy,
+            reinvestmentController: asset.reinvestmentController,
+            feeReceiver: asset.feeReceiver,
+          }),
+        ),
+      ),
+    {concurrency: READ_CONCURRENCY},
+  );
+});
 
-export async function readHubSpokeAddresses(
+export const readHubSpokeAddresses = Effect.fn('readHubSpokeAddresses')(function* (
   market: MarketIdentifierV4,
   hub: Hex,
   assetId: number,
   blockNumber?: number,
-): Promise<Hex[]> {
-  const client = getViemClientForMarket(market);
-  const count = await client.readContract({
-    address: hub,
-    abi: IHubV4_ABI,
-    functionName: 'getSpokeCount',
-    args: [BigInt(assetId)],
-    blockNumber: blockNumber !== undefined ? BigInt(blockNumber) : undefined,
-  });
-  const out: Hex[] = [];
-  for (let i = 0; i < Number(count); i++) {
-    const addr = (await client.readContract({
+) {
+  const count = yield* readChain(market, 'Hub.getSpokeCount', (client) =>
+    client.readContract({
       address: hub,
       abi: IHubV4_ABI,
-      functionName: 'getSpokeAddress',
-      args: [BigInt(assetId), BigInt(i)],
-      blockNumber: blockNumber !== undefined ? BigInt(blockNumber) : undefined,
-    })) as Hex;
-    out.push(addr);
-  }
-  return out;
-}
+      functionName: 'getSpokeCount',
+      args: [BigInt(assetId)],
+      blockNumber: at(blockNumber),
+    }),
+  );
+  return yield* Effect.forEach(
+    indices(count),
+    (i) =>
+      readChain(market, 'Hub.getSpokeAddress', (client) =>
+        client.readContract({
+          address: hub,
+          abi: IHubV4_ABI,
+          functionName: 'getSpokeAddress',
+          args: [BigInt(assetId), BigInt(i)],
+          blockNumber: at(blockNumber),
+        }),
+      ),
+    {concurrency: READ_CONCURRENCY},
+  );
+});
 
-export async function readSpokeReserves(
+export const readSpokeReserves = Effect.fn('readSpokeReserves')(function* (
   market: MarketIdentifierV4,
   spoke: Hex,
   blockNumber?: number,
-): Promise<SpokeReserveSnapshot[]> {
-  const client = getViemClientForMarket(market);
-  const count = await client.readContract({
-    address: spoke,
-    abi: ISpokeV4_ABI,
-    functionName: 'getReserveCount',
-    blockNumber: blockNumber !== undefined ? BigInt(blockNumber) : undefined,
-  });
-  const out: SpokeReserveSnapshot[] = [];
-  for (let reserveId = 0; reserveId < Number(count); reserveId++) {
-    const r = (await client.readContract({
+) {
+  const count = yield* readChain(market, 'Spoke.getReserveCount', (client) =>
+    client.readContract({
       address: spoke,
       abi: ISpokeV4_ABI,
-      functionName: 'getReserve',
-      args: [BigInt(reserveId)],
-      blockNumber: blockNumber !== undefined ? BigInt(blockNumber) : undefined,
-    })) as any;
-    const flags = Number(r.flags);
-    out.push({
-      reserveId,
-      underlying: r.underlying,
-      hub: r.hub,
-      assetId: Number(r.assetId),
-      decimals: Number(r.decimals),
-      collateralRisk: Number(r.collateralRisk),
-      paused: (flags & PAUSED_MASK) !== 0,
-      frozen: (flags & FROZEN_MASK) !== 0,
-      borrowable: (flags & BORROWABLE_MASK) !== 0,
-      receiveSharesEnabled: (flags & RECEIVE_SHARES_ENABLED_MASK) !== 0,
-      dynamicConfigKey: Number(r.dynamicConfigKey),
-    });
-  }
-  return out;
-}
+      functionName: 'getReserveCount',
+      blockNumber: at(blockNumber),
+    }),
+  );
+  return yield* Effect.forEach(
+    indices(count),
+    (reserveId) =>
+      readChain(market, 'Spoke.getReserve', (client) =>
+        client.readContract({
+          address: spoke,
+          abi: ISpokeV4_ABI,
+          functionName: 'getReserve',
+          args: [BigInt(reserveId)],
+          blockNumber: at(blockNumber),
+        }),
+      ).pipe(
+        Effect.map((r): SpokeReserveSnapshot => {
+          const flags = Number(r.flags);
+          return {
+            reserveId,
+            underlying: r.underlying,
+            hub: r.hub,
+            assetId: Number(r.assetId),
+            decimals: Number(r.decimals),
+            collateralRisk: Number(r.collateralRisk),
+            paused: (flags & PAUSED_MASK) !== 0,
+            frozen: (flags & FROZEN_MASK) !== 0,
+            borrowable: (flags & BORROWABLE_MASK) !== 0,
+            receiveSharesEnabled: (flags & RECEIVE_SHARES_ENABLED_MASK) !== 0,
+            dynamicConfigKey: Number(r.dynamicConfigKey),
+          };
+        }),
+      ),
+    {concurrency: READ_CONCURRENCY},
+  );
+});
 
-export async function readErc20Symbol(market: MarketIdentifierV4, address: Hex): Promise<string> {
-  const client = getViemClientForMarket(market);
-  return (await client.readContract({
-    address,
-    abi: erc20Abi,
-    functionName: 'symbol',
-  })) as string;
-}
+export const readErc20Symbol = (market: MarketIdentifierV4, address: Hex) =>
+  readChain(market, 'ERC20.symbol', (client) =>
+    client.readContract({address, abi: IERC20Metadata_ABI, functionName: 'symbol'}),
+  );
 
 export function isAssetListedOnHub(
   snapshots: HubAssetSnapshot[],

@@ -1,6 +1,7 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {EModeCategoryCreation, EModeCategoryPartial} from './types';
-import {confirm} from '@inquirer/prompts';
 import {stringPrompt} from '../prompts/stringPrompt';
 import {percentPrompt, translateJsPercentToSol} from '../prompts/percentPrompt';
 import {boolPrompt, BooleanSelectValues} from '../prompts/boolPrompt';
@@ -12,81 +13,88 @@ import {
 import {pascalCase} from '../common';
 import {eModeCreationTests} from './eModesTestHelpers';
 
-export async function fetchEmodeCategoryData<T extends boolean>(
+export const fetchEmodeCategoryData = <T extends boolean>(
   required?: T,
-): Promise<
+): Prompt.Prompt<
   EModeCategoryPartial & {
     isolated: T extends true ? Exclude<BooleanSelectValues, 'KEEP_CURRENT'> : BooleanSelectValues;
   }
-> {
-  return {
-    ltv: await percentPrompt({
+> =>
+  Prompt.all({
+    ltv: percentPrompt({
       message: 'ltv',
       required,
     }),
-    liqThreshold: await percentPrompt({
+    liqThreshold: percentPrompt({
       message: 'liqThreshold',
       required,
     }),
-    liqBonus: await percentPrompt({
+    liqBonus: percentPrompt({
       message: 'liqBonus',
       required,
     }),
-    label: await stringPrompt({
+    label: stringPrompt({
       message: 'label',
       required,
     }),
-    isolated: await boolPrompt({
+    isolated: boolPrompt({
       message: 'isolated',
       required,
     }),
-  };
-}
+  });
 
-async function fetchEmodeCategoryCreation(
+const fetchEmodeCategoryCreation = (
   market: MarketIdentifier,
   additionalAssets: string[],
-): Promise<EModeCategoryCreation> {
-  const eModeData = await fetchEmodeCategoryData(true);
-  const collateralAssets = await assetsSelectPrompt({
-    message: 'Select the assets you want to add as collateral',
-    market,
-    additionalAssets,
-  });
-  const borrowableAssets = await assetsSelectPrompt({
-    message: 'Select the assets you want to add as borrowable',
-    market,
-    additionalAssets,
-  });
-  return {
-    ...eModeData,
-    collateralAssets,
-    borrowableAssets,
-  };
-}
+): Prompt.Prompt<EModeCategoryCreation> =>
+  Prompt.all({
+    eModeData: fetchEmodeCategoryData(true),
+    collateralAssets: assetsSelectPrompt({
+      message: 'Select the assets you want to add as collateral',
+      market,
+      additionalAssets,
+    }),
+    borrowableAssets: assetsSelectPrompt({
+      message: 'Select the assets you want to add as borrowable',
+      market,
+      additionalAssets,
+    }),
+  }).pipe(
+    Prompt.map(({eModeData, collateralAssets, borrowableAssets}) => ({
+      ...eModeData,
+      collateralAssets,
+      borrowableAssets,
+    })),
+  );
 
-async function subCli(market: MarketIdentifier, additionalAssets: string[]) {
+const subCli = Effect.fn('eModeCreations.subCli')(function* (
+  market: MarketIdentifier,
+  additionalAssets: string[],
+) {
   const answers: EmodeCreations = [];
   let more: boolean = true;
-  console.log(`Fetching information for Emode creation on ${market}`);
+  yield* Console.log(`Fetching information for Emode creation on ${market}`);
 
   while (more) {
-    answers.push(await fetchEmodeCategoryCreation(market, additionalAssets));
-    more = await confirm({message: 'Do you want to add another emode category?', default: false});
+    answers.push(yield* fetchEmodeCategoryCreation(market, additionalAssets));
+    more = yield* Prompt.Confirm({
+      message: 'Do you want to add another emode category?',
+      initial: false,
+    });
   }
 
   return answers;
-}
+});
 
 type EmodeCreations = EModeCategoryCreation[];
 
 export const eModeCreations: FeatureModule<EmodeCreations> = {
   value: FEATURE.EMODES_CREATION,
   description: 'eModeCategoriesCreation (adding eModes)',
-  async cli({market, configs}) {
-    const response: EmodeCreations = await subCli(market, getNewListingSymbols(configs));
+  cli: Effect.fn('eModeCreations.cli')(function* ({market, configs}) {
+    const response: EmodeCreations = yield* subCli(market, getNewListingSymbols(configs));
     return response;
-  },
+  }),
   build({market, cfg, configs}) {
     const newListings = new Set(getNewListingSymbols(configs));
     const listings = [

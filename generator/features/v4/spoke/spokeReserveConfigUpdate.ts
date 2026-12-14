@@ -1,4 +1,5 @@
-import {checkbox} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4SpokeReserveConfigUpdate} from '../../types';
 import {assetKeys, assetLibAccessor} from '../marketBook';
@@ -18,16 +19,16 @@ import {
 export const spokeReserveConfigUpdate: FeatureModule<V4SpokeReserveConfigUpdate[]> = {
   value: FEATURE.V4_SPOKE_RESERVE_CONFIG_UPDATE,
   description: 'Spoke: update reserve config (priceSource, paused, frozen, borrowable, …)',
-  async cli({market}) {
+  cli: Effect.fn('spokeReserveConfigUpdate.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4SpokeReserveConfigUpdate[] = [];
-    const hub = await selectHub(m);
-    const spokes = await selectSpokes(m, {message: 'Select spokes to update'});
+    const hub = yield* selectHub(m);
+    const spokes = yield* selectSpokes(m, {message: 'Select spokes to update'});
     for (const spoke of spokes) {
-      const assets = await checkbox({
+      const assets = yield* Prompt.MultiSelect({
         message: `Select reserves on ${spoke.key}`,
-        choices: assetKeys(m).map((k) => ({name: k, value: k})),
-        required: true,
+        choices: assetKeys(m).map((k) => ({title: k, value: k})),
+        min: 1,
       });
       for (const asset of assets) {
         response.push({
@@ -35,17 +36,17 @@ export const spokeReserveConfigUpdate: FeatureModule<V4SpokeReserveConfigUpdate[
           spoke: spoke.expr,
           hub: hub.expr,
           underlying: assetLibAccessor(m, asset),
-          priceSource: await sentinelAddress(`${spoke.key}/${asset} new priceSource`),
-          collateralRisk: await sentinelPercent(`${spoke.key}/${asset} new collateralRisk (%)`),
-          paused: await sentinelBool(`${spoke.key}/${asset} paused?`),
-          frozen: await sentinelBool(`${spoke.key}/${asset} frozen?`),
-          borrowable: await sentinelBool(`${spoke.key}/${asset} borrowable?`),
-          receiveSharesEnabled: await sentinelBool(`${spoke.key}/${asset} receiveSharesEnabled?`),
+          priceSource: yield* sentinelAddress(`${spoke.key}/${asset} new priceSource`),
+          collateralRisk: yield* sentinelPercent(`${spoke.key}/${asset} new collateralRisk (%)`),
+          paused: yield* sentinelBool(`${spoke.key}/${asset} paused?`),
+          frozen: yield* sentinelBool(`${spoke.key}/${asset} frozen?`),
+          borrowable: yield* sentinelBool(`${spoke.key}/${asset} borrowable?`),
+          receiveSharesEnabled: yield* sentinelBool(`${spoke.key}/${asset} receiveSharesEnabled?`),
         });
       }
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.ReserveConfigUpdate({

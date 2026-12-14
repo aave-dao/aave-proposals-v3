@@ -9,31 +9,8 @@ import {
   VOTING_NETWORK,
   VotingNetwork,
 } from './types';
-import {
-  arbitrum,
-  avalanche,
-  mainnet,
-  metis,
-  optimism,
-  polygon,
-  base,
-  bsc,
-  gnosis,
-  scroll,
-  zkSync,
-  linea,
-  celo,
-  sonic,
-  soneium,
-  ink,
-  plasma,
-  mantle,
-  megaeth,
-  xLayer,
-  monad,
-} from 'viem/chains';
 import {Hex, getAddress} from 'viem';
-import {getClient} from '@aave-dao/toolbox';
+import {ChainId, ChainList} from '@aave-effect/chains';
 
 export const AVAILABLE_CHAINS = [
   'Ethereum',
@@ -114,9 +91,8 @@ export function getMarketChain(market: MarketIdentifier) {
   return chain;
 }
 
-export function getExplorerLink(chainId: number, address: Hex) {
-  const client = getClient(chainId, {});
-  let url = client.chain?.blockExplorers?.default.url;
+export function getExplorerLink(chainId: keyof typeof ChainList, address: Hex) {
+  let url = ChainList[chainId].blockExplorers?.default.url;
   if (url && url.endsWith('/')) {
     url = url.slice(0, -1); // sanitize explorer url
   }
@@ -193,27 +169,27 @@ export function pascalCase(str: string) {
 }
 
 export const CHAIN_TO_CHAIN_ID = {
-  Ethereum: mainnet.id,
-  Polygon: polygon.id,
-  Optimism: optimism.id,
-  Arbitrum: arbitrum.id,
-  Avalanche: avalanche.id,
-  Metis: metis.id,
-  Base: base.id,
-  BNB: bsc.id,
-  Gnosis: gnosis.id,
-  Scroll: scroll.id,
-  ZkSync: zkSync.id,
-  Linea: linea.id,
-  Celo: celo.id,
-  Sonic: sonic.id,
-  Soneium: soneium.id,
-  Ink: ink.id,
-  Plasma: plasma.id,
-  Mantle: mantle.id,
-  MegaEth: megaeth.id,
-  XLayer: xLayer.id,
-  Monad: monad.id,
+  Ethereum: ChainId.mainnet,
+  Polygon: ChainId.polygon,
+  Optimism: ChainId.optimism,
+  Arbitrum: ChainId.arbitrum,
+  Avalanche: ChainId.avalanche,
+  Metis: ChainId.metis,
+  Base: ChainId.base,
+  BNB: ChainId.bnb,
+  Gnosis: ChainId.gnosis,
+  Scroll: ChainId.scroll,
+  ZkSync: ChainId.zksync,
+  Linea: ChainId.linea,
+  Celo: ChainId.celo,
+  Sonic: ChainId.sonic,
+  Soneium: ChainId.soneium,
+  Ink: ChainId.ink,
+  Plasma: ChainId.plasma,
+  Mantle: ChainId.mantle,
+  MegaEth: ChainId.megaeth,
+  XLayer: ChainId.xLayer,
+  Monad: ChainId.monad,
 };
 
 export function flagAsRequired(message: string, required?: boolean) {

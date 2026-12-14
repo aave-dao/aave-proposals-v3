@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {CollateralUpdate, CollateralUpdatePartial} from './types';
 import {
@@ -6,29 +8,28 @@ import {
 } from '../prompts/assetsSelectPrompt';
 import {percentPrompt, translateJsPercentToSol} from '../prompts/percentPrompt';
 
-export async function fetchCollateralUpdate(
+export const fetchCollateralUpdate = (
   market: MarketIdentifier,
   required?: boolean,
-): Promise<CollateralUpdatePartial> {
-  return {
-    ltv: await percentPrompt({
+): Prompt.Prompt<CollateralUpdatePartial> =>
+  Prompt.all({
+    ltv: percentPrompt({
       message: 'Loan to value',
       required,
     }),
-    liqThreshold: await percentPrompt({
+    liqThreshold: percentPrompt({
       message: 'Liquidation Threshold',
       required,
     }),
-    liqBonus: await percentPrompt({
+    liqBonus: percentPrompt({
       message: 'Liquidation bonus',
       required,
     }),
-    liqProtocolFee: await percentPrompt({
+    liqProtocolFee: percentPrompt({
       message: 'Liquidation protocol fee',
       required,
     }),
-  };
-}
+  });
 
 type CollateralUpdates = CollateralUpdate[];
 
@@ -65,21 +66,20 @@ function collateralUpdateOverrides(market: MarketIdentifier, cfgs: CollateralUpd
 export const collateralsUpdates: FeatureModule<CollateralUpdates> = {
   value: FEATURE.COLLATERALS_UPDATE,
   description: 'CollateralsUpdates (ltv,lt,lb,liqProtocolFee,eModeCategory)',
-  async cli({market}) {
-    console.log(`Fetching information for Collateral Updates on ${market}`);
+  cli: Effect.fn('collateralsUpdates.cli')(function* ({market}) {
+    yield* Console.log(`Fetching information for Collateral Updates on ${market}`);
 
-    const response: CollateralUpdates = [];
-    const assets = await assetsSelectPrompt({
+    const assets = yield* assetsSelectPrompt({
       message: 'Select the assets you want to amend',
       market,
     });
-    for (const asset of assets) {
-      console.log(`collecting info for ${asset}`);
-
-      response.push({asset, ...(await fetchCollateralUpdate(market))});
-    }
-    return response;
-  },
+    return yield* Effect.forEach(assets, (asset) =>
+      Console.log(`collecting info for ${asset}`).pipe(
+        Effect.andThen(fetchCollateralUpdate(market)),
+        Effect.map((update): CollateralUpdate => ({asset, ...update})),
+      ),
+    );
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

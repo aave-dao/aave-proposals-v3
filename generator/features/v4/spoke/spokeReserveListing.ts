@@ -1,4 +1,5 @@
-import {confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4SpokeReserveListing} from '../../types';
 import {percentPrompt} from '../../../prompts/percentPrompt';
@@ -22,33 +23,33 @@ function priceFeedConstantName(spokeAccessor: string, underlying: string): strin
 export const spokeReserveListing: FeatureModule<V4SpokeReserveListing[]> = {
   value: FEATURE.V4_SPOKE_RESERVE_LISTING,
   description: 'Spoke: list a new reserve',
-  async cli({market}) {
+  cli: Effect.fn('spokeReserveListing.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4SpokeReserveListing[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const spoke = await selectSpoke(m);
-      const asset = await selectAsset(m);
-      const priceSource = await addressPrompt({message: 'Price source', required: true});
+      const hub = yield* selectHub(m);
+      const spoke = yield* selectSpoke(m);
+      const asset = yield* selectAsset(m);
+      const priceSource = yield* addressPrompt({message: 'Price source', required: true});
       const config = {
-        collateralRisk: (await percentPrompt({message: 'collateralRisk (%)'})) || '0',
+        collateralRisk: (yield* percentPrompt({message: 'collateralRisk (%)'})) || '0',
         paused: false,
         frozen: false,
         borrowable: true,
         receiveSharesEnabled: true,
       };
-      const customize = await confirm({
+      const customize = yield* Prompt.Confirm({
         message: 'Customize reserve flags (paused/frozen/borrowable/receiveShares)?',
-        default: false,
+        initial: false,
       });
       if (customize) {
-        config.paused = await confirm({message: 'paused?', default: false});
-        config.frozen = await confirm({message: 'frozen?', default: false});
-        config.borrowable = await confirm({message: 'borrowable?', default: true});
-        config.receiveSharesEnabled = await confirm({
+        config.paused = yield* Prompt.Confirm({message: 'paused?', initial: false});
+        config.frozen = yield* Prompt.Confirm({message: 'frozen?', initial: false});
+        config.borrowable = yield* Prompt.Confirm({message: 'borrowable?', initial: true});
+        config.receiveSharesEnabled = yield* Prompt.Confirm({
           message: 'receiveSharesEnabled?',
-          default: true,
+          initial: true,
         });
       }
       response.push({
@@ -59,16 +60,17 @@ export const spokeReserveListing: FeatureModule<V4SpokeReserveListing[]> = {
         priceSource: priceSource as `0x${string}`,
         config,
         dynamicConfig: {
-          collateralFactor: (await percentPrompt({message: 'collateralFactor (%)'})) || '0',
+          collateralFactor: (yield* percentPrompt({message: 'collateralFactor (%)'})) || '0',
           maxLiquidationBonus:
-            (await percentPrompt({message: 'maxLiquidationBonus (%, full value e.g. 104)'})) || '0',
-          liquidationFee: (await percentPrompt({message: 'liquidationFee (%)'})) || '0',
+            (yield* percentPrompt({message: 'maxLiquidationBonus (%, full value e.g. 104)'})) ||
+            '0',
+          liquidationFee: (yield* percentPrompt({message: 'liquidationFee (%)'})) || '0',
         },
       });
-      more = await confirm({message: 'Add another reserve listing?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another reserve listing?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const constants = cfg.map((c) =>
       buildAddressConstant(market, priceFeedConstantName(c.spoke, c.underlying), c.priceSource),

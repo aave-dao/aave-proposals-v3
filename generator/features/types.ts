@@ -93,7 +93,7 @@ export interface Listing
   assetSymbol: string;
   onchainSymbol: string;
   rateStrategyParams: RateStrategyParams;
-  eModeCategory: string;
+  eModeCategory?: string;
   decimals: number;
 }
 

@@ -1,4 +1,5 @@
-import {select, input, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {positionManagerKeys} from '../marketBook';
 import {selectSpokes} from '../hubSpokeSelect';
@@ -22,22 +23,22 @@ type BundleCfg = {
 export const wirePositionManager: FeatureModule<BundleCfg> = {
   value: FEATURE.V4_USECASE_WIRE_POSITION_MANAGER,
   description: 'Bundle: wire a PositionManager (selectors + spoke activations + PM registrations)',
-  async cli({market}) {
+  cli: Effect.fn('wirePositionManager.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const result: BundleCfg = {targetFunctionRoles: [], spokeActivations: [], pmRegistrations: []};
-    const pm = await select({
+    const pm = yield* Prompt.Select({
       message: 'Select PositionManager',
-      choices: positionManagerKeys(m).map((k) => ({name: k, value: k})),
+      choices: positionManagerKeys(m).map((k) => ({title: k, value: k})),
     });
     const pmAccessor = positionManagerLibAccessor(m, pm) as `0x${string}`;
 
-    const wantSelectors = await confirm({
+    const wantSelectors = yield* Prompt.Confirm({
       message: 'Grant selectors a role on the PM via AccessManager?',
-      default: true,
+      initial: true,
     });
     if (wantSelectors) {
-      const roleId = await input({message: 'Role ID (uint64)'});
-      const selectorsCsv = await input({
+      const roleId = yield* Prompt.String({message: 'Role ID (uint64)'});
+      const selectorsCsv = yield* Prompt.String({
         message: 'Selectors (comma-separated, e.g. 0x12345678,0xabcdef00)',
       });
       const selectors = selectorsCsv
@@ -51,10 +52,13 @@ export const wirePositionManager: FeatureModule<BundleCfg> = {
       });
     }
 
-    const spokes = await selectSpokes(m, {
+    const spokes = yield* selectSpokes(m, {
       message: 'Activate/deactivate PM on which spokes?',
     });
-    const active = await confirm({message: 'Activate (yes) or deactivate (no)?', default: true});
+    const active = yield* Prompt.Confirm({
+      message: 'Activate (yes) or deactivate (no)?',
+      initial: true,
+    });
     for (const spoke of spokes) {
       result.spokeActivations.push({
         spokeLib: spoke.expr,
@@ -64,9 +68,9 @@ export const wirePositionManager: FeatureModule<BundleCfg> = {
       });
     }
 
-    const wantPmReg = await confirm({
+    const wantPmReg = yield* Prompt.Confirm({
       message: 'Also call registerSpoke on the PM side?',
-      default: true,
+      initial: true,
     });
     if (wantPmReg) {
       for (const spoke of spokes) {
@@ -78,7 +82,7 @@ export const wirePositionManager: FeatureModule<BundleCfg> = {
       }
     }
     return result;
-  },
+  }),
   build({options, market, cache, cfg, configs}) {
     const artifact: CodeArtifact = {code: {}};
     if (cfg.targetFunctionRoles.length > 0) {

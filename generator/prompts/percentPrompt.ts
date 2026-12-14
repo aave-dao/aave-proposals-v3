@@ -16,25 +16,17 @@ export function transformNumberToPercent(value: string) {
   return value;
 }
 
-export async function percentPrompt<T extends boolean>(
-  {message, required}: GenericPrompt<T>,
-  opts?,
-): Promise<string> {
-  const value = await advancedInput(
-    {
-      message,
-      transformer: transformNumberToPercent,
-      validate: (v) => {
-        if (required && v.length == 0) return false;
-        return isNumber(v);
-      },
-      pattern: /^[0-9]*\.?[0-9]*$/,
-      patternError: 'Only decimal numbers are allowed (e.g. 1.1)',
+export const percentPrompt = ({message, required}: GenericPrompt) =>
+  advancedInput({
+    message,
+    transformer: transformNumberToPercent,
+    validate: (v) => {
+      if (required && v.length == 0) return false;
+      return isNumber(v);
     },
-    opts,
-  );
-  return value;
-}
+    pattern: /^[0-9]*\.?[0-9]*$/,
+    patternError: 'Only decimal numbers are allowed (e.g. 1.1)',
+  });
 export function translateJsPercentToSol(value?: string, bpsToRay?: boolean) {
   if (!value) return `EngineFlags.KEEP_CURRENT`;
   const formattedValue = new Intl.NumberFormat('en-us', {

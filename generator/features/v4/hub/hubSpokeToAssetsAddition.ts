@@ -1,4 +1,5 @@
-import {checkbox, confirm} from '@inquirer/prompts';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4HubSpokeToAssetsAddition} from '../../types';
 import {numberPrompt} from '../../../prompts/numberPrompt';
@@ -29,34 +30,34 @@ export function pushSpokeAssets(
 export const hubSpokeToAssetsAddition: FeatureModule<V4HubSpokeToAssetsAddition[]> = {
   value: FEATURE.V4_HUB_SPOKE_TO_ASSETS_ADDITION,
   description: 'Hub: register a Spoke for multiple assets',
-  async cli({market}) {
+  cli: Effect.fn('hubSpokeToAssetsAddition.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4HubSpokeToAssetsAddition[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const spoke = await selectSpoke(m, {raw: true});
-      const assets = await checkbox({
+      const hub = yield* selectHub(m);
+      const spoke = yield* selectSpoke(m, {raw: true});
+      const assets = yield* Prompt.MultiSelect({
         message: 'Select assets to register on the spoke',
-        choices: assetKeys(m).map((k) => ({name: k, value: k})),
-        required: true,
+        choices: assetKeys(m).map((k) => ({title: k, value: k})),
+        min: 1,
       });
       const assetConfigs = [] as V4HubSpokeToAssetsAddition['assets'];
       for (const asset of assets) {
-        console.log(`Config for ${asset} on ${spoke.key}`);
-        const addCap = (await numberPrompt({message: `${asset} addCap (whole units)`})) || '0';
-        const drawCap = (await numberPrompt({message: `${asset} drawCap (whole units)`})) || '0';
+        yield* Console.log(`Config for ${asset} on ${spoke.key}`);
+        const addCap = (yield* numberPrompt({message: `${asset} addCap (whole units)`})) || '0';
+        const drawCap = (yield* numberPrompt({message: `${asset} drawCap (whole units)`})) || '0';
         const riskPremiumThreshold =
-          (await percentPrompt({message: `${asset} riskPremiumThreshold (%)`})) || '0';
+          (yield* percentPrompt({message: `${asset} riskPremiumThreshold (%)`})) || '0';
         let active = true;
         let halted = false;
-        const customize = await confirm({
+        const customize = yield* Prompt.Confirm({
           message: `${asset}: customize active/halted flags?`,
-          default: false,
+          initial: false,
         });
         if (customize) {
-          active = await confirm({message: `${asset} active?`, default: true});
-          halted = await confirm({message: `${asset} halted?`, default: false});
+          active = yield* Prompt.Confirm({message: `${asset} active?`, initial: true});
+          halted = yield* Prompt.Confirm({message: `${asset} halted?`, initial: false});
         }
         assetConfigs.push({
           underlying: assetLibAccessor(m, asset),
@@ -68,10 +69,10 @@ export const hubSpokeToAssetsAddition: FeatureModule<V4HubSpokeToAssetsAddition[
         });
       }
       pushSpokeAssets(response, {hubLib: hub.expr, hub: hub.key, spoke: spoke.expr}, assetConfigs);
-      more = await confirm({message: 'Register another spoke?', default: false});
+      more = yield* Prompt.Confirm({message: 'Register another spoke?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map((c) => {
       const inner = c.assets

@@ -1,4 +1,5 @@
-import {select, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4PMSpokeRegistration} from '../../types';
 import {positionManagerKeys, positionManagerLibAccessor} from '../marketBook';
@@ -8,15 +9,18 @@ import {accessorIdentifier, shortKey} from '../testHelpers';
 export const positionManagerSpokeRegistration: FeatureModule<V4PMSpokeRegistration[]> = {
   value: FEATURE.V4_PM_SPOKE_REGISTRATION,
   description: 'PositionManager: register or deregister a Spoke',
-  async cli({market}) {
+  cli: Effect.fn('positionManagerSpokeRegistration.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4PMSpokeRegistration[] = [];
-    const pm = await select({
+    const pm = yield* Prompt.Select({
       message: 'Select PositionManager',
-      choices: positionManagerKeys(m).map((k) => ({name: k, value: k})),
+      choices: positionManagerKeys(m).map((k) => ({title: k, value: k})),
     });
-    const spokes = await selectSpokes(m, {message: 'Select spokes'});
-    const registered = await confirm({message: 'Register? (no = deregister)', default: true});
+    const spokes = yield* selectSpokes(m, {message: 'Select spokes'});
+    const registered = yield* Prompt.Confirm({
+      message: 'Register? (no = deregister)',
+      initial: true,
+    });
     for (const spoke of spokes) {
       response.push({
         positionManager: positionManagerLibAccessor(m, pm) as `0x${string}`,
@@ -25,7 +29,7 @@ export const positionManagerSpokeRegistration: FeatureModule<V4PMSpokeRegistrati
       });
     }
     return response;
-  },
+  }),
   build({cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.SpokeRegistration({

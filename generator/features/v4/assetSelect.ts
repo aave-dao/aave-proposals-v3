@@ -1,4 +1,5 @@
-import {select} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {Hex, getAddress} from 'viem';
 import {MarketIdentifierV4} from '../../types';
 import {addressPrompt} from '../../prompts/addressPrompt';
@@ -22,24 +23,24 @@ export type SelectedAsset = {
 /// Prompt for an asset, allowing either a known address-book asset or a custom
 /// ERC20 address not present in the lists. A custom ERC20 is labeled by its
 /// on-chain symbol and emitted as a named constant.
-export async function selectAsset(m: MarketIdentifierV4): Promise<SelectedAsset> {
+export const selectAsset = Effect.fn('selectAsset')(function* (m: MarketIdentifierV4) {
   const book = getV4Book(m);
-  const asset = await select({
+  const asset = yield* Prompt.Select({
     message: 'Select asset',
     choices: [
-      ...assetKeys(m).map((k) => ({name: k, value: k})),
-      {name: 'Custom address…', value: CUSTOM},
+      ...assetKeys(m).map((k) => ({title: k, value: k})),
+      {title: 'Custom address…', value: CUSTOM},
     ],
   });
   if (asset === CUSTOM) {
-    const address = await addressPrompt({message: 'ERC20 underlying address', required: true});
-    const {expr, label, isKnown} = await resolveEntity(m, address, 'asset');
-    return {label, underlying: getAddress(address), expr, isNew: !isKnown};
+    const address = yield* addressPrompt({message: 'ERC20 underlying address', required: true});
+    const {expr, label, isKnown} = yield* resolveEntity(m, address, 'asset');
+    return {label, underlying: getAddress(address), expr, isNew: !isKnown} satisfies SelectedAsset;
   }
   return {
     label: asset,
     underlying: book.ASSETS[asset].UNDERLYING as Hex,
     expr: assetLibAccessor(m, asset),
     isNew: false,
-  };
-}
+  } satisfies SelectedAsset;
+});

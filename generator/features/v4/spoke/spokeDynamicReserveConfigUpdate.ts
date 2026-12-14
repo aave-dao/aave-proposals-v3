@@ -1,4 +1,5 @@
-import {select, input, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4SpokeDynamicReserveConfigUpdate} from '../../types';
 import {assetKeys, assetLibAccessor} from '../marketBook';
@@ -16,32 +17,32 @@ import {
 export const spokeDynamicReserveConfigUpdate: FeatureModule<V4SpokeDynamicReserveConfigUpdate[]> = {
   value: FEATURE.V4_SPOKE_DYNAMIC_RESERVE_CONFIG_UPDATE,
   description: 'Spoke: update a dynamic reserve config',
-  async cli({market}) {
+  cli: Effect.fn('spokeDynamicReserveConfigUpdate.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4SpokeDynamicReserveConfigUpdate[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const spoke = await selectSpoke(m);
-      const asset = await select({
+      const hub = yield* selectHub(m);
+      const spoke = yield* selectSpoke(m);
+      const asset = yield* Prompt.Select({
         message: 'Select asset',
-        choices: assetKeys(m).map((k) => ({name: k, value: k})),
+        choices: assetKeys(m).map((k) => ({title: k, value: k})),
       });
-      const dynamicConfigKey = await input({message: 'Dynamic config key (uint32)'});
+      const dynamicConfigKey = yield* Prompt.String({message: 'Dynamic config key (uint32)'});
       response.push({
         spokeLib: spoke.expr,
         spoke: spoke.expr,
         hub: hub.expr,
         underlying: assetLibAccessor(m, asset),
         dynamicConfigKey,
-        collateralFactor: await sentinelPercent('collateralFactor (%)'),
-        maxLiquidationBonus: await sentinelPercent('maxLiquidationBonus (%, full value e.g. 104)'),
-        liquidationFee: await sentinelPercent('liquidationFee (%)'),
+        collateralFactor: yield* sentinelPercent('collateralFactor (%)'),
+        maxLiquidationBonus: yield* sentinelPercent('maxLiquidationBonus (%, full value e.g. 104)'),
+        liquidationFee: yield* sentinelPercent('liquidationFee (%)'),
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.DynamicReserveConfigUpdate({

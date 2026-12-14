@@ -1,4 +1,5 @@
-import {checkbox, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4SpokePositionManagerUpdate} from '../../types';
 import {positionManagerKeys, positionManagerLibAccessor} from '../marketBook';
@@ -8,18 +9,18 @@ import {accessorIdentifier, shortKey, testAddressRef, wrapAddress} from '../test
 export const spokePositionManagerUpdate: FeatureModule<V4SpokePositionManagerUpdate[]> = {
   value: FEATURE.V4_SPOKE_POSITION_MANAGER_UPDATE,
   description: 'Spoke: activate/deactivate PositionManagers',
-  async cli({market}) {
+  cli: Effect.fn('spokePositionManagerUpdate.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4SpokePositionManagerUpdate[] = [];
     let more = true;
     while (more) {
-      const spoke = await selectSpoke(m);
-      const pms = await checkbox({
+      const spoke = yield* selectSpoke(m);
+      const pms = yield* Prompt.MultiSelect({
         message: 'Select PositionManagers',
-        choices: positionManagerKeys(m).map((k) => ({name: k, value: k})),
-        required: true,
+        choices: positionManagerKeys(m).map((k) => ({title: k, value: k})),
+        min: 1,
       });
-      const active = await confirm({message: 'Active?', default: true});
+      const active = yield* Prompt.Confirm({message: 'Active?', initial: true});
       for (const pm of pms) {
         response.push({
           spokeLib: spoke.expr,
@@ -28,10 +29,10 @@ export const spokePositionManagerUpdate: FeatureModule<V4SpokePositionManagerUpd
           active,
         });
       }
-      more = await confirm({message: 'Configure another spoke?', default: false});
+      more = yield* Prompt.Confirm({message: 'Configure another spoke?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.PositionManagerUpdate({

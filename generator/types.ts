@@ -1,4 +1,9 @@
 import * as addressBook from '@aave-dao/aave-address-book';
+import {Schema} from 'effect';
+import type {Effect, Terminal} from 'effect';
+import type {Prompt} from 'effect/cli';
+import type {Rpc, RpcConfigError, RpcError} from '@aave-effect/chains';
+import type {LabeledEntity} from './features/v4/labelRegistry';
 import {
   AssetEModeUpdate,
   BorrowUpdate,
@@ -88,19 +93,20 @@ export type MarketIdentifier = (typeof MARKETS)[number];
 export type MarketIdentifierV3 = (typeof V3_MARKETS)[number];
 export type MarketIdentifierV4 = (typeof V4_MARKETS)[number];
 
-export interface Options {
-  force?: boolean;
-  markets: MarketIdentifier[];
-  title: string;
-  votingNetwork?: VOTING_NETWORK | VotingNetwork;
-  // automatically generated shortName from title
-  shortName: string;
-  author: string;
-  discussion: string;
-  snapshot: string;
-  configFile?: string;
-  date: string;
-}
+export const Options = Schema.Struct({
+  force: Schema.optionalKey(Schema.Boolean),
+  markets: Schema.Array(Schema.Literals(MARKETS)),
+  title: Schema.String,
+  shortName: Schema.String,
+  author: Schema.String,
+  date: Schema.String,
+  discussion: Schema.optionalKey(Schema.String),
+  snapshot: Schema.optionalKey(Schema.String),
+  votingNetwork: Schema.optionalKey(Schema.Literals(['POLYGON', 'ETHEREUM', 'AVALANCHE'])),
+  configFile: Schema.optionalKey(Schema.String),
+  update: Schema.optionalKey(Schema.Boolean),
+});
+export type Options = typeof Options.Type;
 
 export type MarketConfigs = Partial<Record<MarketIdentifier, MarketConfig>>;
 
@@ -188,6 +194,9 @@ export enum VOTING_NETWORK {
   AVALANCHE = 'AVALANCHE',
 }
 
+export type FeatureCliError = Terminal.QuitError | RpcConfigError | RpcError;
+export type FeatureCliServices = Prompt.Environment | Rpc;
+
 export interface FeatureModule<T extends {} = {}> {
   description: string;
   value: FEATURE;
@@ -196,7 +205,7 @@ export interface FeatureModule<T extends {} = {}> {
     market: MarketIdentifier;
     cache: MarketCache;
     configs: MarketConfig['configs'];
-  }) => Promise<T>;
+  }) => Effect.Effect<T, FeatureCliError, FeatureCliServices>;
   build: (args: {
     options: Options;
     market: MarketIdentifier;
@@ -205,6 +214,9 @@ export interface FeatureModule<T extends {} = {}> {
     configs: MarketConfig['configs'];
   }) => CodeArtifact;
 }
+
+// `FeatureModule<T>` is invariant in `T`, so a registry of heterogeneous modules needs `any`.
+export type AnyFeatureModule = FeatureModule<any>;
 
 export const ENGINE_FLAGS = {
   KEEP_CURRENT: 'KEEP_CURRENT',
@@ -297,7 +309,7 @@ export interface MarketConfig {
   cache: MarketCache;
   /// Custom (non-address-book) V4 entities labeled during generation, keyed by
   /// lowercased address, so a `-c` regeneration re-hydrates the label registry.
-  labels?: Record<string, {label: string; address: string; kind: string}>;
+  labels?: Record<string, LabeledEntity>;
 }
 
 export type Scripts = {

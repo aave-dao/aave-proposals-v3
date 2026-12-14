@@ -1,4 +1,5 @@
-import {select, checkbox, confirm} from '@inquirer/prompts';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {numberPrompt} from '../../../prompts/numberPrompt';
 import {spokeKeys, assetKeys, assetLibAccessor, getV4Book} from '../marketBook';
@@ -6,51 +7,36 @@ import {selectHub, selectSpokes} from '../hubSpokeSelect';
 import {readHubAssets, readHubSpokeAddresses} from '../onchain';
 import {hubSpokeConfigUpdate} from '../hub/hubSpokeConfigUpdate';
 import {V4HubSpokeConfigUpdate} from '../../types';
-import {keepCurrent, literal, enabled, disabled} from '../sentinels';
+import {keepCurrent, literal} from '../sentinels';
+import {sentinelBool} from '../sentinelPrompts';
 import {Sentinel} from '../../types';
 
-async function sentinelNumber(message: string): Promise<Sentinel> {
-  const v = await numberPrompt({message: `${message} (empty = keep current)`});
-  if (!v) return keepCurrent();
-  return literal(v.replace(/\B(?=(\d{3})+(?!\d))/g, '_'));
-}
-
-async function sentinelBool(message: string): Promise<Sentinel> {
-  const choice = await select({
-    message,
-    choices: [
-      {name: 'keep current', value: 'keep'},
-      {name: 'enable', value: 'enable'},
-      {name: 'disable', value: 'disable'},
-    ],
-    default: 'keep',
-  });
-  if (choice === 'enable') return enabled();
-  if (choice === 'disable') return disabled();
-  return keepCurrent();
-}
+const sentinelNumber = (message: string): Prompt.Prompt<Sentinel> =>
+  numberPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v.replace(/\B(?=(\d{3})+(?!\d))/g, '_')) : keepCurrent())),
+  );
 
 export const tuneSpokeRisk: FeatureModule<V4HubSpokeConfigUpdate[]> = {
   value: FEATURE.V4_USECASE_TUNE_SPOKE_RISK,
   description: 'Bundle: tune Spoke caps/risk per (hub, spoke, asset) with on-chain validation',
-  async cli({market, cache}) {
+  cli: Effect.fn('tuneSpokeRisk.cli')(function* ({market, cache}) {
     const m = market as MarketIdentifierV4;
     const book = getV4Book(m);
     const updates: V4HubSpokeConfigUpdate[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const hubAssets = await readHubAssets(m, hub.address, cache.blockNumber);
+      const hub = yield* selectHub(m);
+      const hubAssets = yield* readHubAssets(m, hub.address, cache.blockNumber);
 
       const candidateAssets = assetKeys(m).filter((k) =>
         hubAssets.some(
           (a) => a.underlying.toLowerCase() === (book.ASSETS[k].UNDERLYING as string).toLowerCase(),
         ),
       );
-      const assets = await checkbox({
+      const assets = yield* Prompt.MultiSelect({
         message: 'Select assets to tune (only assets already listed on hub are shown)',
-        choices: candidateAssets.map((k) => ({name: k, value: k})),
-        required: true,
+        choices: candidateAssets.map((k) => ({title: k, value: k})),
+        min: 1,
       });
 
       for (const asset of assets) {
@@ -58,7 +44,7 @@ export const tuneSpokeRisk: FeatureModule<V4HubSpokeConfigUpdate[]> = {
         const hubAsset = hubAssets.find(
           (a) => a.underlying.toLowerCase() === underlying.toLowerCase(),
         )!;
-        const registeredSpokeAddrs = await readHubSpokeAddresses(
+        const registeredSpokeAddrs = yield* readHubSpokeAddresses(
           m,
           hub.address,
           hubAsset.assetId,
@@ -69,10 +55,10 @@ export const tuneSpokeRisk: FeatureModule<V4HubSpokeConfigUpdate[]> = {
           lowerRegistered.has((book.SPOKES[k] as string).toLowerCase()),
         );
         if (candidateSpokes.length === 0) {
-          console.log(`No spokes registered on ${hub.key} for ${asset}; skipping.`);
+          yield* Console.log(`No spokes registered on ${hub.key} for ${asset}; skipping.`);
           continue;
         }
-        const spokes = await selectSpokes(m, {
+        const spokes = yield* selectSpokes(m, {
           message: `Select spokes for ${asset}`,
           only: candidateSpokes,
         });
@@ -82,20 +68,20 @@ export const tuneSpokeRisk: FeatureModule<V4HubSpokeConfigUpdate[]> = {
             hub: hub.key,
             underlying: assetLibAccessor(m, asset),
             spoke: spoke.expr,
-            addCap: await sentinelNumber(`${spoke.key}/${asset} addCap`),
-            drawCap: await sentinelNumber(`${spoke.key}/${asset} drawCap`),
-            riskPremiumThreshold: await sentinelNumber(
+            addCap: yield* sentinelNumber(`${spoke.key}/${asset} addCap`),
+            drawCap: yield* sentinelNumber(`${spoke.key}/${asset} drawCap`),
+            riskPremiumThreshold: yield* sentinelNumber(
               `${spoke.key}/${asset} riskPremiumThreshold (bps)`,
             ),
-            active: await sentinelBool(`${spoke.key}/${asset} active?`),
-            halted: await sentinelBool(`${spoke.key}/${asset} halted?`),
+            active: yield* sentinelBool(`${spoke.key}/${asset} active?`),
+            halted: yield* sentinelBool(`${spoke.key}/${asset} halted?`),
           });
         }
       }
-      more = await confirm({message: 'Tune more spokes?', default: false});
+      more = yield* Prompt.Confirm({message: 'Tune more spokes?', initial: false});
     }
     return updates;
-  },
+  }),
   build({options, market, cache, cfg, configs}) {
     if (cfg.length === 0) return {code: {}};
     return hubSpokeConfigUpdate.build({options, market, cache, cfg, configs});

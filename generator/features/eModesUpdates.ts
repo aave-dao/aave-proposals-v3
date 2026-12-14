@@ -1,3 +1,5 @@
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifier} from '../types';
 import {eModesSelect} from '../prompts';
 import {EModeCategoryUpdate} from './types';
@@ -7,43 +9,43 @@ import {translateJsBoolToSol} from '../prompts/boolPrompt';
 import {fetchEmodeCategoryData} from './eModesCreation';
 import {eModeUpdateTests} from './eModesTestHelpers';
 
-async function fetchEmodeCategoryUpdate<T extends boolean>(
+const fetchEmodeCategoryUpdate = <T extends boolean>(
   eModeCategory: string | number,
   required?: T,
-): Promise<EModeCategoryUpdate> {
-  const eModeData = await fetchEmodeCategoryData(required);
-  return {
-    eModeCategory,
-    ...eModeData,
-  };
-}
+): Prompt.Prompt<EModeCategoryUpdate> =>
+  fetchEmodeCategoryData(required).pipe(
+    Prompt.map((eModeData) => ({
+      eModeCategory,
+      ...eModeData,
+    })),
+  );
 
-async function subCli(market: MarketIdentifier) {
+const subCli = Effect.fn('eModeUpdates.subCli')(function* (market: MarketIdentifier) {
   const answers: EmodeUpdates = [];
-  const eModeCategories = await eModesSelect({
+  const eModeCategories = yield* eModesSelect({
     message: 'Select the eModes you want to amend',
     market,
   });
 
   if (eModeCategories) {
     for (const eModeCategory of eModeCategories) {
-      console.log(`collecting info for ${eModeCategory}`);
-      answers.push(await fetchEmodeCategoryUpdate(eModeCategory));
+      yield* Console.log(`collecting info for ${eModeCategory}`);
+      answers.push(yield* fetchEmodeCategoryUpdate(eModeCategory));
     }
   }
 
   return answers;
-}
+});
 
 type EmodeUpdates = EModeCategoryUpdate[];
 
 export const eModeUpdates: FeatureModule<EmodeUpdates> = {
   value: FEATURE.EMODES_UPDATES,
   description: 'eModeCategoriesUpdates (altering eModes)',
-  async cli({market}) {
-    const response: EmodeUpdates = await subCli(market);
+  cli: Effect.fn('eModeUpdates.cli')(function* ({market}) {
+    const response: EmodeUpdates = yield* subCli(market);
     return response;
-  },
+  }),
   build({market, cfg}) {
     const response: CodeArtifact = {
       code: {

@@ -1,4 +1,5 @@
-import {select, checkbox, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {Hex, getAddress} from 'viem';
 import {MarketIdentifierV4} from '../../types';
 import {addressPrompt} from '../../prompts/addressPrompt';
@@ -33,17 +34,17 @@ export type SelectedSpoke = {
   isNew: boolean;
 };
 
-async function customHub(m: MarketIdentifierV4): Promise<SelectedHub> {
-  const address = await addressPrompt({message: 'Hub address', required: true});
-  const {expr, label, isKnown} = await resolveEntity(m, address, 'hub');
-  return {key: label, address: getAddress(address), expr, isNew: !isKnown};
-}
+const customHub = Effect.fn('customHub')(function* (m: MarketIdentifierV4) {
+  const address = yield* addressPrompt({message: 'Hub address', required: true});
+  const {expr, label, isKnown} = yield* resolveEntity(m, address, 'hub');
+  return {key: label, address: getAddress(address), expr, isNew: !isKnown} satisfies SelectedHub;
+});
 
-async function customSpoke(m: MarketIdentifierV4): Promise<SelectedSpoke> {
-  const address = await addressPrompt({message: 'Spoke address', required: true});
-  const {expr, label, isKnown} = await resolveEntity(m, address, 'spoke');
-  return {key: label, address: getAddress(address), expr, isNew: !isKnown};
-}
+const customSpoke = Effect.fn('customSpoke')(function* (m: MarketIdentifierV4) {
+  const address = yield* addressPrompt({message: 'Spoke address', required: true});
+  const {expr, label, isKnown} = yield* resolveEntity(m, address, 'spoke');
+  return {key: label, address: getAddress(address), expr, isNew: !isKnown} satisfies SelectedSpoke;
+});
 
 function bookSpokes(m: MarketIdentifierV4, raw: boolean): SelectedSpoke[] {
   const book = getV4Book(m);
@@ -65,64 +66,61 @@ function bookSpokes(m: MarketIdentifierV4, raw: boolean): SelectedSpoke[] {
 
 /// Prompt for a single hub, allowing either a known address-book hub or a custom
 /// hub address not present in the book.
-export async function selectHub(m: MarketIdentifierV4): Promise<SelectedHub> {
+export const selectHub = Effect.fn('selectHub')(function* (m: MarketIdentifierV4) {
   const book = getV4Book(m);
-  const choice = await select({
+  const choice = yield* Prompt.Select({
     message: 'Select hub',
     choices: [
-      ...hubKeys(m).map((k) => ({name: k, value: k})),
-      {name: 'Custom address…', value: CUSTOM},
+      ...hubKeys(m).map((k) => ({title: k, value: k})),
+      {title: 'Custom address…', value: CUSTOM},
     ],
   });
-  if (choice === CUSTOM) return customHub(m);
+  if (choice === CUSTOM) return yield* customHub(m);
   return {
     key: choice,
     address: book.HUBS[choice] as Hex,
     expr: hubLibAccessor(m, choice),
     isNew: false,
-  };
-}
+  } satisfies SelectedHub;
+});
 
 /// Prompt for a single spoke, allowing either a known address-book spoke or a
 /// custom spoke address not present in the book. Pass `raw` to iterate the full
 /// `ALL_SPOKES_RAW` set (incl. tokenization/treasury spokes).
-export async function selectSpoke(
+export const selectSpoke = Effect.fn('selectSpoke')(function* (
   m: MarketIdentifierV4,
   opts: {raw?: boolean} = {},
-): Promise<SelectedSpoke> {
+) {
   const spokes = bookSpokes(m, opts.raw ?? false);
-  const choice = await select({
+  const choice = yield* Prompt.Select({
     message: 'Select spoke',
     choices: [
-      ...spokes.map((s) => ({name: s.key, value: s.key})),
-      {name: 'Custom address…', value: CUSTOM},
+      ...spokes.map((s) => ({title: s.key, value: s.key})),
+      {title: 'Custom address…', value: CUSTOM},
     ],
   });
-  if (choice === CUSTOM) return customSpoke(m);
+  if (choice === CUSTOM) return yield* customSpoke(m);
   return spokes.find((s) => s.key === choice)!;
-}
+});
 
 /// Prompt for multiple spokes via a checkbox, then optionally append custom spoke
 /// addresses not present in the book. `only` restricts the book choices to the
 /// given keys (used for on-chain-filtered candidate lists).
-export async function selectSpokes(
+export const selectSpokes = Effect.fn('selectSpokes')(function* (
   m: MarketIdentifierV4,
   opts: {message?: string; raw?: boolean; only?: string[]} = {},
-): Promise<SelectedSpoke[]> {
-  let spokes = bookSpokes(m, opts.raw ?? false);
-  if (opts.only) {
-    const allow = new Set(opts.only);
-    spokes = spokes.filter((s) => allow.has(s.key));
-  }
-  const chosen = await checkbox({
+) {
+  const allow = opts.only ? new Set(opts.only) : undefined;
+  const spokes = bookSpokes(m, opts.raw ?? false).filter((s) => !allow || allow.has(s.key));
+  const chosen = yield* Prompt.MultiSelect({
     message: opts.message ?? 'Select spokes',
-    choices: spokes.map((s) => ({name: s.key, value: s.key})),
+    choices: spokes.map((s) => ({title: s.key, value: s})),
   });
-  const result = chosen.map((key) => spokes.find((s) => s.key === key)!);
-  let more = await confirm({message: 'Add a custom spoke address?', default: false});
+  const result: SelectedSpoke[] = [...chosen];
+  let more = yield* Prompt.Confirm({message: 'Add a custom spoke address?', initial: false});
   while (more) {
-    result.push(await customSpoke(m));
-    more = await confirm({message: 'Add another custom spoke address?', default: false});
+    result.push(yield* customSpoke(m));
+    more = yield* Prompt.Confirm({message: 'Add another custom spoke address?', initial: false});
   }
   return result;
-}
+});

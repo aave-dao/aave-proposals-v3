@@ -1,4 +1,4 @@
-import {select} from '@inquirer/prompts';
+import {Prompt} from 'effect/cli';
 import {Sentinel} from '../types';
 import {numberPrompt} from '../../prompts/numberPrompt';
 import {percentPrompt} from '../../prompts/percentPrompt';
@@ -7,39 +7,34 @@ import {addressPrompt} from '../../prompts/addressPrompt';
 import {keepCurrent, keepCurrentAddress, literal, enabled, disabled} from './sentinels';
 
 /// Percent input -> literal (human percent, converted to BPS at build) or keepCurrent.
-export async function sentinelPercent(message: string): Promise<Sentinel> {
-  const v = await percentPrompt({message: `${message} (empty = keep current)`});
-  return v ? literal(v) : keepCurrent();
-}
+export const sentinelPercent = (message: string): Prompt.Prompt<Sentinel> =>
+  percentPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrent())),
+  );
 
 /// Whole-number input -> literal or keepCurrent.
-export async function sentinelWhole(message: string): Promise<Sentinel> {
-  const v = await numberPrompt({message: `${message} (empty = keep current)`});
-  return v ? literal(v) : keepCurrent();
-}
+export const sentinelWhole = (message: string): Prompt.Prompt<Sentinel> =>
+  numberPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrent())),
+  );
 
 /// Decimal (health-factor) input -> literal (converted to WAD at build) or keepCurrent.
-export async function sentinelWad(message: string): Promise<Sentinel> {
-  const v = await decimalPrompt({message: `${message} (empty = keep current)`});
-  return v ? literal(v) : keepCurrent();
-}
+export const sentinelWad = (message: string): Prompt.Prompt<Sentinel> =>
+  decimalPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrent())),
+  );
 
-export async function sentinelBool(message: string): Promise<Sentinel> {
-  const choice = await select({
+export const sentinelBool = (message: string): Prompt.Prompt<Sentinel> =>
+  Prompt.Select({
     message,
     choices: [
-      {name: 'keep current', value: 'keep'},
-      {name: 'enable', value: 'enable'},
-      {name: 'disable', value: 'disable'},
+      {title: 'keep current', value: keepCurrent, selected: true},
+      {title: 'enable', value: enabled},
+      {title: 'disable', value: disabled},
     ],
-    default: 'keep',
-  });
-  if (choice === 'enable') return enabled();
-  if (choice === 'disable') return disabled();
-  return keepCurrent();
-}
+  }).pipe(Prompt.map((make) => make()));
 
-export async function sentinelAddress(message: string): Promise<Sentinel> {
-  const v = await addressPrompt({message: `${message} (empty = keep current)`});
-  return v ? literal(v) : keepCurrentAddress();
-}
+export const sentinelAddress = (message: string): Prompt.Prompt<Sentinel> =>
+  addressPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v) : keepCurrentAddress())),
+  );

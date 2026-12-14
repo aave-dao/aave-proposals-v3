@@ -1,4 +1,5 @@
-import {select, confirm} from '@inquirer/prompts';
+import {Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {V4SpokeDynamicReserveConfigAddition} from '../../types';
 import {percentPrompt} from '../../../prompts/percentPrompt';
@@ -12,16 +13,16 @@ export const spokeDynamicReserveConfigAddition: FeatureModule<
 > = {
   value: FEATURE.V4_SPOKE_DYNAMIC_RESERVE_CONFIG_ADDITION,
   description: 'Spoke: add a dynamic reserve config',
-  async cli({market}) {
+  cli: Effect.fn('spokeDynamicReserveConfigAddition.cli')(function* ({market}) {
     const m = market as MarketIdentifierV4;
     const response: V4SpokeDynamicReserveConfigAddition[] = [];
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const spoke = await selectSpoke(m);
-      const asset = await select({
+      const hub = yield* selectHub(m);
+      const spoke = yield* selectSpoke(m);
+      const asset = yield* Prompt.Select({
         message: 'Select asset',
-        choices: assetKeys(m).map((k) => ({name: k, value: k})),
+        choices: assetKeys(m).map((k) => ({title: k, value: k})),
       });
       response.push({
         spokeLib: spoke.expr,
@@ -29,16 +30,17 @@ export const spokeDynamicReserveConfigAddition: FeatureModule<
         hub: hub.expr,
         underlying: assetLibAccessor(m, asset),
         dynamicConfig: {
-          collateralFactor: (await percentPrompt({message: 'collateralFactor (%)'})) || '0',
+          collateralFactor: (yield* percentPrompt({message: 'collateralFactor (%)'})) || '0',
           maxLiquidationBonus:
-            (await percentPrompt({message: 'maxLiquidationBonus (%, full value e.g. 104)'})) || '0',
-          liquidationFee: (await percentPrompt({message: 'liquidationFee (%)'})) || '0',
+            (yield* percentPrompt({message: 'maxLiquidationBonus (%, full value e.g. 104)'})) ||
+            '0',
+          liquidationFee: (yield* percentPrompt({message: 'liquidationFee (%)'})) || '0',
         },
       });
-      more = await confirm({message: 'Add another?', default: false});
+      more = yield* Prompt.Confirm({message: 'Add another?', initial: false});
     }
     return response;
-  },
+  }),
   build({market, cfg}) {
     const entries = cfg.map(
       (c) => `items[__INDEX__] = IConfigEngine.DynamicReserveConfigAddition({

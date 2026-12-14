@@ -1,4 +1,5 @@
-import {checkbox, select} from '@inquirer/prompts';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {ENGINE_FLAGS, MarketIdentifier} from './types';
 import {getEModes} from './common';
 
@@ -9,49 +10,40 @@ function translateEModeToEModeLib(value: string, market: MarketIdentifier) {
 }
 
 // PROMPTS
-interface GenericPrompt<T extends boolean = boolean> {
+interface EModeSelectPrompt {
   message: string;
-  disableKeepCurrent?: T;
-  transform?: (value: string) => string;
-  defaultValue?: string;
+  market: MarketIdentifier;
 }
 
 export type PercentInputValues = typeof ENGINE_FLAGS.KEEP_CURRENT | string;
 
 export type NumberInputValues = typeof ENGINE_FLAGS.KEEP_CURRENT | string;
 
-interface EModeSelectPrompt<T extends boolean> extends GenericPrompt<T> {
-  market: MarketIdentifier;
-}
+const eModeChoices = (market: MarketIdentifier) =>
+  getEModes(market as any).map(({value}) => ({title: value, value}));
 
-export async function eModeSelect<T extends boolean>({
+export const eModeSelect = Effect.fn('eModeSelect')(function* ({
   message,
-  disableKeepCurrent,
   market,
-}: EModeSelectPrompt<T>) {
-  const eModes = getEModes(market as any);
-  if (eModes.length != 0) {
-    const eMode = await select({
-      message,
-      choices: eModes,
-    });
-    return translateEModeToEModeLib(eMode, market);
-  } else {
-    console.log('No e-mode category active on the current market');
+}: EModeSelectPrompt) {
+  const choices = eModeChoices(market);
+  if (choices.length === 0) {
+    yield* Console.log('No e-mode category active on the current market');
     return '0';
   }
-}
+  const eMode = yield* Prompt.Select({message, choices});
+  return translateEModeToEModeLib(eMode, market);
+});
 
-export async function eModesSelect<T extends boolean>({message, market}: EModeSelectPrompt<T>) {
-  const eModes = getEModes(market as any);
-  if (eModes.length != 0) {
-    const values = await checkbox({
-      message,
-      choices: eModes,
-      required: true,
-    });
-    return values.map((mode) => translateEModeToEModeLib(mode, market));
-  } else {
-    console.log('No e-mode category active on the current market');
+export const eModesSelect = Effect.fn('eModesSelect')(function* ({
+  message,
+  market,
+}: EModeSelectPrompt) {
+  const choices = eModeChoices(market);
+  if (choices.length === 0) {
+    yield* Console.log('No e-mode category active on the current market');
+    return undefined;
   }
-}
+  const values = yield* Prompt.MultiSelect({message, choices, min: 1});
+  return values.map((mode) => translateEModeToEModeLib(mode, market));
+});

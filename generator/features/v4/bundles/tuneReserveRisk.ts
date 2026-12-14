@@ -1,7 +1,7 @@
-import {select, checkbox, input, confirm} from '@inquirer/prompts';
+import {Console, Effect} from 'effect';
+import {Prompt} from 'effect/cli';
 import {CodeArtifact, FEATURE, FeatureModule, MarketIdentifierV4} from '../../../types';
 import {numberPrompt} from '../../../prompts/numberPrompt';
-import {addressPrompt} from '../../../prompts/addressPrompt';
 import {assetKeys, assetLibAccessor, getV4Book} from '../marketBook';
 import {selectHub, selectSpoke} from '../hubSpokeSelect';
 import {readSpokeReserves} from '../onchain';
@@ -13,7 +13,8 @@ import {
   V4SpokeLiquidationConfigUpdate,
   V4SpokeDynamicReserveConfigUpdate,
 } from '../../types';
-import {keepCurrent, keepCurrentAddress, literal, enabled, disabled} from '../sentinels';
+import {keepCurrent, literal} from '../sentinels';
+import {sentinelAddress, sentinelBool} from '../sentinelPrompts';
 import {Sentinel} from '../../types';
 import {mergeArtifact} from '../bundleHelpers';
 
@@ -23,70 +24,51 @@ type BundleCfg = {
   dynamicUpdates: V4SpokeDynamicReserveConfigUpdate[];
 };
 
-async function sentinelNumber(message: string): Promise<Sentinel> {
-  const v = await numberPrompt({message: `${message} (empty = keep current)`});
-  if (!v) return keepCurrent();
-  return literal(v.replace(/\B(?=(\d{3})+(?!\d))/g, '_'));
-}
-
-async function sentinelAddress(message: string): Promise<Sentinel> {
-  const v = await addressPrompt({message: `${message} (empty = keep current)`});
-  if (!v) return keepCurrentAddress();
-  return literal(v);
-}
-
-async function sentinelBool(message: string): Promise<Sentinel> {
-  const choice = await select({
-    message,
-    choices: [
-      {name: 'keep current', value: 'keep'},
-      {name: 'enable', value: 'enable'},
-      {name: 'disable', value: 'disable'},
-    ],
-    default: 'keep',
-  });
-  if (choice === 'enable') return enabled();
-  if (choice === 'disable') return disabled();
-  return keepCurrent();
-}
+const sentinelNumber = (message: string): Prompt.Prompt<Sentinel> =>
+  numberPrompt({message: `${message} (empty = keep current)`}).pipe(
+    Prompt.map((v) => (v ? literal(v.replace(/\B(?=(\d{3})+(?!\d))/g, '_')) : keepCurrent())),
+  );
 
 export const tuneReserveRisk: FeatureModule<BundleCfg> = {
   value: FEATURE.V4_USECASE_TUNE_RESERVE_RISK,
   description:
     'Bundle: tune reserve risk (config + liquidation + dynamic) with on-chain validation',
-  async cli({market, cache}) {
+  cli: Effect.fn('tuneReserveRisk.cli')(function* ({market, cache}) {
     const m = market as MarketIdentifierV4;
     const book = getV4Book(m);
     const result: BundleCfg = {reserveUpdates: [], liquidationUpdates: [], dynamicUpdates: []};
     let more = true;
     while (more) {
-      const hub = await selectHub(m);
-      const spoke = await selectSpoke(m);
-      const reserves = await readSpokeReserves(m, spoke.address, cache.blockNumber);
+      const hub = yield* selectHub(m);
+      const spoke = yield* selectSpoke(m);
+      const reserves = yield* readSpokeReserves(m, spoke.address, cache.blockNumber);
       const candidateAssets = assetKeys(m).filter((k) =>
         reserves.some(
           (r) => r.underlying.toLowerCase() === (book.ASSETS[k].UNDERLYING as string).toLowerCase(),
         ),
       );
       if (candidateAssets.length === 0) {
-        console.log(`No listed reserves on ${spoke.key}; skipping.`);
-        more = await confirm({message: 'Tune more?', default: false});
+        yield* Console.log(`No listed reserves on ${spoke.key}; skipping.`);
+        more = yield* Prompt.Confirm({message: 'Tune more?', initial: false});
         continue;
       }
-      const assets = await checkbox({
+      const assets = yield* Prompt.MultiSelect({
         message: `Select reserves on ${spoke.key} to tune`,
-        choices: candidateAssets.map((k) => ({name: k, value: k})),
-        required: true,
+        choices: candidateAssets.map((k) => ({title: k, value: k})),
+        min: 1,
       });
 
-      const wantReserveCfg = await confirm({message: 'Update reserve config?', default: true});
-      const wantLiquidation = await confirm({
-        message: 'Update spoke-wide liquidation config?',
-        default: false,
+      const wantReserveCfg = yield* Prompt.Confirm({
+        message: 'Update reserve config?',
+        initial: true,
       });
-      const wantDynamic = await confirm({
+      const wantLiquidation = yield* Prompt.Confirm({
+        message: 'Update spoke-wide liquidation config?',
+        initial: false,
+      });
+      const wantDynamic = yield* Prompt.Confirm({
         message: 'Update dynamic reserve config?',
-        default: false,
+        initial: false,
       });
 
       for (const asset of assets) {
@@ -96,16 +78,16 @@ export const tuneReserveRisk: FeatureModule<BundleCfg> = {
             spoke: spoke.expr,
             hub: hub.expr,
             underlying: assetLibAccessor(m, asset),
-            priceSource: await sentinelAddress(`${asset} priceSource`),
-            collateralRisk: await sentinelNumber(`${asset} collateralRisk (bps)`),
-            paused: await sentinelBool(`${asset} paused?`),
-            frozen: await sentinelBool(`${asset} frozen?`),
-            borrowable: await sentinelBool(`${asset} borrowable?`),
-            receiveSharesEnabled: await sentinelBool(`${asset} receiveSharesEnabled?`),
+            priceSource: yield* sentinelAddress(`${asset} priceSource`),
+            collateralRisk: yield* sentinelNumber(`${asset} collateralRisk (bps)`),
+            paused: yield* sentinelBool(`${asset} paused?`),
+            frozen: yield* sentinelBool(`${asset} frozen?`),
+            borrowable: yield* sentinelBool(`${asset} borrowable?`),
+            receiveSharesEnabled: yield* sentinelBool(`${asset} receiveSharesEnabled?`),
           });
         }
         if (wantDynamic) {
-          const dynamicConfigKey = await input({
+          const dynamicConfigKey = yield* Prompt.String({
             message: `${asset} dynamicConfigKey (uint32)`,
           });
           result.dynamicUpdates.push({
@@ -114,9 +96,9 @@ export const tuneReserveRisk: FeatureModule<BundleCfg> = {
             hub: hub.expr,
             underlying: assetLibAccessor(m, asset),
             dynamicConfigKey,
-            collateralFactor: await sentinelNumber(`${asset} collateralFactor (bps)`),
-            maxLiquidationBonus: await sentinelNumber(`${asset} maxLiquidationBonus (bps)`),
-            liquidationFee: await sentinelNumber(`${asset} liquidationFee (bps)`),
+            collateralFactor: yield* sentinelNumber(`${asset} collateralFactor (bps)`),
+            maxLiquidationBonus: yield* sentinelNumber(`${asset} maxLiquidationBonus (bps)`),
+            liquidationFee: yield* sentinelNumber(`${asset} liquidationFee (bps)`),
           });
         }
       }
@@ -124,15 +106,15 @@ export const tuneReserveRisk: FeatureModule<BundleCfg> = {
         result.liquidationUpdates.push({
           spokeLib: spoke.expr,
           spoke: spoke.expr,
-          targetHealthFactor: await sentinelNumber('targetHealthFactor (WAD)'),
-          healthFactorForMaxBonus: await sentinelNumber('healthFactorForMaxBonus (WAD)'),
-          liquidationBonusFactor: await sentinelNumber('liquidationBonusFactor (bps)'),
+          targetHealthFactor: yield* sentinelNumber('targetHealthFactor (WAD)'),
+          healthFactorForMaxBonus: yield* sentinelNumber('healthFactorForMaxBonus (WAD)'),
+          liquidationBonusFactor: yield* sentinelNumber('liquidationBonusFactor (bps)'),
         });
       }
-      more = await confirm({message: 'Tune more?', default: false});
+      more = yield* Prompt.Confirm({message: 'Tune more?', initial: false});
     }
     return result;
-  },
+  }),
   build({options, market, cache, cfg, configs}) {
     const artifact: CodeArtifact = {code: {}};
     if (cfg.reserveUpdates.length > 0) {
