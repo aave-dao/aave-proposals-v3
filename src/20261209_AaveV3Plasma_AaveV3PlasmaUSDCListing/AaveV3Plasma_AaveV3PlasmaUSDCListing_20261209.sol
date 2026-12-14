@@ -42,7 +42,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209 is AaveV3PayloadPlasma {
       priceFeed: USDC_PRICE_FEED,
       enabledToBorrow: EngineFlags.ENABLED,
       flashloanable: EngineFlags.ENABLED,
-      ltv: 75_00,
+      ltv: 0,
       liqThreshold: 78_00,
       liqBonus: 4_50,
       reserveFactor: 10_00,
@@ -52,7 +52,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209 is AaveV3PayloadPlasma {
       rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: 90_00,
         baseVariableBorrowRate: 0,
-        variableRateSlope1: 4_10,
+        variableRateSlope1: 4_70,
         variableRateSlope2: 10_00
       })
     });

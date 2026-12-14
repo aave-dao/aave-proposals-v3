@@ -8,6 +8,7 @@ import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interfaces/IDefaultInterestRateStrategyV2.sol';
+import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ExpectedListing} from 'aave-helpers/src/ProtocolV3TestBase.sol';
@@ -91,7 +92,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
       IDefaultInterestRateStrategyV2.InterestRateDataRay({
         optimalUsageRatio: 0.9e27,
         baseVariableBorrowRate: 0,
-        variableRateSlope1: 0.041e27,
+        variableRateSlope1: 0.047e27,
         variableRateSlope2: 0.1e27
       })
     );
@@ -110,16 +111,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
     GovV3Helpers.executePayload(vm, address(proposal));
     uint256 usdcReserveId = AaveV3Plasma.POOL.getReserveData(proposal.USDC()).id;
 
-    uint8[8] memory eModeIds = [
-      AaveV3PlasmaEModes.USDe__USDT0,
-      AaveV3PlasmaEModes.USDe_sUSDe__USDT0_GHO,
-      AaveV3PlasmaEModes.weETH__USDT0,
-      AaveV3PlasmaEModes.syrupUSDT__USDT0,
-      AaveV3PlasmaEModes.WXPL__USDT0,
-      AaveV3PlasmaEModes.GHO__USDT0,
-      AaveV3PlasmaEModes.syrupUSDT_GHO__USDT0,
-      AaveV3PlasmaEModes.sUSDe_PT_sUSDE_22OCT2026__USDT0_USDe_GHO
-    ];
+    uint8[8] memory eModeIds = _eModeIds();
 
     for (uint256 i = 0; i < eModeIds.length; i++) {
       uint128 borrowableBitmap = AaveV3Plasma.POOL.getEModeCategoryBorrowableBitmap(eModeIds[i]);
@@ -133,6 +125,33 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
         (collateralBitmap >> usdcReserveId) & 1,
         0,
         'USDC should not be collateral in the stablecoin eMode'
+      );
+    }
+  }
+
+  function test_eModeCollateralConfigUnchanged() public {
+    uint8[8] memory eModeIds = _eModeIds();
+    DataTypes.CollateralConfig[8] memory configsBefore;
+    for (uint256 i = 0; i < eModeIds.length; i++) {
+      configsBefore[i] = AaveV3Plasma.POOL.getEModeCategoryCollateralConfig(eModeIds[i]);
+    }
+
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    for (uint256 i = 0; i < eModeIds.length; i++) {
+      DataTypes.CollateralConfig memory configAfter = AaveV3Plasma
+        .POOL
+        .getEModeCategoryCollateralConfig(eModeIds[i]);
+      assertEq(configAfter.ltv, configsBefore[i].ltv, 'eMode LTV should be unchanged');
+      assertEq(
+        configAfter.liquidationThreshold,
+        configsBefore[i].liquidationThreshold,
+        'eMode LT should be unchanged'
+      );
+      assertEq(
+        configAfter.liquidationBonus,
+        configsBefore[i].liquidationBonus,
+        'eMode LB should be unchanged'
       );
     }
   }
@@ -167,6 +186,39 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
     vm.stopPrank();
   }
 
+  function test_usdcGivesNoBorrowingPowerInEMode() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    address user = makeAddr('usdcSupplier');
+    uint256 supplyAmount = 1_000e6;
+    deal(proposal.USDC(), user, supplyAmount);
+
+    vm.startPrank(user);
+    AaveV3Plasma.POOL.setUserEMode(AaveV3PlasmaEModes.USDe__USDT0);
+    IERC20(proposal.USDC()).approve(address(AaveV3Plasma.POOL), supplyAmount);
+    AaveV3Plasma.POOL.supply(proposal.USDC(), supplyAmount, user, 0);
+    vm.stopPrank();
+
+    (, , uint256 availableBorrowsBase, , uint256 ltv, ) = AaveV3Plasma.POOL.getUserAccountData(
+      user
+    );
+    assertEq(ltv, 0, 'USDC should not count towards the user LTV');
+    assertEq(availableBorrowsBase, 0, 'USDC should give no borrowing power');
+  }
+
+  function _eModeIds() internal pure returns (uint8[8] memory) {
+    return [
+      AaveV3PlasmaEModes.USDe__USDT0,
+      AaveV3PlasmaEModes.USDe_sUSDe__USDT0_GHO,
+      AaveV3PlasmaEModes.weETH__USDT0,
+      AaveV3PlasmaEModes.syrupUSDT__USDT0,
+      AaveV3PlasmaEModes.WXPL__USDT0,
+      AaveV3PlasmaEModes.GHO__USDT0,
+      AaveV3PlasmaEModes.syrupUSDT_GHO__USDT0,
+      AaveV3PlasmaEModes.sUSDe_PT_sUSDE_22OCT2026__USDT0_USDe_GHO
+    ];
+  }
+
   function _expectedListings() internal pure override returns (ExpectedListing[] memory listings) {
     listings = new ExpectedListing[](1);
 
@@ -177,7 +229,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
         priceFeed: 0x4723A2273808d8bA0c9844309ff6deFDb904fE96,
         enabledToBorrow: EngineFlags.ENABLED,
         flashloanable: EngineFlags.ENABLED,
-        ltv: 75_00,
+        ltv: 0,
         liqThreshold: 78_00,
         liqBonus: 4_50,
         reserveFactor: 10_00,
@@ -187,7 +239,7 @@ contract AaveV3Plasma_AaveV3PlasmaUSDCListing_20261209_Test is ProtocolV3TestBas
         rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
           optimalUsageRatio: 90_00,
           baseVariableBorrowRate: 0,
-          variableRateSlope1: 4_10,
+          variableRateSlope1: 4_70,
           variableRateSlope2: 10_00
         })
       }),

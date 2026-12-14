@@ -20,7 +20,7 @@ export const config: ConfigFile = {
             onchainSymbol: 'USDC',
             decimals: 6,
             priceFeed: '0x4723A2273808d8bA0c9844309ff6deFDb904fE96',
-            ltv: '75',
+            ltv: '0',
             liqThreshold: '78',
             liqBonus: '4.5',
             liqProtocolFee: '10',
@@ -32,7 +32,7 @@ export const config: ConfigFile = {
             rateStrategyParams: {
               optimalUtilizationRate: '90',
               baseVariableBorrowRate: '0',
-              variableRateSlope1: '4.1',
+              variableRateSlope1: '4.7',
               variableRateSlope2: '10',
             },
             asset: '0x2d661C89D812261039AF9764eceaAee884f5F67F',
