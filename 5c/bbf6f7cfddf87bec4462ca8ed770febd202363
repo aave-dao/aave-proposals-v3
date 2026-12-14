@@ -1,0 +1,14 @@
+src/20261130_Multi_CAPOSnapshotRatioUpdateAcrossAaveV3/AaveV3EthereumLido_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130.t.sol
+  h_5f4a69ef285bfa 123-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5cbbf6f7cfddf87bec4462ca8ed770febd202363",
+  "prompts": {},
+  "humans": {
+    "h_5f4a69ef285bfa": {
+      "author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}
