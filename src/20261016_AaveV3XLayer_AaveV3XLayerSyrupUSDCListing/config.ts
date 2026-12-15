@@ -47,7 +47,7 @@ export const config: ConfigFile = {
             label: 'syrupUSDC__Stablecoins',
             isolated: 'DISABLED',
             collateralAssets: ['syrupUSDC'],
-            borrowableAssets: ['USDG', 'USDC', 'GHO'],
+            borrowableAssets: ['USDT', 'USDG', 'USDC', 'GHO'],
           },
         ],
       },
