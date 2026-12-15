@@ -1,0 +1,186 @@
+generator/command.ts
+  s_d1e9357e77883f::t_5706ad6124dabe 1-357
+  s_d1e9357e77883f::t_604b9eec2b777e 358
+generator/generator.ts
+  s_d1e9357e77883f::t_46952bf05c1068 6,12-14,16-17,19-34,37-41,43-50,52-53,55-73,75,79,81-83,85-88,90-94,96-97,99-102,104,106,109-110,113-126,128,130,132,135
+  s_d1e9357e77883f::t_fce1b53325c363 1-2,136-137,139
+generator/README.md
+  s_d1e9357e77883f::t_22f9d6696b0a29 49-61
+generator/prompts/advancedInput.ts
+  s_d1e9357e77883f::t_ba4836afadc954 1-2,4-5,8,11,13-17,19-20,22-24,26-34,36-39,41,43-61,63-69,71-91
+generator/cli.spec.ts
+  s_d1e9357e77883f::t_c7461e401fbe3f 3-132
+  s_0b24878cb597e9::t_bc3ab3e0a7741a 1-2
+generator/cli.ts
+  s_d1e9357e77883f::t_fe89c0e781891b 1-22
+generator/common.ts
+  s_d1e9357e77883f::t_7b5f50a42ee016 13,94-95,172-192
+generator/effect/Formatter.ts
+  s_d1e9357e77883f::t_580e4b28ead752 1-33
+generator/effect/ProjectRoot.ts
+  s_d1e9357e77883f::t_0b84001264377c 1-5
+generator/effect/chain.ts
+  s_d1e9357e77883f::t_b0c8e566fa875c 1-23
+generator/effect/errors.ts
+  s_d1e9357e77883f::t_c71d9a8131818c 1-40
+generator/effect/testing.ts
+  s_d1e9357e77883f::t_f56ddaa4b3f6e2 1-53
+generator/features/assetListing.ts
+  s_d1e9357e77883f::t_0b535d79c062d4 7-9,17,24,26-27,32-45,47,49,60-64,67,69,71-74,143,145,148-149,152,247,251-252,255
+generator/features/borrowsUpdates.ts
+  s_d1e9357e77883f::t_d794d8a5d374c5 1-2,12-14,18,22,26,58-59,63-69
+generator/features/capsUpdates.ts
+  s_d1e9357e77883f::t_fa9aeca6dd72f1 1-2,11-14,18,49-51,55-61
+generator/features/collateralsUpdates.ts
+  s_d1e9357e77883f::t_d50f598c1ee2ad 1-2,11,14-16,20,24,28,32,69-70,72,76-82
+generator/features/eModesAssets.ts
+  s_d1e9357e77883f::t_1f523a1b7b0fe8 1-2,13-18,23-27,30-45,52-53,55
+generator/features/eModesCreation.ts
+  s_d1e9357e77883f::t_fcab7534f953df 1-2,16,18,22-24,28,32,36,40,44,46,49-68,70-73,76,79-83,87,94-95,97
+generator/features/eModesUpdates.ts
+  s_d1e9357e77883f::t_0447cebfec9162 1-2,12,15-21,23,25,32-33,38,45-46,48
+generator/features/emission.ts
+  s_d1e9357e77883f::t_238a6e3eb16e35 1-2,4,9,11-12,17-26,28,36-37,42,46-47,49,53
+generator/features/flashBorrower.ts
+  s_d1e9357e77883f::t_123b476b06a02d 1,15-16,18,24
+generator/features/freeze.ts
+  s_d1e9357e77883f::t_cffbef1a18c22b 1-2,29-30,34-40
+generator/features/priceFeedsUpdates.ts
+  s_d1e9357e77883f::t_b228442dce4cd7 1-2,11-13,17,22-23,27-33
+generator/features/rateUpdates.ts
+  s_d1e9357e77883f::t_a6d4f5dd1742d5 1-2,11-13,17,21,25,29,33,37,39-41,45,49,53,57,62-64,68-74,129-131,135-141
+generator/features/registry.ts
+  s_d1e9357e77883f::t_d92dc6b3015e52 1-107
+generator/features/types.ts
+  s_d1e9357e77883f::t_c1855f1b9c006e 96
+generator/features/v4/access/accessManagerRoleMembership.ts
+  s_d1e9357e77883f::t_4d7fa9f4e9e47e 1-2,11,15-19,22,24,32,35
+generator/features/v4/access/accessManagerRoleUpdate.ts
+  s_d1e9357e77883f::t_78877b5721a1d8 1-2,10-13,15-18,23,27-31,33,35,46,49
+generator/features/v4/access/accessManagerTargetAdminDelayUpdate.ts
+  s_d1e9357e77883f::t_99c34f6b664182 1-2,11,15-16,21,24
+generator/features/v4/access/accessManagerTargetFunctionRoleUpdate.ts
+  s_d1e9357e77883f::t_9adcd6c6377c9d 1-2,63,67-69,81,84
+generator/features/v4/assetSelect.ts
+  s_d1e9357e77883f::t_733fcec1400a59 1-2,26,28,31-32,36-38,45-46
+generator/features/v4/bundles/manageRole.ts
+  s_d1e9357e77883f::t_e2c579b53d5a19 1-2,17-20,22-25,30,34-39,41,50,52,55-58,60,62,67,70
+generator/features/v4/bundles/onboardAssetToHub.ts
+  s_d1e9357e77883f::t_f4fdd1e1c18f45 1-2,28,35-36,41,43,53,57,62,71,78,80,86-88,90,93-95,101,104
+generator/features/v4/bundles/onboardReserveToSpoke.ts
+  s_d1e9357e77883f::t_5922cf59c9c739 1-2,32,49-50,54,58,65-66,68-70,76,78,81-87,90,92-94,96,99-103,105-112,114,117-118,120-130,136,156-158,164,166,175,177,187,192,195,212,214,218,227,229,235,238,245,247,249,251,256,259,263,269,272,275
+generator/features/v4/bundles/tuneReserveRisk.ts
+  s_d1e9357e77883f::t_ae6ee59a5c0083 1-2,16-17,27-30,36,42-44,51-52,55,57-58,61-65,67,69,71,81-86,90,99-101,109-111,114,117
+generator/features/v4/bundles/tuneSpokeRisk.ts
+  s_d1e9357e77883f::t_5775d1182cc04b 1-2,10-11,14-17,22,28-29,36,38-39,47,58,61,71-73,76-77,81,84
+generator/features/v4/bundles/wirePositionManager.ts
+  s_d1e9357e77883f::t_176ab966748860 1-2,26,29,31,35,37,40-41,55,58-61,71,73,85
+generator/features/v4/entityInput.ts
+  s_d1e9357e77883f::t_3d60be6d3f673b 1-2,8,25,30,33-34,38-39,41-50,52-53
+generator/features/v4/feeReceiver.ts
+  s_d1e9357e77883f::t_ac99bbf6d82ea2 1-2,12,15,17,21-23
+generator/features/v4/hub/hubAssetCapsReset.ts
+  s_d1e9357e77883f::t_47a0275ae6354c 1-2,12,14-15,17-18,25
+generator/features/v4/hub/hubAssetConfigUpdate.ts
+  s_d1e9357e77883f::t_0639c6c07beeee 1-2,28-31,33-36,41,46-47,49,55-57,59-62,64,66,69
+generator/features/v4/hub/hubAssetDeactivation.ts
+  s_d1e9357e77883f::t_39fbb60f1119c2 1-2,12,14-15,17-18,25
+generator/features/v4/hub/hubAssetHalt.ts
+  s_d1e9357e77883f::t_e3eeb7917fa6ba 1-2,12,14-15,17-18,25
+generator/features/v4/hub/hubAssetListing.ts
+  s_d1e9357e77883f::t_6b8e3178110e0c 1-2,91,96-97,99,106,109
+generator/features/v4/hub/hubAssetListingPrompt.ts
+  s_d1e9357e77883f::t_f51bf030e4b6f0 1-2,8,16-19,25,28-30,32,35,40,42-45,49,51,56,60-62,65,67,72,89-90
+generator/features/v4/hub/hubSpokeCapsReset.ts
+  s_d1e9357e77883f::t_15930d94edef5e 1,10,12-13,19
+generator/features/v4/hub/hubSpokeConfigUpdate.ts
+  s_d1e9357e77883f::t_03641fbe5fcd28 1-2,23,26-27,29,31-32,40-42,45-46,51
+generator/features/v4/hub/hubSpokeDeactivation.ts
+  s_d1e9357e77883f::t_4a2d0200c18685 1,10,12-13,19
+generator/features/v4/hub/hubSpokeToAssetsAddition.ts
+  s_d1e9357e77883f::t_e53043c5368cd8 1-2,33,38-40,42-43,47-49,51,54,56,59-60,72,75
+generator/features/v4/hubSpokeSelect.ts
+  s_d1e9357e77883f::t_572e3ef50b7864 1-2,37-41,43-47,69,71,74-75,78,84-85,90,93,95,98-99,102,104,109,112-115,117,119-120,122-123,126
+generator/features/v4/irStrategy.ts
+  s_d1e9357e77883f::t_f54fe7a47f696d 1-2,15,17,20-21,25,27
+generator/features/v4/onchain.ts
+  s_d1e9357e77883f::t_db79ec6bb7310c 1-3,6,37-40,42-44,48-50,53-83,85,90-92,95-114,116,120-122,125-160,162-165
+generator/features/v4/positionManager/positionManagerRoleRenouncement.ts
+  s_d1e9357e77883f::t_2f262d22ae7a3b 1-2,14,19,21,23-24,30,33
+generator/features/v4/positionManager/positionManagerSpokeRegistration.ts
+  s_d1e9357e77883f::t_4b66ebd4cb0b4b 1-2,12,15,17-22,32
+generator/features/v4/proxyAdminOwner.ts
+  s_d1e9357e77883f::t_f8d3534cbc87f9 1-2,13-15,21,23,27,31-32
+generator/features/v4/sentinelPrompts.ts
+  s_d1e9357e77883f::t_2c4a14ef092bcc 1,10-13,16-19,22-25,27-28,31-33,35,37-40
+generator/features/v4/spoke/spokeDynamicReserveConfigAddition.ts
+  s_d1e9357e77883f::t_2b3c75239799f9 1-2,16,21-23,25,33,35-37,40,43
+generator/features/v4/spoke/spokeDynamicReserveConfigUpdate.ts
+  s_d1e9357e77883f::t_27d5e29d044d55 1-2,20,25-27,29,31,38-40,42,45
+generator/features/v4/spoke/spokeLiquidationConfigUpdate.ts
+  s_d1e9357e77883f::t_ed8383c5bf0ff1 1-2,21,26,30-32,34,37
+generator/features/v4/spoke/spokePositionManagerUpdate.ts
+  s_d1e9357e77883f::t_519ac2f1b8f459 1-2,12,17-18,20-21,23,32,35
+generator/features/v4/spoke/spokeReserveConfigUpdate.ts
+  s_d1e9357e77883f::t_eb83ebae1d3f3c 1-2,22,25-26,28,30-31,39-44,49
+generator/features/v4/spoke/spokeReserveListing.ts
+  s_d1e9357e77883f::t_a2bb70da5ec501 1-2,26,31-34,36,42,44,47-50,52,63,65-67,70,73
+generator/prompts.spec.ts
+  s_d1e9357e77883f::t_f18b7d461978c4 1-3,15-16,19-27,32-39
+generator/prompts.ts
+  s_d1e9357e77883f::t_fd9cabf018429e 1-2,13,15,22-23,25,28-31,34-36,38-45,47-49
+generator/prompts/addressPrompt.spec.ts
+  s_d1e9357e77883f::t_26e6faa5bb8ae8 1-3,6-7,10-24,27-32
+generator/prompts/addressPrompt.ts
+  s_d1e9357e77883f::t_2da5101e003123 1,7-14
+generator/prompts/assetsSelectPrompt.ts
+  s_d1e9357e77883f::t_e36f99273a87f1 1,10,14-15,17-20
+generator/prompts/boolPrompt.ts
+  s_d1e9357e77883f::t_e0c629532f45c4 1,10-14,18-22,24,26-30,32
+generator/prompts/decimalPrompt.ts
+  s_d1e9357e77883f::t_5ddc8b56c2a543 7-12,14-16
+generator/prompts/numberPrompt.ts
+  s_d1e9357e77883f::t_e75cd1d20433b6 15-21,23-25
+generator/prompts/percentPrompt.ts
+  s_d1e9357e77883f::t_3eda56af7f05de 19-25,27-29
+generator/prompts/stringPrompt.ts
+  s_d1e9357e77883f::t_6a288d7579a95a 5-10
+generator/prompts/validate.ts
+  s_d1e9357e77883f::t_c02341f85dc94a 1-8
+generator/scripts/compileGenerated.ts
+  s_d1e9357e77883f::t_d99d76a19070fb 1-4,8-9,11-13,20-34,37-46,48-49,51-52,54-62,64-72
+generator/templates/proposal.template.ts
+  s_d1e9357e77883f::t_eaff6957992c2c 47-48,51
+generator/types.ts
+  s_d1e9357e77883f::t_819deefe643cf7 2-6,96-109,197-199,208,218-220,312
+package.json
+  s_d1e9357e77883f::t_3fcf02f3c182c5 14-15,34,38,46-48,50
+pnpm-lock.yaml
+  s_d1e9357e77883f::t_12b591ff26d36e 13,16-19,23-25,37,39-41,51-53,92-110,423-424,426-428,430-432,434-436,438-440,442,444-446,448-449,451,453,456-458,460,462-464,466,468-470,472,642-644,744-745,892-895,977-981,985-988,1104-1115,1126,1128,1130,1132,1134,1136-1137,1140,1149,1157,1159-1161,1163-1168,1170-1183,1341,1343,1345,1347,1349,1351,1353,1355,1357,1359,1361,1363,1365,1367,1476-1479,1521,1523,1567,1714,1722,1724-1725,1750-1760,1857-1858,1861-1863,1869,1871,1873-1874,1954-1955
+tsconfig.json
+  s_d1e9357e77883f::t_74353561be76a8 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "31cca6256c140a287b36de5e9bde6ed9816e87e3",
+  "prompts": {},
+  "sessions": {
+    "s_0b24878cb597e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "959e9161-c745-4b45-88d8-f4c0140cc96a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AlbertoCentonze <11707683+AlbertoCentonze@users.noreply.github.com>"
+    },
+    "s_d1e9357e77883f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44862920-68a4-4721-9217-2dafe128b79d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AlbertoCentonze <11707683+AlbertoCentonze@users.noreply.github.com>"
+    }
+  }
+}
