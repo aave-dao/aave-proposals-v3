@@ -33,10 +33,7 @@ abstract contract MaintenanceRaiseVoteResultGasLimitTestBase is ProtocolV3TestBa
     proposal = _deployProposal();
   }
 
-  /**
-   * @dev executes the generic test suite including e2e and config snapshots
-   * forge-config: default.isolate = true
-   */
+  /// @dev executes the generic test suite including e2e and config snapshots
   function test_defaultProposalExecution() public {
     defaultTest(_reportName(), _POOL(), address(proposal));
   }

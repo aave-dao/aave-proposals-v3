@@ -12,6 +12,7 @@ import {MaintenanceRaiseVoteResultGasLimitTestBase, IGasLimitProposal} from './M
  * @dev Test for AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214.t.sol -vv
  */
+/// forge-config: default.isolate = true
 contract AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214_Test is
   MaintenanceRaiseVoteResultGasLimitTestBase
 {
