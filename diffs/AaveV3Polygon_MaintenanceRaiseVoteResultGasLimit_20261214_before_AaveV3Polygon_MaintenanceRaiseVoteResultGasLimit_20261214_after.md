@@ -4,9 +4,9 @@
 
 | index | event |
 | --- | --- |
-| 0 | topics: `0x3d1394ba0f6fca9c1e344f10a3efe1bfca63bc591232bb0d76755690f409450c`, `0x00000000000000000000000000000000000000000000000000000000000927c0`, data: `0x` |
+| 0 | GasLimitUpdated(gasLimit: 600000) |
 
-#### 0xDf7d0e6454DB638881302729F5ba99936EaAB233 (AaveV2Polygon.POOL_ADMIN, AaveV3Polygon.ACL_ADMIN, GovernanceV3Polygon.EXECUTOR_LVL_1)
+#### 0xDf7d0e6454DB638881302729F5ba99936EaAB233 (AaveV2Polygon.POOL_ADMIN, AaveV3Polygon.ACL_ADMIN, GovernanceV3Polygon.EXECUTOR_LVL_1, MiscPolygon.ACL_ADMIN)
 
 | index | event |
 | --- | --- |
