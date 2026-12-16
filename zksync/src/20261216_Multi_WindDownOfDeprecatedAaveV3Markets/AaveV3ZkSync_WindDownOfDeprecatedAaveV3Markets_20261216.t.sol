@@ -2,9 +2,10 @@
 pragma solidity ^0.8.0;
 
 import {AaveV3ZkSync, AaveV3ZkSyncAssets} from 'aave-address-book/AaveV3ZkSync.sol';
+import {GovernanceV3ZkSync} from 'aave-address-book/GovernanceV3ZkSync.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/zksync/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/zksync/src/ProtocolV3TestBase.sol';
 import {WindDownTestBase} from '../../../src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/WindDownTestBase.sol';
 import {AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216.sol';
 
@@ -132,6 +133,7 @@ contract AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
       AaveV3ZkSync.POOL_ADDRESSES_PROVIDER,
       AaveV3ZkSync.AAVE_PROTOCOL_DATA_PROVIDER,
       address(proposal),
+      GovernanceV3ZkSync.EXECUTOR_LVL_1,
       reserves,
       address(0),
       false

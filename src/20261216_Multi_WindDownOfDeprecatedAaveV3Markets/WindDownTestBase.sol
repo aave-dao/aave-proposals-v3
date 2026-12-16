@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import {IAaveOracle, IPool, IPoolAddressesProvider, IPoolDataProvider} from 'aave-address-book/AaveV3.sol';
+import {IACLManager, IAaveOracle, IPool, IPoolAddressesProvider, IPoolDataProvider} from 'aave-address-book/AaveV3.sol';
 import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interfaces/IDefaultInterestRateStrategyV2.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {Test} from 'forge-std/Test.sol';
+
+interface IOwnable {
+  function owner() external view returns (address);
+}
 
 /// Pre-state, execution and post-state checks for the wind-down of the deprecated Aave V3 markets.
 /// Expected values come from the Specification of https://governance.aave.com/t/26742 (revised 16 December 2026).
@@ -46,10 +50,23 @@ abstract contract WindDownTestBase is Test {
     IPoolAddressesProvider addressesProvider,
     IPoolDataProvider dataProvider,
     address proposal,
+    address executor,
     Reserve[] memory reserves,
     address sentinelBefore,
     bool removesSentinel
   ) internal {
+    // the payload runs by delegatecall from the executor, which holds the roles it needs
+    IACLManager acl = IACLManager(addressesProvider.getACLManager());
+    assertTrue(acl.isPoolAdmin(executor), 'executor is pool admin');
+    assertFalse(acl.isPoolAdmin(proposal), 'payload is not pool admin');
+    if (removesSentinel) {
+      assertEq(
+        IOwnable(address(addressesProvider)).owner(),
+        executor,
+        'executor owns the addresses provider'
+      );
+    }
+
     assertEq(
       pool.getReservesList().length,
       reserves.length,

@@ -2,11 +2,12 @@
 pragma solidity ^0.8.0;
 
 import {AaveV3Metis, AaveV3MetisAssets} from 'aave-address-book/AaveV3Metis.sol';
+import {GovernanceV3Metis} from 'aave-address-book/GovernanceV3Metis.sol';
 import {EngineFlags} from 'aave-v3-origin/contracts/extensions/v3-config-engine/EngineFlags.sol';
 import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config-engine/IAaveV3ConfigEngine.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {WindDownTestBase} from './WindDownTestBase.sol';
 import {AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216.sol';
 
@@ -154,6 +155,7 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
       AaveV3Metis.POOL_ADDRESSES_PROVIDER,
       AaveV3Metis.AAVE_PROTOCOL_DATA_PROVIDER,
       address(proposal),
+      GovernanceV3Metis.EXECUTOR_LVL_1,
       reserves,
       AaveV3Metis.PRICE_ORACLE_SENTINEL,
       true
