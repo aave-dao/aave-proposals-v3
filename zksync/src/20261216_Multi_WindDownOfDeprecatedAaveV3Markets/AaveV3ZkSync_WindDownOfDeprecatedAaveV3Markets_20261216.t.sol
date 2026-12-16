@@ -13,7 +13,7 @@ import {AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3Z
  * @dev Test for AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216
  * command: FOUNDRY_PROFILE=zksync forge test --zksync --match-path=zksync/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216.t.sol -vv
  */
-contract AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216_Test is ProtocolV3TestBase {
+contract AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDownTestBase {
   AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216 internal proposal;
 
   function setUp() public override {
@@ -109,5 +109,106 @@ contract AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216_Test is Protoco
       reserveFactor: 100_00
     });
     return borrowUpdates;
+  }
+
+  function test_windDown() public {
+    Reserve[] memory reserves = new Reserve[](8);
+    reserves[0] = Reserve({
+      asset: AaveV3ZkSyncAssets.USDC_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 4_000,
+      sourceBefore: AaveV3ZkSyncAssets.USDC_ORACLE,
+      sourceAfter: proposal.USDC_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    reserves[1] = Reserve({
+      asset: AaveV3ZkSyncAssets.USDT_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 4_000,
+      sourceBefore: AaveV3ZkSyncAssets.USDT_ORACLE,
+      sourceAfter: proposal.USDT_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    reserves[2] = Reserve({
+      asset: AaveV3ZkSyncAssets.WETH_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 8_000,
+      sourceBefore: AaveV3ZkSyncAssets.WETH_ORACLE,
+      sourceAfter: proposal.WETH_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 136_967_000_000,
+      freezes: false
+    });
+    reserves[3] = Reserve({
+      asset: AaveV3ZkSyncAssets.wstETH_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 8_500,
+      sourceBefore: AaveV3ZkSyncAssets.wstETH_ORACLE,
+      sourceAfter: proposal.WSTETH_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 171_476_000_000,
+      freezes: false
+    });
+    reserves[4] = Reserve({
+      asset: AaveV3ZkSyncAssets.ZK_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 30_000,
+      sourceBefore: AaveV3ZkSyncAssets.ZK_ORACLE,
+      sourceAfter: proposal.ZK_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 549_800,
+      freezes: false
+    });
+    reserves[5] = Reserve({
+      asset: AaveV3ZkSyncAssets.weETH_UNDERLYING,
+      reserveFactorBefore: 4_500,
+      ratesChange: true,
+      baseRateBefore: 0,
+      slope2Before: 30_000,
+      sourceBefore: AaveV3ZkSyncAssets.weETH_ORACLE,
+      sourceAfter: proposal.WEETH_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 152_115_000_000,
+      freezes: false
+    });
+    reserves[6] = Reserve({
+      asset: AaveV3ZkSyncAssets.sUSDe_UNDERLYING,
+      reserveFactorBefore: 2_000,
+      ratesChange: true,
+      baseRateBefore: 0,
+      slope2Before: 7_500,
+      sourceBefore: AaveV3ZkSyncAssets.sUSDe_ORACLE,
+      sourceAfter: proposal.SUSDE_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 126_360_000,
+      freezes: false
+    });
+    reserves[7] = Reserve({
+      asset: AaveV3ZkSyncAssets.wrsETH_UNDERLYING,
+      reserveFactorBefore: 1_000,
+      ratesChange: true,
+      baseRateBefore: 0,
+      slope2Before: 30_000,
+      sourceBefore: AaveV3ZkSyncAssets.wrsETH_ORACLE,
+      sourceAfter: proposal.WRSETH_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 148_848_000_000,
+      freezes: false
+    });
+    _checkWindDown(
+      AaveV3ZkSync.POOL,
+      AaveV3ZkSync.POOL_ADDRESSES_PROVIDER,
+      AaveV3ZkSync.AAVE_PROTOCOL_DATA_PROVIDER,
+      address(proposal),
+      reserves,
+      address(0),
+      false
+    );
   }
 }

@@ -7,13 +7,14 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {WindDownTestBase} from './WindDownTestBase.sol';
 import {AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216.sol';
 
 /**
  * @dev Test for AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216.t.sol -vv
  */
-contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216_Test is ProtocolV3TestBase {
+contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDownTestBase {
   AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216 internal proposal;
 
   function setUp() public {
@@ -86,5 +87,73 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216_Test is Protocol
       reserveFactor: 100_00
     });
     return borrowUpdates;
+  }
+
+  function test_windDown() public {
+    Reserve[] memory reserves = new Reserve[](5);
+    reserves[0] = Reserve({
+      asset: AaveV3MetisAssets.mDAI_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 5_000,
+      sourceBefore: AaveV3MetisAssets.mDAI_ORACLE,
+      sourceAfter: proposal.MDAI_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    reserves[1] = Reserve({
+      asset: AaveV3MetisAssets.Metis_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 30_000,
+      sourceBefore: AaveV3MetisAssets.Metis_ORACLE,
+      sourceAfter: proposal.METIS_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 154_400_000,
+      freezes: false
+    });
+    reserves[2] = Reserve({
+      asset: AaveV3MetisAssets.mUSDC_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 4_000,
+      sourceBefore: AaveV3MetisAssets.mUSDC_ORACLE,
+      sourceAfter: proposal.MUSDC_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    reserves[3] = Reserve({
+      asset: AaveV3MetisAssets.mUSDT_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 4_000,
+      sourceBefore: AaveV3MetisAssets.mUSDT_ORACLE,
+      sourceAfter: proposal.MUSDT_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    reserves[4] = Reserve({
+      asset: AaveV3MetisAssets.WETH_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 8_000,
+      sourceBefore: AaveV3MetisAssets.WETH_ORACLE,
+      sourceAfter: proposal.WETH_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 136_701_000_000,
+      freezes: false
+    });
+    _checkWindDown(
+      AaveV3Metis.POOL,
+      AaveV3Metis.POOL_ADDRESSES_PROVIDER,
+      AaveV3Metis.AAVE_PROTOCOL_DATA_PROVIDER,
+      address(proposal),
+      reserves,
+      0x2B5EA1604BAbb7B730120950Cb13951f3525828A,
+      true
+    );
   }
 }

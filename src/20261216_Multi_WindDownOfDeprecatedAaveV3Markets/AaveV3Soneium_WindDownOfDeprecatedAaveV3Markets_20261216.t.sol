@@ -7,13 +7,14 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {WindDownTestBase} from './WindDownTestBase.sol';
 import {AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216.sol';
 
 /**
  * @dev Test for AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216.t.sol -vv
  */
-contract AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216_Test is ProtocolV3TestBase {
+contract AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDownTestBase {
   AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216 internal proposal;
 
   function setUp() public {
@@ -72,5 +73,51 @@ contract AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216_Test is Protoc
       reserveFactor: 100_00
     });
     return borrowUpdates;
+  }
+
+  function test_windDown() public {
+    Reserve[] memory reserves = new Reserve[](3);
+    reserves[0] = Reserve({
+      asset: AaveV3SoneiumAssets.WETH_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 8_000,
+      sourceBefore: AaveV3SoneiumAssets.WETH_ORACLE,
+      sourceAfter: proposal.WETH_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 136_880_000_000,
+      freezes: false
+    });
+    reserves[1] = Reserve({
+      asset: AaveV3SoneiumAssets.USDCe_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 4_000,
+      sourceBefore: AaveV3SoneiumAssets.USDCe_ORACLE,
+      sourceAfter: proposal.USDCE_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    reserves[2] = Reserve({
+      asset: AaveV3SoneiumAssets.USDT_UNDERLYING,
+      reserveFactorBefore: 9_900,
+      ratesChange: true,
+      baseRateBefore: 500,
+      slope2Before: 4_000,
+      sourceBefore: AaveV3SoneiumAssets.USDT_ORACLE,
+      sourceAfter: proposal.USDT_FIXED_PRICE_ADAPTER(),
+      fixedPrice: 100_000_000,
+      freezes: false
+    });
+    _checkWindDown(
+      AaveV3Soneium.POOL,
+      AaveV3Soneium.POOL_ADDRESSES_PROVIDER,
+      AaveV3Soneium.AAVE_PROTOCOL_DATA_PROVIDER,
+      address(proposal),
+      reserves,
+      0xc0Bac16A64FbAa7EE6483bD12a759e28cD13dcBe,
+      true
+    );
   }
 }

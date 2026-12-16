@@ -7,15 +7,14 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {WindDownTestBase} from './WindDownTestBase.sol';
 import {AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216.sol';
 
 /**
  * @dev Test for AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216.t.sol -vv
  */
-contract AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
-  ProtocolV3TestBase
-{
+contract AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDownTestBase {
   AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216 internal proposal;
 
   function setUp() public {
@@ -98,5 +97,62 @@ contract AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216_Test i
     frozen[1] = true;
     assets[2] = AaveV3EthereumEtherFiAssets.weETH_UNDERLYING;
     frozen[2] = true;
+  }
+
+  function test_windDown() public {
+    Reserve[] memory reserves = new Reserve[](4);
+    reserves[0] = Reserve({
+      asset: AaveV3EthereumEtherFiAssets.weETH_UNDERLYING,
+      reserveFactorBefore: 4_500,
+      ratesChange: false,
+      baseRateBefore: 0,
+      slope2Before: 0,
+      sourceBefore: AaveV3EthereumEtherFiAssets.weETH_ORACLE,
+      sourceAfter: address(0),
+      fixedPrice: 0,
+      freezes: true
+    });
+    reserves[1] = Reserve({
+      asset: AaveV3EthereumEtherFiAssets.USDC_UNDERLYING,
+      reserveFactorBefore: 1_000,
+      ratesChange: false,
+      baseRateBefore: 0,
+      slope2Before: 0,
+      sourceBefore: AaveV3EthereumEtherFiAssets.USDC_ORACLE,
+      sourceAfter: address(0),
+      fixedPrice: 0,
+      freezes: true
+    });
+    reserves[2] = Reserve({
+      asset: AaveV3EthereumEtherFiAssets.PYUSD_UNDERLYING,
+      reserveFactorBefore: 2_000,
+      ratesChange: false,
+      baseRateBefore: 0,
+      slope2Before: 0,
+      sourceBefore: AaveV3EthereumEtherFiAssets.PYUSD_ORACLE,
+      sourceAfter: address(0),
+      fixedPrice: 0,
+      freezes: true
+    });
+    reserves[3] = Reserve({
+      asset: AaveV3EthereumEtherFiAssets.FRAX_UNDERLYING,
+      reserveFactorBefore: 2_000,
+      ratesChange: false,
+      baseRateBefore: 0,
+      slope2Before: 0,
+      sourceBefore: AaveV3EthereumEtherFiAssets.FRAX_ORACLE,
+      sourceAfter: address(0),
+      fixedPrice: 0,
+      freezes: false
+    });
+    _checkWindDown(
+      AaveV3EthereumEtherFi.POOL,
+      AaveV3EthereumEtherFi.POOL_ADDRESSES_PROVIDER,
+      AaveV3EthereumEtherFi.AAVE_PROTOCOL_DATA_PROVIDER,
+      address(proposal),
+      reserves,
+      address(0),
+      false
+    );
   }
 }
