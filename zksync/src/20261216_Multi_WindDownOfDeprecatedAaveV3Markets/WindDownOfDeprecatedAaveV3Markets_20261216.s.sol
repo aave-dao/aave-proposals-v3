@@ -14,7 +14,7 @@ contract DeployZkSync is ZkSyncScript {
   function run() external broadcast {
     // deploy payloads
     address payload0 = address(
-      new AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216{salt: 'aave'}()
+      new AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216{salt: 'v1'}()
     );
 
     // compose action
