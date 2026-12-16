@@ -1,0 +1,32 @@
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/CertoraAaveSecurityPartnership_20261216.s.sol
+  s_0f7da2c9578643::t_c3fe3c34d9e4a3 1-63
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.t.sol
+  s_0f7da2c9578643::t_c3fe3c34d9e4a3 1-3,7-16,19,21-24,26-46,153-154
+  s_0f7da2c9578643::t_9b5ac971f1a671 4-6,17-18,20,25,47-152
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/config.ts
+  s_0f7da2c9578643::t_c3fe3c34d9e4a3 4-6,17
+  s_0f7da2c9578643::t_a7456584627591 1-3,7-16,18
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/CertoraAaveSecurityPartnership.md
+  s_0f7da2c9578643::t_c3fe3c34d9e4a3 1-9,12,17,31,41,54-59,64-67
+  s_0f7da2c9578643::t_60da501fc8e516 10-11,13-16,28-30,32,42-53,60-63
+  s_0f7da2c9578643::t_9a002af86fa872 18-27,33-40
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.sol
+  s_0f7da2c9578643::t_c3fe3c34d9e4a3 1-3,6,8-15,26,51-52
+  s_0f7da2c9578643::t_d0f9392c2dfd65 4-5,7,16-25,27-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e9608b47b72bff1b46038c4edb13dfc7504c709a",
+  "prompts": {},
+  "sessions": {
+    "s_0f7da2c9578643": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a480097f-853c-40b5-9814-b1ec4cced887",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
