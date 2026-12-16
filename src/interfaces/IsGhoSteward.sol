@@ -71,6 +71,16 @@ interface IsGhoSteward {
   function MINIMUM_FUNDING_DELAY() external view returns (uint256);
 
   /**
+   * @notice Returns the minimum delay between two supply cap updates.
+   */
+  function MINIMUM_SUPPLY_CAP_DELAY() external view returns (uint256);
+
+  /**
+   * @notice Returns the maximum change of the supply cap per update, in basis points of the current cap.
+   */
+  function MAX_SUPPLY_CAP_PERCENT_CHANGE() external view returns (uint256);
+
+  /**
    * @notice Returns the sGho address.
    */
   function SGHO() external view returns (address);

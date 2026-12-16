@@ -77,6 +77,10 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     assertEq(steward.GHO(), GhoEthereum.GHO_TOKEN, 'steward GHO');
     assertEq(steward.COLLECTOR(), collector, 'steward collector');
     assertEq(steward.getMaxFundingAmount(), MAX_FUNDING_AMOUNT, 'steward max funding');
+    assertEq(steward.MINIMUM_RATE_DELAY(), 5 days, 'steward rate delay');
+    assertEq(steward.MINIMUM_SUPPLY_CAP_DELAY(), 36 hours, 'steward supply cap delay');
+    assertEq(steward.MINIMUM_FUNDING_DELAY(), 1 days, 'steward funding delay');
+    assertEq(steward.MAX_SUPPLY_CAP_PERCENT_CHANGE(), 100_00, 'steward supply cap change');
 
     bytes32 adminRole = bytes32(0);
     assertTrue(
