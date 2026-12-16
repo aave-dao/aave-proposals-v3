@@ -6,7 +6,7 @@ discussions: https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc
 
 ## Simple Summary
 
-This publication proposes onboarding syrupUSDC to Aave V3 X Layer as collateral only in a new stablecoin-borrowing E-Mode, not outside it. Input from the Risk and Technical Service Providers is requested.
+This proposal onboards syrupUSDC to Aave V3 X Layer as collateral only in a new stablecoin-borrowing E-Mode, not outside it.
 
 ## Motivation
 
@@ -77,19 +77,21 @@ The proposed configuration follows LlamaRisk’s recommendations.
 | Borrowable               | No                      |
 | Collateral Enabled       | No                      |
 | Supply Cap               | 50,000,000              |
-| Borrow Cap               | \-                      |
-| Debt Ceiling             | \-                      |
+| Borrow Cap               | 1                       |
+| Debt Ceiling             | N/A                     |
 | LTV                      | 0%                      |
 | LT                       | 0%                      |
 | Liquidation Bonus        | 0%                      |
 | Liquidation Protocol Fee | 10%                     |
 | Flashloanable            | Yes                     |
-| Variable Base            | \-                      |
-| Variable Slope 1         | \-                      |
-| Variable Slope 2         | \-                      |
-| Uoptimal                 | \-                      |
-| Reserve Factor           | \-                      |
+| Variable Base            | 0%                      |
+| Variable Slope 1         | 10%                     |
+| Variable Slope 2         | 300%                    |
+| Uoptimal                 | 45%                     |
+| Reserve Factor           | 50%                     |
 | E-Mode Category          | syrupUSDC / Stablecoins |
+
+syrupUSDC is not borrowable, so LlamaRisk gave no values for the borrow cap, the interest rate parameters and the reserve factor. The values in the table are the default values that the payload sets for a non-borrowable asset.
 
 ### **E-Mode Configuration**
 
