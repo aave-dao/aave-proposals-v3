@@ -2,7 +2,7 @@ import {ConfigFile} from '../../generator/types';
 export const config: ConfigFile = {
   rootOptions: {
     configFile: 'src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/config.ts',
-    force: true,
+    force: false,
     markets: [
       'AaveV3Scroll',
       'AaveV3Metis',

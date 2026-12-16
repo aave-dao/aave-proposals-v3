@@ -152,7 +152,7 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDown
       AaveV3Metis.AAVE_PROTOCOL_DATA_PROVIDER,
       address(proposal),
       reserves,
-      0x2B5EA1604BAbb7B730120950Cb13951f3525828A,
+      AaveV3Metis.PRICE_ORACLE_SENTINEL,
       true
     );
   }

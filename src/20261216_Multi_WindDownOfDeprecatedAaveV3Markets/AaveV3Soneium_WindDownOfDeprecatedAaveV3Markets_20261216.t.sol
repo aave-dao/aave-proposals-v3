@@ -116,7 +116,7 @@ contract AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDo
       AaveV3Soneium.AAVE_PROTOCOL_DATA_PROVIDER,
       address(proposal),
       reserves,
-      0xc0Bac16A64FbAa7EE6483bD12a759e28cD13dcBe,
+      AaveV3Soneium.PRICE_ORACLE_SENTINEL,
       true
     );
   }
