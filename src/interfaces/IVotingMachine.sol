@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
+/**
+ * @title IVotingMachine
+ * @author BGD Labs
+ * @notice Interface of the governance v3 VotingMachine contract
+ * @dev Adapted from https://github.com/aave-dao/aave-governance-v3/blob/497226efad1ca3723074034c8341fb90931fc2b2/src/contracts/voting/interfaces/IVotingMachine.sol
+ * @dev Adapted from https://github.com/aave-dao/aave-governance-v3/blob/497226efad1ca3723074034c8341fb90931fc2b2/src/contracts/voting/interfaces/IVotingMachineWithProofs.sol
+ */
 interface IVotingMachine {
   struct ProposalWithoutVotes {
     uint256 id;
