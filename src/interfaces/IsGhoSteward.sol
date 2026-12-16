@@ -2,141 +2,80 @@
 pragma solidity ^0.8.0;
 
 /**
- * @title IsGhoSteward Interface
- * @notice Interface for the sGHO steward contract, which manages the `targetRate` and `supplyCap` of the sGHO contract.
+ * @title IsGhoSteward
+ * @notice Interface of the sGhoSteward that schedules rates, sets the supply cap and funds sGho from the Collector.
  */
 interface IsGhoSteward {
   /**
-   * @notice Formula for the `targetRate` (taking into account integer math) is:
-   *         `targetRate = amplification * floatRate / AMPLIFICATION_DENOMINATOR + fixedRate`,
-   *         where `AMPLIFICATION_DENOMINATOR` is 100_00,
-   *         `amplification`, `floatRate` and `fixedRate` are `uint16`
+   * @notice Schedules a target rate on sGho.
+   * @dev Only callable by `RATE_MANAGER_ROLE`.
+   * @param targetRate The new target rate, in basis points.
+   * @param effectiveAt The timestamp at which the new rate takes effect.
    */
-  struct RateConfig {
-    /// @notice Amplification factor
-    uint16 amplification;
-    /// @notice Representative of market conditions
-    uint16 floatRate;
-    /// @notice Nominal Amount
-    uint16 fixedRate;
-  }
+  function setTargetRate(uint16 targetRate, uint40 effectiveAt) external;
 
   /**
-   * @dev Event is emitted whenever the `rateConfig` is updated.
-   * @param caller Message sender, who initiated the update
-   * @param targetRate Target rate set in `sGHO` after update
-   * @param amplification Amplification factor used to calculate `targetRate`
-   * @param floatRate Float rate used to calculate `targetRate`
-   * @param fixedRate Fixed rate used to calculate `targetRate`
+   * @notice Cancels the scheduled target rate on sGho.
+   * @dev Only callable by `RATE_MANAGER_ROLE`.
    */
-  event RateConfigUpdated(
-    address indexed caller,
-    uint16 targetRate,
-    uint16 amplification,
-    uint16 floatRate,
-    uint16 fixedRate
-  );
+  function cancelTargetRate() external;
 
   /**
-   * @dev Event is emitted whenever the `supplyCap` is updated.
-   * @param caller Message sender, who initiated the update
-   * @param supplyCap Supply Cap set in `sGHO` after update
+   * @notice Sets the supply cap on sGho.
+   * @dev Only callable by `SUPPLY_CAP_MANAGER_ROLE`.
+   * @param supplyCap The new supply cap, in whole GHO (not scaled by decimals).
    */
-  event SupplyCapUpdated(address indexed caller, uint256 supplyCap);
+  function setSupplyCap(uint256 supplyCap) external;
 
   /**
-   * @dev Attempted to set zero address.
+   * @notice Sends `ghoAmount` of GHO from the Collector to sGho.
+   * @dev Only callable by `FUNDING_MANAGER_ROLE`.
+   * @param ghoAmount The amount of GHO to send.
    */
-  error ZeroAddress();
+  function fundSGho(uint256 ghoAmount) external;
 
   /**
-   * @dev Attempted to set rate greater than `MAX_RATE` defined in `sGHO`.
+   * @notice Returns the role that can schedule and cancel target rates.
    */
-  error MaxRateExceeded();
+  function RATE_MANAGER_ROLE() external view returns (bytes32);
 
   /**
-   * @dev Attempted to set the same rate, which is already set.
-   */
-  error RateUnchanged();
-
-  /**
-   * @dev Attempted to set the same supplyCap, which is already set.
-   */
-  error SupplyCapUnchanged();
-
-  /**
-   * @notice Updates `targetRate` on `sGHO` and `rateConfig` inside the steward using new values.
-   * @dev `rateConfig_` must be different from the current `rateConfig`, otherwise the function will revert.
-   *
-   * If the value specified in the `rateConfig_` is identical to the current one, then the `msg.sender` role check will be skipped.
-   * Otherwise, it will be assumed that `msg.sender` is trying to update the variable and role check will be performed.
-   *
-   * For example, `msg.sender` could have 2 roles out of 3, but this does not prevent it from using
-   * this function and performing updates to the corresponding variables.
-   *
-   * To update all parameters at once the caller must have three roles:
-   *   - `AMPLIFICATION_MANAGER_ROLE`
-   *   - `FLOAT_RATE_MANAGER_ROLE`
-   *   - `FIXED_RATE_MANAGER_ROLE`
-   *
-   * @param rateConfig_ Set of parameters for calculating `targetRate`
-   * @return targetRate `targetRate` set in `sGHO`
-   */
-  function setRateConfig(RateConfig calldata rateConfig_) external returns (uint16);
-
-  /**
-   * @notice Updates `supplyCap` on `sGHO`.
-   * @dev Could be updated to any `uint160` value, reverts otherwise.
-   * Only callable by `SUPPLY_CAP_MANAGER_ROLE`.
-   * @param supplyCap_ New `supplyCap` to set.
-   */
-  function setSupplyCap(uint256 supplyCap_) external;
-
-  /**
-   * @notice Calculates `targetRate` using `rateConfig_` struct.
-   * @dev Reverts if new `targetRate` exceeds `MAX_RATE`.
-   * @param rateConfig_ Set of parameters for calculating `targetRate`
-   * @return targetRate result `targetRate`
-   */
-  function previewTargetRate(RateConfig calldata rateConfig_) external view returns (uint16);
-
-  /**
-   * @notice Returns current `rateConfig`.
-   */
-  function getRateConfig() external view returns (RateConfig memory);
-
-  /**
-   * @notice Returns `sGHO` address.
-   */
-  function sGHO() external view returns (address);
-
-  /**
-   * @notice Returns the max `targetRate` that can be set.
-   */
-  function MAX_RATE() external view returns (uint16);
-
-  /**
-   * @notice Returns constant, on which `amplification` is divided by in the formula for calculating `targetRate`.
-   */
-  function AMPLIFICATION_DENOMINATOR() external view returns (uint16);
-
-  /**
-   * @notice Returns role that can update the `amplification` parameter.
-   */
-  function AMPLIFICATION_MANAGER_ROLE() external view returns (bytes32);
-
-  /**
-   * @notice Returns role that can update the `floatRate` parameter.
-   */
-  function FLOAT_RATE_MANAGER_ROLE() external view returns (bytes32);
-
-  /**
-   * @notice Returns role that can update the `fixedRate` parameter.
-   */
-  function FIXED_RATE_MANAGER_ROLE() external view returns (bytes32);
-
-  /**
-   * @notice Returns role that can update the `supplyCap` parameter.
+   * @notice Returns the role that can set the supply cap.
    */
   function SUPPLY_CAP_MANAGER_ROLE() external view returns (bytes32);
+
+  /**
+   * @notice Returns the role that can fund sGho.
+   */
+  function FUNDING_MANAGER_ROLE() external view returns (bytes32);
+
+  /**
+   * @notice Returns the minimum delay between scheduling a target rate and its effective timestamp.
+   */
+  function MINIMUM_RATE_DELAY() external view returns (uint256);
+
+  /**
+   * @notice Returns the minimum delay between two fundings.
+   */
+  function MINIMUM_FUNDING_DELAY() external view returns (uint256);
+
+  /**
+   * @notice Returns the sGho address.
+   */
+  function SGHO() external view returns (address);
+
+  /**
+   * @notice Returns the GHO token address.
+   */
+  function GHO() external view returns (address);
+
+  /**
+   * @notice Returns the Collector address.
+   */
+  function COLLECTOR() external view returns (address);
+
+  /**
+   * @notice Returns the maximum amount of GHO a single funding can send.
+   */
+  function getMaxFundingAmount() external view returns (uint256);
 }
