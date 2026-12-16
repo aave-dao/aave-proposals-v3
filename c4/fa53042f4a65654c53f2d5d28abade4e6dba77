@@ -1,0 +1,32 @@
+diffs/AaveV3Ethereum_SGhoUpgrade_20261216_before_AaveV3Ethereum_SGhoUpgrade_20261216_after.md
+  s_bfd4e43071a5a4::t_ebe571856fb439 14,90
+src/20261216_AaveV3Ethereum_SGhoUpgrade/AaveV3Ethereum_SGhoUpgrade_20261216.sol
+  s_bfd4e43071a5a4::t_40da387ad854e7 36
+src/20261216_AaveV3Ethereum_SGhoUpgrade/AaveV3Ethereum_SGhoUpgrade_20261216.t.sol
+  s_bfd4e43071a5a4::t_50fcc2b0110ca5 130,136,140-141
+src/20261216_AaveV3Ethereum_SGhoUpgrade/SGhoUpgrade.md
+  s_bfd4e43071a5a4::t_2dfa456426d2fa 10,36
+src/interfaces/IsGhoSteward.sol
+  s_bfd4e43071a5a4::t_34fb17fd14a6f8 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c4fa53042f4a65654c53f2d5d28abade4e6dba77",
+  "prompts": {},
+  "humans": {
+    "h_0f977de3f043fc": {
+      "author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  },
+  "sessions": {
+    "s_bfd4e43071a5a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5ebc5f81-4c6a-4aca-91c2-5486ed59b4e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  }
+}
