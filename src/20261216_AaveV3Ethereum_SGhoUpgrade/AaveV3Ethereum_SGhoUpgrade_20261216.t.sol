@@ -249,12 +249,20 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     assertEq(gho.balanceOf(address(steward)), 0, 'steward GHO');
 
     vm.prank(GhoEthereum.RISK_COUNCIL);
-    vm.expectRevert();
+    vm.expectRevert(IsGhoSteward.DebounceNotRespected.selector);
     steward.fundSGho(amount);
 
+    // The Collector holds more than the limit, so only the steward's limit can reject the funding
     vm.warp(block.timestamp + steward.MINIMUM_FUNDING_DELAY());
+    assertGt(
+      gho.balanceOf(collector),
+      MAX_FUNDING_AMOUNT + 1,
+      'collector holds more than the limit'
+    );
     vm.prank(GhoEthereum.RISK_COUNCIL);
-    vm.expectRevert();
+    vm.expectRevert(
+      abi.encodeWithSelector(IsGhoSteward.FundingAmountExceeded.selector, MAX_FUNDING_AMOUNT)
+    );
     steward.fundSGho(MAX_FUNDING_AMOUNT + 1);
   }
 
@@ -262,6 +270,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     GovV3Helpers.executePayload(vm, address(proposal));
 
     uint40 effectiveAt = SafeCast.toUint40(block.timestamp + 10 days);
+    bytes32 yieldManager = sgho.YIELD_MANAGER_ROLE();
     address[3] memory callers = [
       GovernanceV3Ethereum.EXECUTOR_LVL_1,
       GhoEthereum.SGHO_STEWARD,
@@ -269,11 +278,23 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     ];
     for (uint256 i; i < callers.length; ++i) {
       vm.prank(callers[i]);
-      vm.expectRevert();
+      vm.expectRevert(
+        abi.encodeWithSelector(
+          IAccessControl.AccessControlUnauthorizedAccount.selector,
+          callers[i],
+          yieldManager
+        )
+      );
       sgho.setTargetRate(450, effectiveAt);
 
       vm.prank(callers[i]);
-      vm.expectRevert();
+      vm.expectRevert(
+        abi.encodeWithSelector(
+          IAccessControl.AccessControlUnauthorizedAccount.selector,
+          callers[i],
+          yieldManager
+        )
+      );
       sgho.setSupplyCap(SUPPLY_CAP + 1);
     }
   }

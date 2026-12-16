@@ -7,6 +7,17 @@ pragma solidity ^0.8.0;
  */
 interface IsGhoSteward {
   /**
+   * @notice Thrown when a funding comes before MINIMUM_FUNDING_DELAY has passed since the last one.
+   */
+  error DebounceNotRespected();
+
+  /**
+   * @notice Thrown when a funding requests more than the maximum funding amount.
+   * @param maxFundingAmount The maximum amount of GHO a single funding can send.
+   */
+  error FundingAmountExceeded(uint256 maxFundingAmount);
+
+  /**
    * @notice Schedules a target rate on sGho.
    * @dev Only callable by `RATE_MANAGER_ROLE`.
    * @param targetRate The new target rate, in basis points.
