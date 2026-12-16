@@ -1,0 +1,103 @@
+diffs/AaveV3Arbitrum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Arbitrum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_6c582b0dedfe0d 1-55
+diffs/AaveV3Arbitrum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e1fdcee6a4fb3b::t_6597bd0449289d 1-39
+diffs/AaveV3Arbitrum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_152809c78a6633 1-39
+diffs/AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_bc08d28cb2bb43 1-55
+diffs/AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sAVAX_Capo.md
+  s_e1fdcee6a4fb3b::t_05f871a0c85e94 1-32
+diffs/AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e1fdcee6a4fb3b::t_16b9483c47a369 1-32
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_cc6e9221cbb96d 1-68
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_cbETH_Capo.md
+  s_e1fdcee6a4fb3b::t_cb082f26a36c62 1-39
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e1fdcee6a4fb3b::t_496d5f20a38098 1-39
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_4aae0c70c91221 1-39
+diffs/AaveV3EthereumLido_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3EthereumLido_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_3f24aad4a24780 1-42
+diffs/AaveV3EthereumLido_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_tETH_Capo.md
+  s_e1fdcee6a4fb3b::t_9f665c82f4403d 1-32
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_7f73ac3d596c60 1-120
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_cbETH_Capo.md
+  s_e1fdcee6a4fb3b::t_77ce3986e296e8 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_osETH_Capo.md
+  s_e1fdcee6a4fb3b::t_29e7590c72ca99 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_rETH_Capo.md
+  s_e1fdcee6a4fb3b::t_174be466c982dd 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e1fdcee6a4fb3b::t_e1f39846710728 1-32
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_syrupUSDT_Capo.md
+  s_e1fdcee6a4fb3b::t_1adbd145e9040c 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e1fdcee6a4fb3b::t_bf584f62b92f33 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_d484cf2abd71e2 1-39
+diffs/AaveV3Gnosis_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Gnosis_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_c23793a56e358e 1-55
+diffs/AaveV3Gnosis_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sDAI_Capo.md
+  s_e1fdcee6a4fb3b::t_e4dd23aebc0736 1-39
+diffs/AaveV3Gnosis_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_5848198825ecfe 1-39
+diffs/AaveV3Linea_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Linea_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_a434bc61e5514a 1-55
+diffs/AaveV3Linea_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_ezETH_Capo.md
+  s_e1fdcee6a4fb3b::t_b478fea0679e6b 1-32
+diffs/AaveV3Linea_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_b046475572e9c2 1-39
+diffs/AaveV3Mantle_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Mantle_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_42e478548460d9 1-55
+diffs/AaveV3Mantle_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e1fdcee6a4fb3b::t_85ced465184363 1-32
+diffs/AaveV3Mantle_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_syrupUSDT_Capo.md
+  s_e1fdcee6a4fb3b::t_16c966dd352047 1-39
+diffs/AaveV3MegaEth_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3MegaEth_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_d464f67d3d4097 1-42
+diffs/AaveV3MegaEth_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_1fb59e13f3d932 1-39
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_6da2bbe3db32bf 1-68
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e1fdcee6a4fb3b::t_5b2ca3a8c5f7b4 1-39
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e1fdcee6a4fb3b::t_2b93132ae867c5 1-39
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_cdea7fd11e2423 1-39
+diffs/AaveV3Optimism_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Optimism_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_19901b9a4364bc 1-42
+diffs/AaveV3Optimism_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_7c5cab0a18af72 1-39
+diffs/AaveV3Plasma_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Plasma_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_46c32731a643c3 1-55
+diffs/AaveV3Plasma_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e1fdcee6a4fb3b::t_ed08227a1de913 1-32
+diffs/AaveV3Plasma_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_syrupUSDT_Capo.md
+  s_e1fdcee6a4fb3b::t_803807c24f471e 1-39
+diffs/AaveV3Polygon_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_before_AaveV3Polygon_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_after.md
+  s_e1fdcee6a4fb3b::t_260ca4a443c90c 1-42
+diffs/AaveV3Polygon_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e1fdcee6a4fb3b::t_b021d7342c0e77 1-39
+src/20261130_Multi_CAPOSnapshotRatioUpdateAcrossAaveV3/CAPOSnapshotRatioUpdateAcrossAaveV3.md
+  s_e1fdcee6a4fb3b::t_7ffd695563ce3d 1-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "26f16ecba3d3dbc25e987988fa8da57290e2dbfa",
+  "prompts": {},
+  "sessions": {
+    "s_e1fdcee6a4fb3b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2169d-275b-76f2-b76f-28630b35a8fd",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}

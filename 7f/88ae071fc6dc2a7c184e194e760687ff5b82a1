@@ -1,0 +1,25 @@
+src/20261209_Multi_WhitelistDeFiSaverFlashBorrowers/AaveV3Base_WhitelistDeFiSaverFlashBorrowers_20261209.t.sol
+  s_40078efb464ee6::t_8f26064ef8543c 63
+src/20261209_Multi_WhitelistDeFiSaverFlashBorrowers/AaveV3Avalanche_WhitelistDeFiSaverFlashBorrowers_20261209.t.sol
+  s_40078efb464ee6::t_8f26064ef8543c 63
+src/20261209_Multi_WhitelistDeFiSaverFlashBorrowers/AaveV3Linea_WhitelistDeFiSaverFlashBorrowers_20261209.t.sol
+  s_40078efb464ee6::t_8f26064ef8543c 63
+src/20261209_Multi_WhitelistDeFiSaverFlashBorrowers/AaveV3Plasma_WhitelistDeFiSaverFlashBorrowers_20261209.t.sol
+  s_40078efb464ee6::t_8f26064ef8543c 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7f88ae071fc6dc2a7c184e194e760687ff5b82a1",
+  "prompts": {},
+  "sessions": {
+    "s_40078efb464ee6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c74bcb88-7f82-435b-a953-41d67316886e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}

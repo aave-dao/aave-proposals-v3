@@ -1,0 +1,79 @@
+diffs/AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sAVAX_Capo.md
+  s_e8b2f0fde80764::t_50abb734d6ca45 1-32
+diffs/AaveV3Avalanche_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e8b2f0fde80764::t_a620d3d9749293 1-32
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_cbETH_Capo.md
+  s_e8b2f0fde80764::t_cda4405dd009cc 1-39
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e8b2f0fde80764::t_abe1c8b9105073 1-39
+diffs/AaveV3Base_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_95c382baf817be 1-39
+diffs/AaveV3EthereumLido_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_tETH_Capo.md
+  s_e8b2f0fde80764::t_a5696e13576f36 1-32
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_cbETH_Capo.md
+  s_e8b2f0fde80764::t_8cd5cc1cace066 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_osETH_Capo.md
+  s_e8b2f0fde80764::t_ec7062dcddee96 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_rETH_Capo.md
+  s_e8b2f0fde80764::t_e39e4f6001dbe2 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e8b2f0fde80764::t_bc7eab054a95a0 1-32
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_syrupUSDT_Capo.md
+  s_e1fdcee6a4fb3b::t_effc0c732c16bf 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e8b2f0fde80764::t_5dfa1b882e477c 1-39
+diffs/AaveV3Ethereum_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_a6a9af90069078 1-39
+diffs/AaveV3Gnosis_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sDAI_Capo.md
+  s_e8b2f0fde80764::t_ad996498c8aff9 1-39
+diffs/AaveV3Gnosis_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_d60536d0e677d7 1-39
+diffs/AaveV3Linea_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_ezETH_Capo.md
+  s_e8b2f0fde80764::t_763596499bb3c7 1-32
+diffs/AaveV3Linea_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_aab28ee62d347e 1-39
+diffs/AaveV3Mantle_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e8b2f0fde80764::t_85d7c4bc5a55e6 1-32
+diffs/AaveV3Mantle_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_syrupUSDT_Capo.md
+  s_e8b2f0fde80764::t_3c831c09cb2140 1-39
+diffs/AaveV3MegaEth_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_6f5cbc3ca68b1d 1-39
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e8b2f0fde80764::t_51e2aa89f245c1 1-39
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_weETH_Capo.md
+  s_e8b2f0fde80764::t_19261819016dec 1-39
+diffs/AaveV3Monad_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_601337c7b3be0c 1-39
+diffs/AaveV3Optimism_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_d83d1e7b3275f0 1-39
+diffs/AaveV3Plasma_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_sUSDe_Capo.md
+  s_e8b2f0fde80764::t_83c3a93b3bff24 1-32
+diffs/AaveV3Plasma_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_syrupUSDT_Capo.md
+  s_e8b2f0fde80764::t_ad19d36803baf2 1-39
+diffs/AaveV3Polygon_CAPOSnapshotRatioUpdateAcrossAaveV3_20261130_wstETH_Capo.md
+  s_e8b2f0fde80764::t_0678f64686dded 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "73b1343770e4d7b6b86af5444c9e367b255e0341",
+  "prompts": {},
+  "sessions": {
+    "s_e1fdcee6a4fb3b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2169d-275b-76f2-b76f-28630b35a8fd",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    },
+    "s_e8b2f0fde80764": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22c5d-3f4a-7640-a0b1-bccb62970ea9",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}

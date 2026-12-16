@@ -1,0 +1,20 @@
+src/20261118_AaveV3Ethereum_TempoADIPathActivation/AaveV3Ethereum_TempoADIPathActivation_20261118.t.sol
+  s_4d44556f6db725::t_12ad62e43ca6fd 1-379
+  s_4d44556f6db725::t_2b498f2176f207 380-386
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f6ee1801e2b4bab45b5742f1f3d2e13008e561a8",
+  "prompts": {},
+  "sessions": {
+    "s_4d44556f6db725": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52bc8458-1bee-40f4-8780-3839e566783a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AlbertoCentonze <11707683+AlbertoCentonze@users.noreply.github.com>"
+    }
+  }
+}

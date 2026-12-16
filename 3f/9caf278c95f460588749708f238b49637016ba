@@ -1,0 +1,19 @@
+src/20261209_Multi_WhitelistDeFiSaverFlashBorrowers/DeFiSaverFlashBorrowerBaseTest.sol
+  s_40078efb464ee6::t_1e2c266c0819c0 8,90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3f9caf278c95f460588749708f238b49637016ba",
+  "prompts": {},
+  "sessions": {
+    "s_40078efb464ee6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c74bcb88-7f82-435b-a953-41d67316886e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}

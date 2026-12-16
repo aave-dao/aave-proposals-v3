@@ -1,0 +1,25 @@
+src/20261209_Multi_WhitelistDeFiSaverFlashBorrowers/DeFiSaverFlashBorrowerBaseTest.sol
+  s_40078efb464ee6::t_a717ec0ad895c8 4-6,11,20-21,23
+  s_40078efb464ee6::t_62e5a17e8a4f17 22
+  s_40078efb464ee6::t_5826738d576e3e 24
+src/helpers/flash-borrowers/FlashBorrowerBaseTest.sol
+  s_40078efb464ee6::t_6c023dc6ca050a 51
+  s_40078efb464ee6::t_a717ec0ad895c8 1-50,52-114,116-133
+  s_40078efb464ee6::t_9529a3143a5408 115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "930a51c08bbf8cb02a9a55647b1a9747f249c658",
+  "prompts": {},
+  "sessions": {
+    "s_40078efb464ee6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c74bcb88-7f82-435b-a953-41d67316886e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}

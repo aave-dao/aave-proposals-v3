@@ -1,0 +1,21 @@
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.t.sol
+  s_0f7da2c9578643::t_61be180dd5f566 55
+src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/CertoraAaveSecurityPartnership.md
+  s_0f7da2c9578643::t_fe44f40ec462b6 10,44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4154f3c4221df87219f4d64ad2db51eca743d461",
+  "prompts": {},
+  "sessions": {
+    "s_0f7da2c9578643": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a480097f-853c-40b5-9814-b1ec4cced887",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+src/helpers/capo/utils/BlockUtils.sol
+  s_604a3953101064::t_13c95f8fe50219 73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7f07caeb7b46f5720f557de44f879b6b5282c12b",
+  "prompts": {},
+  "sessions": {
+    "s_604a3953101064": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230ac-1f03-7a42-bbf6-77cc2e930014",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}

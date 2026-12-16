@@ -1,0 +1,26 @@
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/MaintenanceRaiseVoteResultGasLimit.md
+  s_1f77627701245c::t_c7adfc4567b698 13,15,22-24
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/VoteResultDeliveryAvalanche.t.sol
+  s_1f77627701245c::t_c7adfc4567b698 110,116-118,122-124
+  s_1f77627701245c::t_fefd226b49164f 127
+  s_1f77627701245c::t_20abeac9a39d43 42,47,57
+  s_1f77627701245c::t_0705463e9358d0 128
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/VoteResultDeliveryPolygon.t.sol
+  s_1f77627701245c::t_20abeac9a39d43 32,37,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bfcc3300d2f6791efe3efca8e94b244ddb51fa06",
+  "prompts": {},
+  "sessions": {
+    "s_1f77627701245c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "81679710-39a5-4054-8f57-27679b5ad5b9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}

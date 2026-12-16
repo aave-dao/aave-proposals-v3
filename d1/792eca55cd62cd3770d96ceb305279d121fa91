@@ -1,0 +1,14 @@
+generator/features/assetListing.ts
+  h_5f4a69ef285bfa 44-45,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d1792eca55cd62cd3770d96ceb305279d121fa91",
+  "prompts": {},
+  "humans": {
+    "h_5f4a69ef285bfa": {
+      "author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}
