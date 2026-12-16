@@ -7,7 +7,7 @@ snapshot: "https://snapshot.org/#/s:aavedao.eth/proposal/0x52744b5b9d1f4a9cc9a95
 
 ## Simple Summary
 
-This proposal renews Certora as the Aave DAO's security partner for 12 months, from 9 November 2026 to 8 November 2027, for 2,100,000 GHO paid in aEthLidoGHO from the Aave Collector.
+This proposal would renew Certora as the Aave DAO's security partner for 12 months, from 9 November 2026 to 8 November 2027, for 2,100,000 GHO paid in aEthLidoGHO from the Aave Collector. The payload would grant Certora an allowance for the time served since 9 November 2026 and stream the remainder until 8 November 2027.
 
 ## Motivation
 
@@ -41,9 +41,8 @@ The full scope is in the ARFC and the Snapshot linked below.
 
 The payload performs the following actions on Ethereum:
 
-1. It computes the amount accrued since the start of the term, pro-rata to elapsed time: `accrued = 2,100,000 * (executionTime - termStart) / (termEnd - termStart)`.
-2. It increases Certora's aEthLidoGHO allowance on the Collector by `accrued`. Any existing allowance is kept on top.
-3. It creates an aEthLidoGHO stream of `2,100,000 - accrued` to Certora, starting at execution and ending at the term end, via `CollectorUtils.stream()`. `CollectorUtils` rounds the amount down to a multiple of the stream duration, so the stream is short by less than one aEthLidoGHO wei per second of duration.
+1. It increases Certora's aEthLidoGHO allowance on the Collector by the amount accrued since the term start, pro-rata to elapsed time: `accrued = 2,100,000 * (executionTime - termStart) / (termEnd - termStart)`. Any existing allowance is kept on top.
+2. It creates an aEthLidoGHO stream of `2,100,000 - accrued` to Certora, starting at execution and ending at the term end, via `CollectorUtils.stream()`. `CollectorUtils` rounds the amount down to a multiple of the stream duration, so the stream is short by less than one aEthLidoGHO wei per second of duration.
 
 ### Deviation from the Snapshot
 

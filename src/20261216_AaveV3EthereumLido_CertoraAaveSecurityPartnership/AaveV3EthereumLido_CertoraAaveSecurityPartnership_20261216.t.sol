@@ -52,6 +52,7 @@ contract AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216_Test is Prot
   }
 
   function test_paymentAtForkBlock() public {
+    assertEq(_expectedAccrued(), 215_833.266742770167427701e18);
     _assertPayment();
   }
 
