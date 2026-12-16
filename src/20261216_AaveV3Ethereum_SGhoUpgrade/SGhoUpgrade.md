@@ -7,7 +7,7 @@ snapshot: "https://snapshot.org/#/aavedao.eth/proposal/0xb1d38e7e1ba56f867badf45
 
 ## Simple Summary
 
-This proposal upgrades sGHO on Ethereum so that yield compounds every second and rate updates can be scheduled for a set time. It sets the target rate to 4.40% APR, about 4.50% APY with per-second compounding, and replaces the sGHO Steward with one that can also fund sGHO from the Collector.
+This proposal upgrades sGHO on Ethereum so that yield compounds every second and rate updates can be scheduled for a set time. It sets the target rate to 4.41% APR, about 4.51% APY with per-second compounding, and replaces the sGHO Steward with one that can also fund sGHO from the Collector.
 
 ## Motivation
 
@@ -33,7 +33,7 @@ This is the first of the proposals described in the ARFC. A second proposal will
 1. Grant `YIELD_MANAGER_ROLE` on sGHO to the Level 1 Executor and set the current target rate again, which records the yield index in the same block. The storage patch reverts otherwise.
 2. Upgrade sGHO to `sGhoInstanceStoragePatch` and call `initialize()`, which moves the vault to the new storage layout.
 3. Upgrade sGHO to `sGhoInstance`.
-4. Set the target rate to 4.40% APR (about 4.50% APY), effective at execution.
+4. Set the target rate to 4.41% APR (about 4.51% APY), effective at execution.
 5. Revoke `YIELD_MANAGER_ROLE` from the Level 1 Executor.
 
 The storage patch converts the supply cap from GHO base units to whole GHO. The cap stays at 400,000,000 GHO, but `supplyCap()` returns `400000000` instead of `400000000e18` after the upgrade.

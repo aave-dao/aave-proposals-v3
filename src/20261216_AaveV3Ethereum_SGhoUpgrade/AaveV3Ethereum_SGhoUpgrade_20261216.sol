@@ -33,7 +33,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216 is IProposalGenericExecutor {
   // https://etherscan.io/address/0xc15700631020eba02317964550365b95a9a28adb
   address public constant SGHO_PROXY_ADMIN = 0xc15700631020Eba02317964550365B95a9a28aDb;
 
-  uint16 public constant TARGET_RATE = 4_40;
+  uint16 public constant TARGET_RATE = 4_41;
 
   function execute() external {
     IAccessControl sghoAccessControl = IAccessControl(GhoEthereum.SGHO);

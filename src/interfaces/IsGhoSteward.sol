@@ -13,7 +13,7 @@ interface IsGhoSteward {
 
   /**
    * @notice Thrown when a funding requests more than the maximum funding amount.
-   * @param maxFundingAmount The maximum amount of GHO a single funding can send.
+   * @param maxFundingAmount The maximum amount of GHO a single funding can send, expressed in GHO base units (scaled by decimals).
    */
   error FundingAmountExceeded(uint256 maxFundingAmount);
 

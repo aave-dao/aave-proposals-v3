@@ -127,18 +127,18 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
   function test_newRateInForce() public {
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    assertEq(sgho.targetRate(), proposal.TARGET_RATE(), 'target rate');
+    assertEq(sgho.targetRate(), 441, 'target rate');
     assertEq(sgho.lastUpdate(), block.timestamp, 'rate start');
     (uint16 pendingRate, uint40 pendingAt) = sgho.pendingTargetRate();
     assertEq(pendingRate, 0, 'pending rate');
     assertEq(pendingAt, 0, 'pending effective time');
 
-    // A year later the index has grown by 440 bps compounded every second, so between 4.40% and 4.50%
+    // A year later the index has grown by at least 4.50%, and by less than 4.51%
     uint256 indexNow = vault.convertToAssets(RAY);
     vm.warp(block.timestamp + 365 days);
     uint256 indexLater = vault.convertToAssets(RAY);
-    assertGt(indexLater * 10_000, indexNow * 10_440, 'grew at most 4.40%');
-    assertLt(indexLater * 10_000, indexNow * 10_450, 'grew at least 4.50%');
+    assertGe(indexLater * 10_000, indexNow * 10_450, 'yield is below 4.50% APY');
+    assertLt(indexLater * 10_000, indexNow * 10_451, 'yield is at or above 4.51% APY');
   }
 
   function test_rolesAfterExecution() public {
