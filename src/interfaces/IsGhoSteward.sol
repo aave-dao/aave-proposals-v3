@@ -41,7 +41,7 @@ interface IsGhoSteward {
   /**
    * @notice Sends `ghoAmount` of GHO from the Collector to sGho.
    * @dev Only callable by `FUNDING_MANAGER_ROLE`.
-   * @param ghoAmount The amount of GHO to send.
+   * @param ghoAmount The amount of GHO to send, expressed in GHO base units (scaled by decimals).
    */
   function fundSGho(uint256 ghoAmount) external;
 
@@ -96,7 +96,7 @@ interface IsGhoSteward {
   function COLLECTOR() external view returns (address);
 
   /**
-   * @notice Returns the maximum amount of GHO a single funding can send.
+   * @notice Returns the maximum amount of GHO a single funding can send, expressed in GHO base units (scaled by decimals).
    */
   function getMaxFundingAmount() external view returns (uint256);
 }
