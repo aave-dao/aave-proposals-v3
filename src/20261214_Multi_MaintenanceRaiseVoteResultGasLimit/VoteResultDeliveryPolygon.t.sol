@@ -29,12 +29,12 @@ contract VoteResultDeliveryPolygonTest is VoteResultDeliveryTestBase {
 
   /// forge-config: default.hardfork = "osaka"
   function test_osaka_currentGasLimit_delivers() public {
-    _checkDelivers(false, CURRENT_GAS_LIMIT);
+    _checkDelivers({executePayload: false, expectedGasLimit: CURRENT_GAS_LIMIT});
   }
 
   /// forge-config: default.hardfork = "osaka"
   function test_osaka_newGasLimit_delivers() public {
-    _checkDelivers(true, NEW_GAS_LIMIT);
+    _checkDelivers({executePayload: true, expectedGasLimit: NEW_GAS_LIMIT});
   }
 
   /// forge-config: default.hardfork = "amsterdam"
@@ -44,7 +44,7 @@ contract VoteResultDeliveryPolygonTest is VoteResultDeliveryTestBase {
 
   /// forge-config: default.hardfork = "amsterdam"
   function test_amsterdam_newGasLimit_delivers() public {
-    _checkDelivers(true, NEW_GAS_LIMIT);
+    _checkDelivers({executePayload: true, expectedGasLimit: NEW_GAS_LIMIT});
   }
 
   /// forge-config: default.hardfork = "amsterdam"

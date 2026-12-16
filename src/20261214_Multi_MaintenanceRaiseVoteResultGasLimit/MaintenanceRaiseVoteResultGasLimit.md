@@ -10,16 +10,18 @@ This proposal raises the gas limit that the Avalanche and Polygon Voting Machine
 
 ## Motivation
 
-When voting ends on Avalanche or Polygon, the Voting Machine sends the result to Ethereum through a.DI. Each bridge adapter asks its bridge for the Voting Machine's gas limit as execution gas on Ethereum. The adapters add no base gas of their own (`BASE_GAS_LIMIT` is 0), so the Voting Machine's value is the entire budget.
+When voting ends on Avalanche or Polygon, the Voting Machine sends the result to Ethereum through a.DI. The CCIP, LayerZero and Hyperlane adapters ask their bridge for the Voting Machine's gas limit as execution gas on Ethereum (the Polygon native adapter takes no gas limit). These adapters add no base gas of their own (`BASE_GAS_LIMIT` is 0), so the Voting Machine's value is the entire budget.
 
-On Ethereum, the a.DI CrossChainController confirms the result once per bridge. When enough confirmations arrive, it delivers the result to the Voting Portal, which calls `queueProposal` on Governance. Under the current gas schedule, both steps fit in 250,000 gas. The Amsterdam upgrade (EIP-8037/8038) raises the cost of creating storage slots. Measured on an Ethereum mainnet fork with the Amsterdam rules:
+On Ethereum, the a.DI CrossChainController confirms the result once per bridge. When enough confirmations arrive, it delivers the result to the Voting Portal, which calls `queueProposal` on Governance. Under the current gas schedule, both steps fit in 250,000 gas. The Amsterdam upgrade (EIP-8037/8038) raises the cost of creating and accessing state. Measured on an Ethereum mainnet fork with the Amsterdam rules:
 
 | Step on Ethereum                                                | Gas needed (current) | Gas needed (Amsterdam) |
 | --------------------------------------------------------------- | -------------------- | ---------------------- |
 | First confirmation                                              | 72,888               | 252,122                |
 | Second confirmation, delivery to Voting Portal, `queueProposal` | 196,000              | 484,000                |
 
-At 250,000, both steps run out of gas after Amsterdam, and every vote result would need manual re-execution on the bridges. A limit of 600,000 covers the measured 484,000 with margin. It also stays above the 390,500 to 483,999 range, where the confirmation succeeds but the delivery fails, leaving the envelope to be delivered by hand.
+After Amsterdam, 250,000 gas is not enough for either step, so every vote result would have to be re-executed by hand on the bridges.
+
+The new limit of 600,000 covers the 484,000 needed, with margin. Limits between 390,500 and 483,999 must be avoided: there the last confirmation is recorded, but the delivery to the Voting Portal runs out of gas, and someone has to call `deliverEnvelope` by hand.
 
 ## Specification
 

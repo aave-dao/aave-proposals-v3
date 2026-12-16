@@ -39,12 +39,12 @@ contract VoteResultDeliveryAvalancheTest is VoteResultDeliveryTestBase {
 
   /// forge-config: default.hardfork = "osaka"
   function test_osaka_currentGasLimit_delivers() public {
-    _checkDelivers(false, CURRENT_GAS_LIMIT);
+    _checkDelivers({executePayload: false, expectedGasLimit: CURRENT_GAS_LIMIT});
   }
 
   /// forge-config: default.hardfork = "osaka"
   function test_osaka_newGasLimit_delivers() public {
-    _checkDelivers(true, NEW_GAS_LIMIT);
+    _checkDelivers({executePayload: true, expectedGasLimit: NEW_GAS_LIMIT});
   }
 
   /// forge-config: default.hardfork = "amsterdam"
@@ -54,7 +54,7 @@ contract VoteResultDeliveryAvalancheTest is VoteResultDeliveryTestBase {
 
   /// forge-config: default.hardfork = "amsterdam"
   function test_amsterdam_newGasLimit_delivers() public {
-    _checkDelivers(true, NEW_GAS_LIMIT);
+    _checkDelivers({executePayload: true, expectedGasLimit: NEW_GAS_LIMIT});
   }
 
   /// forge-config: default.hardfork = "amsterdam"
@@ -107,19 +107,25 @@ contract VoteResultDeliveryAvalancheTest is VoteResultDeliveryTestBase {
     vm.recordLogs();
     votingMachine.closeAndSendVote(PROPOSAL_ID);
     Vm.Log[] memory logs = vm.getRecordedLogs();
+    uint256 forwards;
     for (uint256 i = 0; i < logs.length; i++) {
       if (
         logs[i].emitter == GovernanceV3Avalanche.CROSS_CHAIN_CONTROLLER &&
         logs[i].topics[0] == FORWARDING_ATTEMPTED
       ) {
-        (, result.encodedTransaction, , , ) = abi.decode(
+        // topics[3] is the indexed adapterSuccessful flag
+        assertEq(logs[i].topics[3], bytes32(uint256(1)), 'forward to Ethereum failed');
+        (, bytes memory encodedTransaction, , , ) = abi.decode(
           logs[i].data,
           (bytes32, bytes, uint256, address, bytes)
         );
-        break;
+        if (forwards == 0) result.encodedTransaction = encodedTransaction;
+        assertEq(encodedTransaction, result.encodedTransaction);
+        forwards++;
       }
     }
-    require(result.encodedTransaction.length != 0, 'no forwarding attempt');
+    // the Avalanche CCC forwards over its optimal bandwidth (2 of 3 adapters), matching Ethereum's required confirmations
+    assertEq(forwards, _adapters().length);
     result.envelope = abi.decode(
       abi.decode(result.encodedTransaction, (Transaction)).encodedEnvelope,
       (Envelope)
