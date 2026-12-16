@@ -10,6 +10,8 @@ LlamaRisk proposes to replace every remaining Chainlink price feed on the Aave V
 
 On Aave V3 Sonic, which is frozen as well but keeps its price feeds, the proposal raises the reserve factor and interest rates in the same way to accelerate the repayment of $1.07M of debt, most of it USDC, whose suppliers can withdraw only as borrowers repay. The same proposal completes the freeze of the Aave V3 EtherFi instance on Ethereum, which holds $17.0k of supply and $2.7k of debt. Once the AIP has executed on a chain, 22 Chainlink feeds across the four markets are no longer read by Aave and will be retired.
 
+Analysis figures are as of 9 December 2026. Fixed prices and the current prices in the tables are the onchain values of 16 December 2026.
+
 ## Motivation
 
 A retired feed stops updating and may stop answering if the feed proxy is repointed away from the retired aggregator. The `AaveOracle` would then revert for the affected asset, and every action that needs a price would fail, including withdrawals by wallets with outstanding debt and all liquidations. Every reserve on the four markets is already frozen with caps of 1, so no new exposure can be added, but the remaining positions still depend on live prices.
@@ -18,17 +20,11 @@ The Metis, zkSync and Soneium markets no longer serve new activity. Once prices 
 
 ## Markets in Scope
 
-Source: LlamaRisk, December 9, 2026
-
 ### Aave V3 Scroll
 
 Scroll is the largest of the four markets, with $1.17M of supply and $178.6k of debt. WETH makes up most of the supply and USDC most of the debt, and 97% of the USDC debt is backed by WETH, weETH and wstETH collateral. The Aave Collector holds $52.4k, mostly weETH and USDC.
 
-Source: LlamaRisk, December 9, 2026
-
 The debt is concentrated in a few positions, and 69% of it sits with borrowers at a health factor between 1.25 and 2. The largest position holds $63.6k of USDC debt against WETH at a health factor of 1.97. The wallets below a health factor of 1 at market prices carry $5 of debt between them and are dust positions.
-
-Source: LlamaRisk, December 9, 2026
 
 Of the $238.1k of USDC supplied, $97.9k can be withdrawn today, while suppliers other than the Collector hold $223.9k. The rest returns only as borrowers repay, and USDC debt still open when the chain stops serving users leaves the same amount of supply behind. A borrower who repays recovers collateral worth well above the debt, so repayment is in each active borrower's interest, and the 20% base rate and a sunset notice on the Aave interface add to that incentive. Liquidation thresholds stay unchanged, since forcing liquidations in the last days before the sunset would depend on liquidators bringing USDC to Scroll and would add threshold changes to the time-critical payload.
 
@@ -38,11 +34,7 @@ Of the $238.1k of USDC supplied, $97.9k can be withdrawn today, while suppliers 
 
 Metis holds $234.4k of supply and $19.8k of debt. The supply is mostly stablecoins, and the Aave Collector holds $148.8k of it, 63% of the market. Most of the debt is m.USDC.
 
-Source: LlamaRisk, December 9, 2026
-
 A single wallet accounts for 60% of the market's debt at a health factor of 1.06, which places most of the debt between 1.0 and 1.1. With prices fixed, that position becomes liquidatable only through interest accrual, at prices that match the 16 December market.
-
-Source: LlamaRisk, December 9, 2026
 
 The market also has a price oracle sentinel, which reads the Chainlink L2 sequencer uptime feed before every liquidation of a position with a health factor between 0.95 and 1. Borrowing is already disabled by the freeze, so the sentinel only adds a dependency on that feed, and once the feed is retired it could block those liquidations.
 
@@ -52,11 +44,7 @@ The market also has a price oracle sentinel, which reads the Chainlink L2 sequen
 
 zkSync holds $416.5k of supply and $57.0k of debt. WETH, ZK and USDC make up most of the supply, while USDC and USDT make up most of the debt, almost all of it backed by WETH. weETH, sUSDe and wrsETH hold $235 together and still carry reserve factors of 45%, 20% and 10% with a base rate of 0%. USDC carries a deficit of $14.0k, bad debt that was written off and has not been covered, which reduces the USDC that suppliers can withdraw today to $48.2k.
 
-Source: LlamaRisk, December 9, 2026
-
 The largest position holds $13.6k at a health factor of 1.20, and the top five hold 50% of the debt.
-
-Source: LlamaRisk, December 9, 2026
 
 **Recommendation.** Every reserve moves to a fixed-price adapter, a reserve factor of 100%, a base rate of 20% and a slope 2 of 40%.
 
@@ -64,11 +52,7 @@ Source: LlamaRisk, December 9, 2026
 
 Soneium is the smallest market, with $63.4k of supply and $11.5k of debt, most of it USDC.e borrowed against WETH. Like Metis, the market has a price oracle sentinel on the L2 sequencer uptime feed.
 
-Source: LlamaRisk, December 9, 2026
-
 The 14 wallets with more than $100 of debt hold 72% of it, and the remaining borrowers carry dust balances.
-
-Source: LlamaRisk, December 9, 2026
 
 **Recommendation.** Every reserve moves to a fixed-price adapter, a reserve factor of 100%, a base rate of 20% and a slope 2 of 40%, and the price oracle sentinel is removed.
 
@@ -76,11 +60,7 @@ Source: LlamaRisk, December 9, 2026
 
 Sonic holds $3.51M of supply and $1.07M of debt, more than the four markets above combined. Every reserve is frozen with caps of 1, but its Chainlink feeds remain live, so its price sources stay unchanged. USDC carries $869.6k of debt and a deficit of $96.5k, bad debt that was written off and has not been covered, which leaves no USDC liquidity in the reserve. Its interest rate curve therefore reads a utilization of 100% and charges 21.5%, and every USDC supplier, the Collector included, can withdraw only as borrowers repay.
 
-Source: LlamaRisk, December 9, 2026
-
 The largest position holds $624.9k of debt at a health factor of 1.35, and wallets below a health factor of 1 carry $1.2k of debt between them, so a rate increase falls on solvent borrowers that can repay.
-
-Source: LlamaRisk, December 9, 2026
 
 **Recommendation.** Every borrowable reserve moves to a base rate of 20% and a slope 2 of 40%, and every reserve to a reserve factor of 100%. At the current utilization this raises the USDC borrow rate from 21.5% to about 66%, the wS rate from 5.6% to about 21% and the WETH rate from 5.3% to about 20%.
 
@@ -94,9 +74,7 @@ The EtherFi instance holds $17.0k of supply and $2.7k of debt, and its supply ha
 
 Stablecoins that stayed within 3% of their peg over the trailing six months are fixed at $1.00, and a depegged stablecoin would be fixed at its current price. All stablecoins on the four markets fall in the first case. Volatile assets (WETH, METIS and ZK) are fixed at the lower of their trailing six-month average in USD and their price on 16 December. Exchange-rate assets (wstETH, weETH, wrsETH and sUSDe) are fixed at their current exchange rate multiplied by the fixed price of the underlying.
 
-The six-month average gives a long-tail asset a value that a thin market cannot move on the day the price is set. After the sell-off of early December, however, ETH trades 31% below its six-month average of $2,087, and METIS and ZK 37% and 40% below theirs. A fixed price above the market lets a borrower withdraw collateral worth less than the position requires, and at the six-month average borrowers across the four markets could withdraw $76.0k of collateral beyond what market prices allow and leave $28.3k of debt uncovered. At the 16 December price, no position experiences a material change in health factor, withdrawal capacity or liquidation terms at execution.
-
-Source: LlamaRisk, December 9, 2026
+The six-month average gives a long-tail asset a value that a thin market cannot move on the day the price is set. After the sell-off of early December, however, ETH trades 31% below its six-month average of $2,087, and METIS and ZK 37% and 40% below theirs. A fixed price above the market lets a borrower withdraw collateral worth less than the position requires, and at the six-month average borrowers across the four markets could withdraw $76.0k of collateral beyond what market prices allow and leave $28.3k of debt uncovered. At the 16 December price, no position experiences a material change in health factor, withdrawal capacity or liquidation terms at execution. The prices stay fixed at that snapshot, so the market can be below them at execution, which lets borrowers withdraw more collateral than at market prices.
 
 ## Interest Rates and Reserve Factor
 
