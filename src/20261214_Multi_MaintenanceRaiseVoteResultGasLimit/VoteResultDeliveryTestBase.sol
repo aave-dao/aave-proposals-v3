@@ -239,7 +239,7 @@ abstract contract VoteResultDeliveryTestBase is Test {
   }
 
   function _checkFirstConfirmationOutOfGas() internal {
-    VoteResult memory result = _voteResult(false);
+    VoteResult memory result = _voteResult({executePayload: false});
     assertEq(result.gasLimit, CURRENT_GAS_LIMIT);
 
     assertFalse(_deliver(_adapters()[0], result.encodedTransaction, result.gasLimit));
@@ -252,7 +252,7 @@ abstract contract VoteResultDeliveryTestBase is Test {
   }
 
   function _checkConfirmsWithoutDelivery() internal {
-    VoteResult memory result = _voteResult(true);
+    VoteResult memory result = _voteResult({executePayload: true});
 
     bool[] memory oks = _deliverAll(result, GAP_GAS_LIMIT);
     for (uint256 i = 0; i < oks.length; i++) assertTrue(oks[i], 'adapter call failed');
