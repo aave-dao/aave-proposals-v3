@@ -1,7 +1,7 @@
 ---
 title: "Maintenance: Raise Vote Result Gas Limit on Avalanche and Polygon Voting Machines"
 author: "Aave Labs"
-discussions: "TODO"
+discussions: "https://governance.aave.com/t/TODO"
 ---
 
 ## Simple Summary
@@ -39,7 +39,7 @@ The Voting Machine reads the gas limit when it sends a result, so results sent b
 - Implementation: [AaveV3Polygon](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214.sol), [AaveV3Avalanche](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214.sol)
 - Tests: [AaveV3Polygon](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214.t.sol), [AaveV3Avalanche](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214.t.sol)
 - Snapshot: Direct-to-AIP
-- [Discussion](TODO)
+- [Discussion](https://governance.aave.com/t/TODO)
 
 ## Copyright
 

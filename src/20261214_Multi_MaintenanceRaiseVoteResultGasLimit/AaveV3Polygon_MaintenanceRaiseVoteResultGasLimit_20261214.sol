@@ -9,7 +9,7 @@ import {IVotingMachine} from 'src/interfaces/IVotingMachine.sol';
  * @title Maintenance: Raise Vote Result Gas Limit on Avalanche and Polygon Voting Machines
  * @author Aave Labs
  * - Snapshot: direct-to-aip
- * - Discussion: TODO
+ * - Discussion: https://governance.aave.com/t/TODO
  */
 contract AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214 is IProposalGenericExecutor {
   uint256 public constant NEW_GAS_LIMIT = 600_000;

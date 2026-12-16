@@ -8,7 +8,7 @@ export const config: ConfigFile = {
     shortName: 'MaintenanceRaiseVoteResultGasLimit',
     date: '20261214',
     author: 'Aave Labs',
-    discussion: 'TODO',
+    discussion: 'https://governance.aave.com/t/TODO',
     snapshot: 'direct-to-aip',
     votingNetwork: 'AVALANCHE',
   },
