@@ -11,13 +11,12 @@ import {VoteResultDeliveryTestBase, Envelope, Transaction} from './VoteResultDel
 import {AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214} from './AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214.sol';
 
 /**
- * @dev No Ethereum proposal votes on Polygon today: creates and activates one on the Eth->Pol portal,
- * builds the vote result envelope the Polygon VotingMachine would send, and replays it on Ethereum
- * under Osaka and Amsterdam with the Polygon VotingMachine's gas limit.
+ * @dev No live Polygon vote exists: replays a built vote result for a fresh Eth->Pol proposal.
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/VoteResultDeliveryPolygon.t.sol -vv
  */
 contract VoteResultDeliveryPolygonTest is VoteResultDeliveryTestBase {
   uint128 internal constant FOR_VOTES = 500_000 ether;
+  uint128 internal constant AGAINST_VOTES = 0;
   uint256 internal constant SYNTHETIC_NONCE = type(uint128).max;
 
   uint256 internal polygonFork;
@@ -90,7 +89,7 @@ contract VoteResultDeliveryPolygonTest is VoteResultDeliveryTestBase {
       destination: GovernanceV3Ethereum.VOTING_PORTAL_ETH_POL,
       originChainId: 137,
       destinationChainId: 1,
-      message: abi.encode(result.proposalId, FOR_VOTES, uint128(0))
+      message: abi.encode(result.proposalId, FOR_VOTES, AGAINST_VOTES)
     });
     result.encodedTransaction = abi.encode(
       Transaction({nonce: SYNTHETIC_NONCE, encodedEnvelope: abi.encode(result.envelope)})

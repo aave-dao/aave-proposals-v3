@@ -19,8 +19,7 @@ interface ICrossChainForwarder {
 }
 
 /**
- * @dev Closes the live Avalanche vote of Ethereum proposal 558, captures the a.DI transaction the
- * Avalanche CrossChainController bridges, and replays it on Ethereum under Osaka and Amsterdam.
+ * @dev Replays the real Avalanche vote result of proposal 558 on Ethereum.
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/VoteResultDeliveryAvalanche.t.sol -vv
  */
 contract VoteResultDeliveryAvalancheTest is VoteResultDeliveryTestBase {
@@ -113,8 +112,8 @@ contract VoteResultDeliveryAvalancheTest is VoteResultDeliveryTestBase {
         logs[i].emitter == GovernanceV3Avalanche.CROSS_CHAIN_CONTROLLER &&
         logs[i].topics[0] == FORWARDING_ATTEMPTED
       ) {
-        // topics[3] is the indexed adapterSuccessful flag
-        assertEq(logs[i].topics[3], bytes32(uint256(1)), 'forward to Ethereum failed');
+        bool adapterSuccessful = uint256(logs[i].topics[3]) == 1;
+        assertTrue(adapterSuccessful, 'forward to Ethereum failed');
         (, bytes memory encodedTransaction, , , ) = abi.decode(
           logs[i].data,
           (bytes32, bytes, uint256, address, bytes)
@@ -124,7 +123,6 @@ contract VoteResultDeliveryAvalancheTest is VoteResultDeliveryTestBase {
         forwards++;
       }
     }
-    // the Avalanche CCC forwards over its optimal bandwidth (2 of 3 adapters), matching Ethereum's required confirmations
     assertEq(forwards, _adapters().length);
     result.envelope = abi.decode(
       abi.decode(result.encodedTransaction, (Transaction)).encodedEnvelope,

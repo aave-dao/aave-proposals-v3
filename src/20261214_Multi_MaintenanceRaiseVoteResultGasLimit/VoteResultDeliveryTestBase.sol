@@ -91,20 +91,13 @@ interface IHyperLaneAdapter {
   function handle(uint32 origin, bytes32 sender, bytes calldata messageBody) external payable;
 }
 
-/**
- * @dev Replays a vote result on an Ethereum fork the way the bridges deliver it: each receiver
- * adapter is called from its bridge entry point (CCIP router, LayerZero endpoint, Hyperlane mailbox)
- * with the vote result gas limit as the call's gas cap.
- * forge-config hardfork annotations only apply to functions declared in the test contract itself,
- * so each chain's test contract declares the test functions and calls the checks below.
- */
+/// @dev forge-config hardfork annotations only apply to functions declared in the test contract itself
 abstract contract VoteResultDeliveryTestBase is Test {
   uint256 internal constant CURRENT_GAS_LIMIT = 250_000;
   uint256 internal constant NEW_GAS_LIMIT = 600_000;
   // under Amsterdam the last confirmation lands but the delivery runs out of gas (~404k-499k for proposal 558)
   uint256 internal constant GAP_GAS_LIMIT = 450_000;
 
-  // a.DI receiver adapters on Ethereum
   address internal constant ETH_CCIP_ADAPTER = 0xB7a6618df58626C3a122ABAFD6Ee63Af63f3Ef29;
   address internal constant ETH_LZ_ADAPTER = 0x8410d9BD353b420ebA8C48ff1B0518426C280FCC;
   address internal constant ETH_HL_ADAPTER = 0x01dcb90Cf13b82Cde4A0BAcC655585a83Af3cCC1;
@@ -122,20 +115,17 @@ abstract contract VoteResultDeliveryTestBase is Test {
     uint256 gasLimit;
   }
 
-  /// @dev produces the vote result as the origin chain would bridge it, with the payload executed or not
   function _voteResult(bool executePayload) internal virtual returns (VoteResult memory);
 
-  /// @dev origin chain id in a.DI notation and its trusted remote (the origin CrossChainController)
   function _originChainId() internal pure virtual returns (uint256);
 
   function _originCrossChainController() internal pure virtual returns (address);
 
-  /// @dev receiver adapters, in delivery order, one per required confirmation on Ethereum
   function _adapters() internal pure virtual returns (address[] memory);
 
   function _votingPortal() internal pure virtual returns (address);
 
-  /// @dev on the bridge the receive runs in its own transaction: earlier test reads must not warm what it touches
+  // the bridge delivers in its own tx, so earlier test reads must not warm what it touches
   function _coolEthereumSide(address adapter) internal {
     address powerStrategy = address(GOVERNANCE.getPowerStrategy());
     vm.cool(adapter);
@@ -263,7 +253,6 @@ abstract contract VoteResultDeliveryTestBase is Test {
       uint8(IGovernanceCore.State.Active)
     );
 
-    // anyone can finish the delivery with enough gas
     ETH_CCC.deliverEnvelope(result.envelope);
     assertEq(uint8(_envelopeState(result)), uint8(ICrossChainReceiver.EnvelopeState.Delivered));
     assertTrue(GOVERNANCE.getProposalState(result.proposalId) != IGovernanceCore.State.Active);
