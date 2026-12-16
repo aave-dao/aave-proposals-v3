@@ -34,7 +34,7 @@ Both agents are permissioned, with `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER` a
 
 The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The workflow configs name these ids. If another registration lands first, the payload reverts instead of wiring the module to the wrong agents.
 
-**3. Configure the range validation module.** `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE` is owned by `GovernanceV3Ethereum.EXECUTOR_LVL_1`. The payload calls `setAgent` for agent 7 (raise) and agent 8 (cut), `setBounds` for the Risk Council limits, and `setRateLimitConfig` once per listed reserve. `setAgent` checks that each agent points to this AgentHub, this module and the Ethereum Core Pool.
+**3. Configure the range validation module.** `LLAMARISK_CAPS_RANGE_VALIDATION_MODULE` is owned by `GovernanceV3Ethereum.EXECUTOR_LVL_1`. The payload calls `setAgent` for agent 7 (raise) and agent 8 (cut), `setBounds` for the Risk Council limits, `setRateLimitConfig` once per listed reserve, and `setOnboarding` for USAT. `setAgent` checks that each agent points to this AgentHub, this module and the Ethereum Core Pool.
 
 | Reserve | Buffer      | Buffer ceiling | Buffer floor | Cut band | Hard maximum            |
 | ------- | ----------- | -------------- | ------------ | -------- | ----------------------- |
@@ -54,8 +54,11 @@ The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The w
 | EURC    | 10% of debt | 13,900,979     | 556,040      | 10%      | borrow cap at execution |
 | USDG    | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution |
 | cirBTC  | 10% of debt | 312            | 13           | 10%      | borrow cap at execution |
+| USAT    | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution |
 
-Amounts are in tokens. These 16 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is $15M in tokens at Aave oracle prices of 10 December 2026 (Ethereum block 26,600,644), rounded down, as on Arbitrum, and the floor is a 25th of the ceiling. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+Amounts are in tokens. These 17 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is $15M in tokens at Aave oracle prices of 10 December 2026 (Ethereum block 26,600,644), rounded down, as on Arbitrum, and the floor is a 25th of the ceiling. USAT was listed after that block; its oracle is a fixed $1.00 feed, so its ceiling is 15,000,000. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+
+**USAT onboarding.** USAT is newly listed and has no debt yet, so the first cut would bring its 18,000,000 listing cap down to one buffer. The payload sets onboarding for USAT for 21 days from execution, as Arbitrum did for USDG. Cuts wait until onboarding ends, or until the cap rises above the listing cap. Raises work as usual. The Risk Council can end onboarding early.
 
 The other 51 reserves cannot be borrowed today: they are frozen, have borrowing disabled with no eMode allowing it, or have a borrow cap of 1. They are listed so that a reserve re-enabled later is already rate limited. Their hard maximum is their borrow cap today (1 for all but mUSD) until governance raises it with the re-enabling. AAVE, sUSDe and tETH have no borrow cap (0), and a `maxCap` of 0 retires the entry, so their hard maximum is set to 1, as Arbitrum did for AAVE. Same buffer share, cut band and buffer ceiling rule.
 
@@ -145,7 +148,7 @@ No reserve configuration is changed by this payload. The snapshot diff is empty 
 
 ### Expected caps after activation
 
-The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 10 December 2026 (Ethereum block 26,600,677), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too.
+The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 10 December 2026 (Ethereum block 26,600,677), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too. USAT is onboarding, so the first run leaves its cap alone.
 
 | Reserve | Borrow cap today | Debt today    | Expected cap after the first cut |
 | ------- | ---------------- | ------------- | -------------------------------- |
@@ -166,6 +169,7 @@ The cut keeper's route is added only after the raise route is live. Its first ru
 | mUSD    | 900,000          | 13,545        | ~613,500                         |
 | USDG    | 9,000,000        | 1,408,354     | ~2,008,000                       |
 | cirBTC  | 20               | 1             | ~14                              |
+| USAT    | 18,000,000       | 0             | 18,000,000 (onboarding, 21 days) |
 
 ## Deployed Contracts
 

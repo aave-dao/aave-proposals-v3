@@ -85,6 +85,13 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   uint64 public constant EURC_MAX_HEADROOM = 13_900_979;
   uint64 public constant USDG_MAX_HEADROOM = 15_000_000;
   uint64 public constant CIRBTC_MAX_HEADROOM = 312;
+  /// @dev USAT was listed after the pricing block (aave-dao/aave-proposals-v3#1275) and is not in the address
+  ///      book yet. $15M at $1.00, the fixed USAT/USD feed of the listing.
+  address public constant USAT = 0x07041776f5007ACa2A54844F50503a18A72A8b68;
+  uint64 public constant USAT_MAX_HEADROOM = 15_000_000;
+  /// @dev Cuts wait this long after activation while the cap stays at most the listing cap, as on Arbitrum for
+  ///      USDG. Without it the first cut would bring the listing cap down to one buffer above debt.
+  uint40 public constant USAT_ONBOARDING_PERIOD = 21 days;
 
   /// @dev Not borrowable today (frozen, borrowing disabled with no eMode allowing it, or a borrow cap of 1),
   ///      listed so that a reserve re-enabled later is already rate limited.
@@ -219,7 +226,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
     );
 
     // GHO is left out: its supply cap of 1 would block it (the module bounds a borrow cap by the supply cap, so a
-    // cut could bring the GHO cap down to debt), and its borrow cap is managed by the GHO Aave Steward. The other 67
+    // cut could bring the GHO cap down to debt), and its borrow cap is managed by the GHO Aave Steward. The other 68
     // Core reserves are listed below.
     // As on Arbitrum, the 39 frozen reserves with a supply cap of 1 are listed too, with a hard maximum of 1: the
     // module neither raises nor cuts a cap of 1.
@@ -240,6 +247,9 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
     _list(rvm, AaveV3EthereumAssets.EURC_UNDERLYING, EURC_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.USDG_UNDERLYING, USDG_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.cirBTC_UNDERLYING, CIRBTC_MAX_HEADROOM);
+    _list(rvm, USAT, USAT_MAX_HEADROOM);
+    // Onboarding records the live cap, so it follows the entry.
+    rvm.setOnboarding(USAT, IRvm.CapKind.BORROW, uint40(block.timestamp) + USAT_ONBOARDING_PERIOD);
 
     _setEntry(rvm, AaveV3EthereumAssets.AAVE_UNDERLYING, AAVE_MAX_CAP, AAVE_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.cbETH_UNDERLYING, CBETH_MAX_HEADROOM);

@@ -88,7 +88,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   uint256 internal cutAgentId;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26606443);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26643900);
     proposal = new AaveV3Ethereum_CapsRateLimiterActivation_20261209();
 
     uint256 startCount = HUB.getAgentCount();
@@ -259,7 +259,16 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertEq(key.cutBandBps, p.CUT_BAND_BPS(), string.concat(symbol, ' cut band'));
       assertEq(key.holdUntil, 0, string.concat(symbol, ' hold'));
       assertEq(key.lastIncreaseAt, 0, string.concat(symbol, ' lastIncreaseAt'));
-      assertEq(key.onboardingUntil, 0, string.concat(symbol, ' onboarding'));
+      if (entries[i].asset == p.USAT()) {
+        assertEq(
+          key.onboardingUntil,
+          block.timestamp + p.USAT_ONBOARDING_PERIOD(),
+          'USAT onboarding'
+        );
+        assertEq(key.listingCap, entries[i].maxCap, 'USAT listing cap');
+      } else {
+        assertEq(key.onboardingUntil, 0, string.concat(symbol, ' onboarding'));
+      }
     }
 
     // Every reserve but GHO is listed.
@@ -380,8 +389,33 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertGe(cap, _debtTokens(markets[i]), 'cap cut below debt');
     }
     assertTrue(_isDue(markets, AaveV3EthereumAssets.mUSD_UNDERLYING), 'mUSD not due');
+    assertFalse(_isDue(markets, proposal.USAT()), 'USAT cut while onboarding');
     (bool stillDue, ) = HUB.check(ids);
     assertFalse(stillDue, 'cut still due after the run');
+  }
+
+  /// @dev USAT has no debt yet, so without onboarding the first cut would take its listing cap down to one buffer.
+  ///      Onboarding holds the cap for 21 days, then a cut is due.
+  function test_usatOnboarding() public {
+    address usat = proposal.USAT();
+    uint256 listingCap = _borrowCap(usat);
+    assertGt(listingCap, 0, 'USAT not listed at the fork block');
+
+    executePayload(vm, address(proposal));
+
+    uint256[] memory ids = new uint256[](1);
+    ids[0] = cutAgentId;
+    (, IAgentHub.ActionData[] memory actions) = HUB.check(ids);
+    assertFalse(_isDue(actions[0].markets, usat), 'USAT cut while onboarding');
+
+    vm.warp(block.timestamp + proposal.USAT_ONBOARDING_PERIOD() - 1);
+    (, actions) = HUB.check(ids);
+    assertFalse(_isDue(actions[0].markets, usat), 'USAT cut before onboarding ends');
+
+    vm.warp(block.timestamp + 1);
+    (, actions) = HUB.check(ids);
+    assertTrue(_isDue(actions[0].markets, usat), 'USAT not due after onboarding');
+    assertEq(_borrowCap(usat), listingCap, 'USAT cap moved');
   }
 
   /// @dev After a cut and a borrow, a raise one token above debt plus one buffer is refused and a raise to exactly
@@ -458,7 +492,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   /// @dev Every Core reserve but GHO, in getReservesList order: borrowable today first, then the rest.
   function _entries() internal view returns (Entry[] memory entries) {
     AaveV3Ethereum_CapsRateLimiterActivation_20261209 p = proposal;
-    entries = new Entry[](67);
+    entries = new Entry[](68);
     entries[0] = Entry(AaveV3EthereumAssets.WETH_UNDERLYING, 0, p.WETH_MAX_HEADROOM());
     entries[1] = Entry(AaveV3EthereumAssets.wstETH_UNDERLYING, 0, p.WSTETH_MAX_HEADROOM());
     entries[2] = Entry(AaveV3EthereumAssets.WBTC_UNDERLYING, 0, p.WBTC_MAX_HEADROOM());
@@ -475,129 +509,130 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     entries[13] = Entry(AaveV3EthereumAssets.EURC_UNDERLYING, 0, p.EURC_MAX_HEADROOM());
     entries[14] = Entry(AaveV3EthereumAssets.USDG_UNDERLYING, 0, p.USDG_MAX_HEADROOM());
     entries[15] = Entry(AaveV3EthereumAssets.cirBTC_UNDERLYING, 0, p.CIRBTC_MAX_HEADROOM());
-    entries[16] = Entry(
+    entries[16] = Entry(p.USAT(), 0, p.USAT_MAX_HEADROOM());
+    entries[17] = Entry(
       AaveV3EthereumAssets.AAVE_UNDERLYING,
       p.AAVE_MAX_CAP(),
       p.AAVE_MAX_HEADROOM()
     );
-    entries[17] = Entry(AaveV3EthereumAssets.cbETH_UNDERLYING, 0, p.CBETH_MAX_HEADROOM());
-    entries[18] = Entry(AaveV3EthereumAssets.rETH_UNDERLYING, 0, p.RETH_MAX_HEADROOM());
-    entries[19] = Entry(AaveV3EthereumAssets.LUSD_UNDERLYING, 0, p.LUSD_MAX_HEADROOM());
-    entries[20] = Entry(AaveV3EthereumAssets.CRV_UNDERLYING, 0, p.CRV_MAX_HEADROOM());
-    entries[21] = Entry(AaveV3EthereumAssets.MKR_UNDERLYING, 0, p.MKR_MAX_HEADROOM());
-    entries[22] = Entry(AaveV3EthereumAssets.SNX_UNDERLYING, 0, p.SNX_MAX_HEADROOM());
-    entries[23] = Entry(AaveV3EthereumAssets.BAL_UNDERLYING, 0, p.BAL_MAX_HEADROOM());
-    entries[24] = Entry(AaveV3EthereumAssets.UNI_UNDERLYING, 0, p.UNI_MAX_HEADROOM());
-    entries[25] = Entry(AaveV3EthereumAssets.LDO_UNDERLYING, 0, p.LDO_MAX_HEADROOM());
-    entries[26] = Entry(AaveV3EthereumAssets.ENS_UNDERLYING, 0, p.ENS_MAX_HEADROOM());
-    entries[27] = Entry(AaveV3EthereumAssets.ONE_INCH_UNDERLYING, 0, p.ONE_INCH_MAX_HEADROOM());
-    entries[28] = Entry(AaveV3EthereumAssets.FRAX_UNDERLYING, 0, p.FRAX_MAX_HEADROOM());
-    entries[29] = Entry(AaveV3EthereumAssets.RPL_UNDERLYING, 0, p.RPL_MAX_HEADROOM());
-    entries[30] = Entry(AaveV3EthereumAssets.sDAI_UNDERLYING, 0, p.SDAI_MAX_HEADROOM());
-    entries[31] = Entry(AaveV3EthereumAssets.STG_UNDERLYING, 0, p.STG_MAX_HEADROOM());
-    entries[32] = Entry(AaveV3EthereumAssets.KNC_UNDERLYING, 0, p.KNC_MAX_HEADROOM());
-    entries[33] = Entry(AaveV3EthereumAssets.FXS_UNDERLYING, 0, p.FXS_MAX_HEADROOM());
-    entries[34] = Entry(AaveV3EthereumAssets.crvUSD_UNDERLYING, 0, p.CRVUSD_MAX_HEADROOM());
-    entries[35] = Entry(AaveV3EthereumAssets.weETH_UNDERLYING, 0, p.WEETH_MAX_HEADROOM());
-    entries[36] = Entry(AaveV3EthereumAssets.osETH_UNDERLYING, 0, p.OSETH_MAX_HEADROOM());
-    entries[37] = Entry(AaveV3EthereumAssets.ETHx_UNDERLYING, 0, p.ETHX_MAX_HEADROOM());
-    entries[38] = Entry(
+    entries[18] = Entry(AaveV3EthereumAssets.cbETH_UNDERLYING, 0, p.CBETH_MAX_HEADROOM());
+    entries[19] = Entry(AaveV3EthereumAssets.rETH_UNDERLYING, 0, p.RETH_MAX_HEADROOM());
+    entries[20] = Entry(AaveV3EthereumAssets.LUSD_UNDERLYING, 0, p.LUSD_MAX_HEADROOM());
+    entries[21] = Entry(AaveV3EthereumAssets.CRV_UNDERLYING, 0, p.CRV_MAX_HEADROOM());
+    entries[22] = Entry(AaveV3EthereumAssets.MKR_UNDERLYING, 0, p.MKR_MAX_HEADROOM());
+    entries[23] = Entry(AaveV3EthereumAssets.SNX_UNDERLYING, 0, p.SNX_MAX_HEADROOM());
+    entries[24] = Entry(AaveV3EthereumAssets.BAL_UNDERLYING, 0, p.BAL_MAX_HEADROOM());
+    entries[25] = Entry(AaveV3EthereumAssets.UNI_UNDERLYING, 0, p.UNI_MAX_HEADROOM());
+    entries[26] = Entry(AaveV3EthereumAssets.LDO_UNDERLYING, 0, p.LDO_MAX_HEADROOM());
+    entries[27] = Entry(AaveV3EthereumAssets.ENS_UNDERLYING, 0, p.ENS_MAX_HEADROOM());
+    entries[28] = Entry(AaveV3EthereumAssets.ONE_INCH_UNDERLYING, 0, p.ONE_INCH_MAX_HEADROOM());
+    entries[29] = Entry(AaveV3EthereumAssets.FRAX_UNDERLYING, 0, p.FRAX_MAX_HEADROOM());
+    entries[30] = Entry(AaveV3EthereumAssets.RPL_UNDERLYING, 0, p.RPL_MAX_HEADROOM());
+    entries[31] = Entry(AaveV3EthereumAssets.sDAI_UNDERLYING, 0, p.SDAI_MAX_HEADROOM());
+    entries[32] = Entry(AaveV3EthereumAssets.STG_UNDERLYING, 0, p.STG_MAX_HEADROOM());
+    entries[33] = Entry(AaveV3EthereumAssets.KNC_UNDERLYING, 0, p.KNC_MAX_HEADROOM());
+    entries[34] = Entry(AaveV3EthereumAssets.FXS_UNDERLYING, 0, p.FXS_MAX_HEADROOM());
+    entries[35] = Entry(AaveV3EthereumAssets.crvUSD_UNDERLYING, 0, p.CRVUSD_MAX_HEADROOM());
+    entries[36] = Entry(AaveV3EthereumAssets.weETH_UNDERLYING, 0, p.WEETH_MAX_HEADROOM());
+    entries[37] = Entry(AaveV3EthereumAssets.osETH_UNDERLYING, 0, p.OSETH_MAX_HEADROOM());
+    entries[38] = Entry(AaveV3EthereumAssets.ETHx_UNDERLYING, 0, p.ETHX_MAX_HEADROOM());
+    entries[39] = Entry(
       AaveV3EthereumAssets.sUSDe_UNDERLYING,
       p.SUSDE_MAX_CAP(),
       p.SUSDE_MAX_HEADROOM()
     );
-    entries[39] = Entry(AaveV3EthereumAssets.tBTC_UNDERLYING, 0, p.TBTC_MAX_HEADROOM());
-    entries[40] = Entry(AaveV3EthereumAssets.rsETH_UNDERLYING, 0, p.RSETH_MAX_HEADROOM());
-    entries[41] = Entry(AaveV3EthereumAssets.LBTC_UNDERLYING, 0, p.LBTC_MAX_HEADROOM());
-    entries[42] = Entry(AaveV3EthereumAssets.eBTC_UNDERLYING, 0, p.EBTC_MAX_HEADROOM());
-    entries[43] = Entry(
+    entries[40] = Entry(AaveV3EthereumAssets.tBTC_UNDERLYING, 0, p.TBTC_MAX_HEADROOM());
+    entries[41] = Entry(AaveV3EthereumAssets.rsETH_UNDERLYING, 0, p.RSETH_MAX_HEADROOM());
+    entries[42] = Entry(AaveV3EthereumAssets.LBTC_UNDERLYING, 0, p.LBTC_MAX_HEADROOM());
+    entries[43] = Entry(AaveV3EthereumAssets.eBTC_UNDERLYING, 0, p.EBTC_MAX_HEADROOM());
+    entries[44] = Entry(
       AaveV3EthereumAssets.PT_eUSDE_29MAY2025_UNDERLYING,
       0,
       p.PT_EUSDE_29MAY2025_MAX_HEADROOM()
     );
-    entries[44] = Entry(
+    entries[45] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_31JUL2025_UNDERLYING,
       0,
       p.PT_SUSDE_31JUL2025_MAX_HEADROOM()
     );
-    entries[45] = Entry(
+    entries[46] = Entry(
       AaveV3EthereumAssets.PT_USDe_31JUL2025_UNDERLYING,
       0,
       p.PT_USDE_31JUL2025_MAX_HEADROOM()
     );
-    entries[46] = Entry(
+    entries[47] = Entry(
       AaveV3EthereumAssets.PT_eUSDE_14AUG2025_UNDERLYING,
       0,
       p.PT_EUSDE_14AUG2025_MAX_HEADROOM()
     );
-    entries[47] = Entry(AaveV3EthereumAssets.eUSDe_UNDERLYING, 0, p.EUSDE_MAX_HEADROOM());
-    entries[48] = Entry(AaveV3EthereumAssets.FBTC_UNDERLYING, 0, p.FBTC_MAX_HEADROOM());
-    entries[49] = Entry(
+    entries[48] = Entry(AaveV3EthereumAssets.eUSDe_UNDERLYING, 0, p.EUSDE_MAX_HEADROOM());
+    entries[49] = Entry(AaveV3EthereumAssets.FBTC_UNDERLYING, 0, p.FBTC_MAX_HEADROOM());
+    entries[50] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_25SEP2025_UNDERLYING,
       0,
       p.PT_SUSDE_25SEP2025_MAX_HEADROOM()
     );
-    entries[50] = Entry(
+    entries[51] = Entry(
       AaveV3EthereumAssets.PT_USDe_25SEP2025_UNDERLYING,
       0,
       p.PT_USDE_25SEP2025_MAX_HEADROOM()
     );
-    entries[51] = Entry(
+    entries[52] = Entry(
       AaveV3EthereumAssets.tETH_UNDERLYING,
       p.TETH_MAX_CAP(),
       p.TETH_MAX_HEADROOM()
     );
-    entries[52] = Entry(AaveV3EthereumAssets.ezETH_UNDERLYING, 0, p.EZETH_MAX_HEADROOM());
-    entries[53] = Entry(AaveV3EthereumAssets.XAUt_UNDERLYING, 0, p.XAUT_MAX_HEADROOM());
-    entries[54] = Entry(
+    entries[53] = Entry(AaveV3EthereumAssets.ezETH_UNDERLYING, 0, p.EZETH_MAX_HEADROOM());
+    entries[54] = Entry(AaveV3EthereumAssets.XAUt_UNDERLYING, 0, p.XAUT_MAX_HEADROOM());
+    entries[55] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_27NOV2025_UNDERLYING,
       0,
       p.PT_SUSDE_27NOV2025_MAX_HEADROOM()
     );
-    entries[55] = Entry(
+    entries[56] = Entry(
       AaveV3EthereumAssets.PT_USDe_27NOV2025_UNDERLYING,
       0,
       p.PT_USDE_27NOV2025_MAX_HEADROOM()
     );
-    entries[56] = Entry(
+    entries[57] = Entry(
       AaveV3EthereumAssets.PT_USDe_5FEB2026_UNDERLYING,
       0,
       p.PT_USDE_5FEB2026_MAX_HEADROOM()
     );
-    entries[57] = Entry(
+    entries[58] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_5FEB2026_UNDERLYING,
       0,
       p.PT_SUSDE_5FEB2026_MAX_HEADROOM()
     );
-    entries[58] = Entry(AaveV3EthereumAssets.mUSD_UNDERLYING, 0, p.MUSD_MAX_HEADROOM());
-    entries[59] = Entry(AaveV3EthereumAssets.syrupUSDT_UNDERLYING, 0, p.SYRUPUSDT_MAX_HEADROOM());
-    entries[60] = Entry(
+    entries[59] = Entry(AaveV3EthereumAssets.mUSD_UNDERLYING, 0, p.MUSD_MAX_HEADROOM());
+    entries[60] = Entry(AaveV3EthereumAssets.syrupUSDT_UNDERLYING, 0, p.SYRUPUSDT_MAX_HEADROOM());
+    entries[61] = Entry(
       AaveV3EthereumAssets.PT_USDe_7MAY2026_UNDERLYING,
       0,
       p.PT_USDE_7MAY2026_MAX_HEADROOM()
     );
-    entries[61] = Entry(
+    entries[62] = Entry(
       AaveV3EthereumAssets.PT_sUSDE_7MAY2026_UNDERLYING,
       0,
       p.PT_SUSDE_7MAY2026_MAX_HEADROOM()
     );
-    entries[62] = Entry(
+    entries[63] = Entry(
       AaveV3EthereumAssets.PT_srUSDe_2APR2026_UNDERLYING,
       0,
       p.PT_SRUSDE_2APR2026_MAX_HEADROOM()
     );
-    entries[63] = Entry(AaveV3EthereumAssets.BTCb_UNDERLYING, 0, p.BTCB_MAX_HEADROOM());
-    entries[64] = Entry(
+    entries[64] = Entry(AaveV3EthereumAssets.BTCb_UNDERLYING, 0, p.BTCB_MAX_HEADROOM());
+    entries[65] = Entry(
       AaveV3EthereumAssets.PT_srUSDe_25JUN2026_UNDERLYING,
       0,
       p.PT_SRUSDE_25JUN2026_MAX_HEADROOM()
     );
-    entries[65] = Entry(
+    entries[66] = Entry(
       AaveV3EthereumAssets.PT_USDG_28MAY2026_UNDERLYING,
       0,
       p.PT_USDG_28MAY2026_MAX_HEADROOM()
     );
-    entries[66] = Entry(
+    entries[67] = Entry(
       AaveV3EthereumAssets.PT_srUSDe_22OCT2026_UNDERLYING,
       0,
       p.PT_SRUSDE_22OCT2026_MAX_HEADROOM()
