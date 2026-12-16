@@ -139,7 +139,7 @@ Active BTC reserves have $67.7M of debt. They earn $128.6k a year today. On the 
 | V3 Polygon       | WBTC   | 0.5%         | 1%               | 4%             | 4%                 | 80%              | 60%                  | 300%           | 45%                |
 | V3 Optimism      | WBTC   | 0.5%         | 1%               | 4%             | 4%                 | 80%              | 60%                  | 300%           | 45%                |
 
-The forum post also lists V4 Arc Core cirBTC (base 0.25% to 1%, Slope1 4%, uOptimal 80% to 60%, Slope2 60% to 45%). This AIP does not include it, because Aave Governance V3 has no payloads controller on Arc. That update needs a separate execution path.
+The forum post also lists V4 Arc Core cirBTC (base 0.25% to 1%, Slope1 4%, uOptimal 80% to 60%, Slope2 60% to 45%). This AIP does not include it.
 
 ### Deprecated reserves
 
