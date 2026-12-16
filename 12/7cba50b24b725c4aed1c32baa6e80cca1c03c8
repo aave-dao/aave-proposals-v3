@@ -1,0 +1,19 @@
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/VoteResultDeliveryTestBase.sol
+  s_1f77627701245c::t_c67813584380fe 242,255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "127cba50b24b725c4aed1c32baa6e80cca1c03c8",
+  "prompts": {},
+  "sessions": {
+    "s_1f77627701245c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "81679710-39a5-4054-8f57-27679b5ad5b9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
