@@ -13,7 +13,6 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  * - Discussion: https://governance.aave.com/t/direct-to-aip-wind-down-of-deprecated-aave-v3-markets/26742
  */
 contract AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3PayloadZkSync {
-  // TODO: fixed-price adapters at their predicted addresses from aave-price-feeds, not deployed yet.
   // Prices follow the forum Specification as revised on 16 December.
   // https://era.zksync.network/address/0xf152c14E2bd2eB5Af8E9a416A79da6A2DBBe82Aa
   address public constant USDC_FIXED_PRICE_ADAPTER = 0xf152c14E2bd2eB5Af8E9a416A79da6A2DBBe82Aa;

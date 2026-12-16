@@ -14,11 +14,14 @@ import {AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3S
  * @dev Test for AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216.t.sol -vv
  */
-contract AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDownTestBase {
+contract AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
+  ProtocolV3TestBase,
+  WindDownTestBase
+{
   AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('scroll'), 36793343);
+    vm.createSelectFork(vm.rpcUrl('scroll'), 36796334);
     proposal = new AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216();
   }
 

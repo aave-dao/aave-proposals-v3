@@ -100,7 +100,7 @@ export const config: ConfigFile = {
           {asset: 'weETH', priceFeed: '0x0000000000000000000000000000000000000004'},
         ],
       },
-      cache: {blockNumber: 36793343},
+      cache: {blockNumber: 36796334},
     },
     AaveV3Metis: {
       configs: {
@@ -192,7 +192,7 @@ export const config: ConfigFile = {
         ],
         OTHERS: {},
       },
-      cache: {blockNumber: 23530783},
+      cache: {blockNumber: 23531093},
     },
     AaveV3ZkSync: {
       configs: {
@@ -331,7 +331,7 @@ export const config: ConfigFile = {
           {asset: 'wrsETH', priceFeed: '0x0000000000000000000000000000000000000011'},
         ],
       },
-      cache: {blockNumber: 73380906},
+      cache: {blockNumber: 73381664},
     },
     AaveV3Soneium: {
       configs: {
@@ -391,7 +391,7 @@ export const config: ConfigFile = {
         ],
         OTHERS: {},
       },
-      cache: {blockNumber: 32139103},
+      cache: {blockNumber: 32142093},
     },
     AaveV3Sonic: {
       configs: {

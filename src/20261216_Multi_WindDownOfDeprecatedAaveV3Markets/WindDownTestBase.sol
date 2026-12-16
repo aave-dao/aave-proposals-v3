@@ -4,11 +4,11 @@ pragma solidity ^0.8.0;
 import {IAaveOracle, IPool, IPoolAddressesProvider, IPoolDataProvider} from 'aave-address-book/AaveV3.sol';
 import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interfaces/IDefaultInterestRateStrategyV2.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
-import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {Test} from 'forge-std/Test.sol';
 
 /// Pre-state, execution and post-state checks for the wind-down of the deprecated Aave V3 markets.
 /// Expected values come from the Specification of https://governance.aave.com/t/26742 (revised 16 December 2026).
-abstract contract WindDownTestBase is ProtocolV3TestBase {
+abstract contract WindDownTestBase is Test {
   struct Reserve {
     address asset;
     // reserve factor before execution, in bps
@@ -97,7 +97,7 @@ abstract contract WindDownTestBase is ProtocolV3TestBase {
       }
 
       if (r.sourceAfter != address(0)) {
-        _validateAssetSourceOnOracle(addressesProvider, r.asset, r.sourceAfter);
+        assertEq(a.source, r.sourceAfter, 'price source after');
         assertEq(
           IAaveOracle(addressesProvider.getPriceOracle()).getAssetPrice(r.asset),
           r.fixedPrice,

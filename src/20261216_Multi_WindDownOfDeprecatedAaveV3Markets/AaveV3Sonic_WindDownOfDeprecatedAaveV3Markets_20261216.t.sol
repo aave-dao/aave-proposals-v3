@@ -14,7 +14,10 @@ import {AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216} from './AaveV3So
  * @dev Test for AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216.t.sol -vv
  */
-contract AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216_Test is WindDownTestBase {
+contract AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
+  ProtocolV3TestBase,
+  WindDownTestBase
+{
   AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216 internal proposal;
 
   function setUp() public {

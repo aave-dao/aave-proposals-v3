@@ -13,7 +13,6 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  * - Discussion: https://governance.aave.com/t/direct-to-aip-wind-down-of-deprecated-aave-v3-markets/26742
  */
 contract AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3PayloadSoneium {
-  // TODO: fixed-price adapters at their predicted addresses from aave-price-feeds, not deployed yet.
   // Prices follow the forum Specification as revised on 16 December.
   // https://soneium.blockscout.com/address/0x9385493066Dc3E2185cFf07F87ebBa56Bcc537bA
   address public constant WETH_FIXED_PRICE_ADAPTER = 0x9385493066Dc3E2185cFf07F87ebBa56Bcc537bA;

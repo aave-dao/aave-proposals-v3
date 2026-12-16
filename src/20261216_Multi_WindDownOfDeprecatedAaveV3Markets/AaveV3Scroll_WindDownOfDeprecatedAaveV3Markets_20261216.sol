@@ -13,7 +13,6 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  * - Discussion: https://governance.aave.com/t/direct-to-aip-wind-down-of-deprecated-aave-v3-markets/26742
  */
 contract AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3PayloadScroll {
-  // TODO: fixed-price adapters at their predicted addresses from aave-price-feeds, not deployed yet.
   // Prices follow the forum Specification as revised on 16 December.
   // https://scrollscan.com/address/0x329EbA295307905c8C71a5850828904a83a9ED3A
   address public constant WETH_FIXED_PRICE_ADAPTER = 0x329EbA295307905c8C71a5850828904a83a9ED3A;

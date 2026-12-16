@@ -13,7 +13,6 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  * - Discussion: https://governance.aave.com/t/direct-to-aip-wind-down-of-deprecated-aave-v3-markets/26742
  */
 contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3PayloadMetis {
-  // TODO: fixed-price adapters at their predicted addresses from aave-price-feeds, not deployed yet.
   // Prices follow the forum Specification as revised on 16 December.
   // https://andromeda-explorer.metis.io/address/0x674D14b87f2302F12f98D02673136285E46733d0
   address public constant MDAI_FIXED_PRICE_ADAPTER = 0x674D14b87f2302F12f98D02673136285E46733d0;
