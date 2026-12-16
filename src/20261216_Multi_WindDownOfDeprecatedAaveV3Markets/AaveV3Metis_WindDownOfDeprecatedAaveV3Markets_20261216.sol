@@ -59,7 +59,7 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3Payload
     returns (IAaveV3ConfigEngine.RateStrategyUpdate[] memory)
   {
     IAaveV3ConfigEngine.RateStrategyUpdate[]
-      memory rateStrategies = new IAaveV3ConfigEngine.RateStrategyUpdate[](5);
+      memory rateStrategies = new IAaveV3ConfigEngine.RateStrategyUpdate[](4);
     rateStrategies[0] = IAaveV3ConfigEngine.RateStrategyUpdate({
       asset: AaveV3MetisAssets.mDAI_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
@@ -70,15 +70,6 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3Payload
       })
     });
     rateStrategies[1] = IAaveV3ConfigEngine.RateStrategyUpdate({
-      asset: AaveV3MetisAssets.Metis_UNDERLYING,
-      params: IAaveV3ConfigEngine.InterestRateInputData({
-        optimalUsageRatio: EngineFlags.KEEP_CURRENT,
-        baseVariableBorrowRate: 20_00,
-        variableRateSlope1: EngineFlags.KEEP_CURRENT,
-        variableRateSlope2: 40_00
-      })
-    });
-    rateStrategies[2] = IAaveV3ConfigEngine.RateStrategyUpdate({
       asset: AaveV3MetisAssets.mUSDC_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: EngineFlags.KEEP_CURRENT,
@@ -87,7 +78,7 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3Payload
         variableRateSlope2: 40_00
       })
     });
-    rateStrategies[3] = IAaveV3ConfigEngine.RateStrategyUpdate({
+    rateStrategies[2] = IAaveV3ConfigEngine.RateStrategyUpdate({
       asset: AaveV3MetisAssets.mUSDT_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: EngineFlags.KEEP_CURRENT,
@@ -96,7 +87,7 @@ contract AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3Payload
         variableRateSlope2: 40_00
       })
     });
-    rateStrategies[4] = IAaveV3ConfigEngine.RateStrategyUpdate({
+    rateStrategies[3] = IAaveV3ConfigEngine.RateStrategyUpdate({
       asset: AaveV3MetisAssets.WETH_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: EngineFlags.KEEP_CURRENT,

@@ -89,7 +89,7 @@ contract AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
     reserves[4] = Reserve({
       asset: AaveV3ZkSyncAssets.ZK_UNDERLYING,
       reserveFactorBefore: 9_900,
-      ratesChange: true,
+      ratesChange: false,
       baseRateBefore: 500,
       slope2Before: 30_000,
       sourceBefore: AaveV3ZkSyncAssets.ZK_ORACLE,

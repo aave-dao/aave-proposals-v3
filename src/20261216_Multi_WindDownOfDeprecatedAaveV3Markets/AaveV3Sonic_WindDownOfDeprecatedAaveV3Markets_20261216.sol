@@ -20,7 +20,7 @@ contract AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3Payload
     returns (IAaveV3ConfigEngine.RateStrategyUpdate[] memory)
   {
     IAaveV3ConfigEngine.RateStrategyUpdate[]
-      memory rateStrategies = new IAaveV3ConfigEngine.RateStrategyUpdate[](3);
+      memory rateStrategies = new IAaveV3ConfigEngine.RateStrategyUpdate[](2);
     rateStrategies[0] = IAaveV3ConfigEngine.RateStrategyUpdate({
       asset: AaveV3SonicAssets.WETH_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
@@ -32,15 +32,6 @@ contract AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216 is AaveV3Payload
     });
     rateStrategies[1] = IAaveV3ConfigEngine.RateStrategyUpdate({
       asset: AaveV3SonicAssets.USDC_UNDERLYING,
-      params: IAaveV3ConfigEngine.InterestRateInputData({
-        optimalUsageRatio: EngineFlags.KEEP_CURRENT,
-        baseVariableBorrowRate: 20_00,
-        variableRateSlope1: EngineFlags.KEEP_CURRENT,
-        variableRateSlope2: 40_00
-      })
-    });
-    rateStrategies[2] = IAaveV3ConfigEngine.RateStrategyUpdate({
-      asset: AaveV3SonicAssets.wS_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: EngineFlags.KEEP_CURRENT,
         baseVariableBorrowRate: 20_00,

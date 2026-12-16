@@ -113,7 +113,7 @@ contract AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
     reserves[2] = Reserve({
       asset: AaveV3SonicAssets.wS_UNDERLYING,
       reserveFactorBefore: 9_900,
-      ratesChange: true,
+      ratesChange: false,
       baseRateBefore: 500,
       slope2Before: 8_000,
       sourceBefore: AaveV3SonicAssets.wS_ORACLE,

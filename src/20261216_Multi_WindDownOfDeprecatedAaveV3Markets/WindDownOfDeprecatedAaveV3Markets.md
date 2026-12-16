@@ -28,7 +28,7 @@ The debt is concentrated in a few positions, and 69% of it sits with borrowers a
 
 Of the $238.1k of USDC supplied, $97.9k can be withdrawn today, while suppliers other than the Collector hold $223.9k. The rest returns only as borrowers repay, and USDC debt still open when the chain stops serving users leaves the same amount of supply behind. A borrower who repays recovers collateral worth well above the debt, so repayment is in each active borrower's interest, and the 20% base rate and a sunset notice on the Aave interface add to that incentive. Liquidation thresholds stay unchanged, since forcing liquidations in the last days before the sunset would depend on liquidators bringing USDC to Scroll and would add threshold changes to the time-critical payload.
 
-**Recommendation.** WETH, USDC, wstETH and weETH move to fixed-price adapters, SCR keeps its existing fixed-price adapter at $0.0335, every reserve moves to a reserve factor of 100%, and every interest rate curve to a base rate of 20% and a slope 2 of 40%.
+**Recommendation.** WETH, USDC, wstETH and weETH move to fixed-price adapters, SCR keeps its existing fixed-price adapter at $0.0335, every reserve moves to a reserve factor of 100%, and every interest rate curve other than SCR's to a base rate of 20% and a slope 2 of 40%.
 
 ### Aave V3 Metis
 
@@ -38,7 +38,7 @@ A single wallet accounts for 60% of the market's debt at a health factor of 1.06
 
 The market also has a price oracle sentinel, which reads the Chainlink L2 sequencer uptime feed before every liquidation of a position with a health factor between 0.95 and 1. Borrowing is already disabled by the freeze, so the sentinel only adds a dependency on that feed, and once the feed is retired it could block those liquidations.
 
-**Recommendation.** Every reserve moves to a fixed-price adapter, a reserve factor of 100%, a base rate of 20% and a slope 2 of 40%, and the price oracle sentinel is removed.
+**Recommendation.** Every reserve moves to a fixed-price adapter and a reserve factor of 100%, every reserve other than METIS to a base rate of 20% and a slope 2 of 40%, and the price oracle sentinel is removed.
 
 ### Aave V3 zkSync
 
@@ -46,7 +46,7 @@ zkSync holds $416.5k of supply and $57.0k of debt. WETH, ZK and USDC make up mos
 
 The largest position holds $13.6k at a health factor of 1.20, and the top five hold 50% of the debt.
 
-**Recommendation.** Every reserve moves to a fixed-price adapter, a reserve factor of 100%, a base rate of 20% and a slope 2 of 40%.
+**Recommendation.** Every reserve moves to a fixed-price adapter and a reserve factor of 100%, and every reserve other than ZK to a base rate of 20% and a slope 2 of 40%.
 
 ### Aave V3 Soneium
 
@@ -62,7 +62,7 @@ Sonic holds $3.51M of supply and $1.07M of debt, more than the four markets abov
 
 The largest position holds $624.9k of debt at a health factor of 1.35, and wallets below a health factor of 1 carry $1.2k of debt between them, so a rate increase falls on solvent borrowers that can repay.
 
-**Recommendation.** Every borrowable reserve moves to a base rate of 20% and a slope 2 of 40%, and every reserve to a reserve factor of 100%. At the current utilization this raises the USDC borrow rate from 21.5% to about 66%, the wS rate from 5.6% to about 21% and the WETH rate from 5.3% to about 20%.
+**Recommendation.** USDC and WETH move to a base rate of 20% and a slope 2 of 40%, and every reserve to a reserve factor of 100%. At the current utilization this raises the USDC borrow rate from 21.5% to about 66% and the WETH rate from 5.3% to about 20%. The wS curve is set by TokenLogic's [Volatile Asset Interest Rate Adjustments](https://governance.aave.com/t/direct-to-aip-volatile-asset-interest-rate-adjustments/26698), which raises its base rate from 5% to 30%.
 
 ### Aave V3 Ethereum EtherFi
 
@@ -78,7 +78,7 @@ The six-month average gives a long-tail asset a value that a thin market cannot 
 
 ## Interest Rates and Reserve Factor
 
-Most reserves carry a base rate of 5% today, which leaves little incentive to repay on markets that are being wound down. The new base rate of 20% raises, for example, the USDC borrow rate on Scroll from about 7.6% to about 22.6% at its current utilization. Slope 2 moves to 40% on every reserve, down from as much as 300% on several volatile reserves, so that borrow rates stay between 20% and about 70% a year as suppliers withdraw and utilization rises, instead of turning the remaining debt into bad debt faster than borrowers can respond. The reserve factor of 100% directs all remaining interest to the Aave Collector and gives suppliers a reason to withdraw.
+Most reserves carry a base rate of 5% today, which leaves little incentive to repay on markets that are being wound down. The new base rate of 20% raises, for example, the USDC borrow rate on Scroll from about 7.6% to about 22.6% at its current utilization. Slope 2 moves to 40% on every reserve, down from as much as 300% on several volatile reserves, so that borrow rates stay between 20% and about 70% a year as suppliers withdraw and utilization rises, instead of turning the remaining debt into bad debt faster than borrowers can respond. wS on Sonic, ZK on zkSync, METIS on Metis and SCR on Scroll are left out of these curves, since TokenLogic's [Volatile Asset Interest Rate Adjustments](https://governance.aave.com/t/direct-to-aip-volatile-asset-interest-rate-adjustments/26698) moves them to a base rate of 30%, a slope 1 of 5%, an optimal usage ratio of 35% and a slope 2 of 65%. The reserve factor of 100% directs all remaining interest to the Aave Collector and gives suppliers a reason to withdraw.
 
 ## Treasury Holdings
 
@@ -201,7 +201,6 @@ SCR on Aave V3 Scroll keeps its existing fixed-price adapter at $0.0335.
 | wstETH | Aave V3 Scroll  | 5% / **20%**         | 85% / **40%**          |
 | weETH  | Aave V3 Scroll  | 5% / **20%**         | 300% / **40%**         |
 | m.DAI  | Aave V3 Metis   | 5% / **20%**         | 50% / **40%**          |
-| METIS  | Aave V3 Metis   | 5% / **20%**         | 300% / **40%**         |
 | m.USDC | Aave V3 Metis   | 5% / **20%**         | 40% / 40%              |
 | m.USDT | Aave V3 Metis   | 5% / **20%**         | 40% / 40%              |
 | WETH   | Aave V3 Metis   | 5% / **20%**         | 80% / **40%**          |
@@ -209,7 +208,6 @@ SCR on Aave V3 Scroll keeps its existing fixed-price adapter at $0.0335.
 | USDT   | Aave V3 zkSync  | 5% / **20%**         | 40% / 40%              |
 | WETH   | Aave V3 zkSync  | 5% / **20%**         | 80% / **40%**          |
 | wstETH | Aave V3 zkSync  | 5% / **20%**         | 85% / **40%**          |
-| ZK     | Aave V3 zkSync  | 5% / **20%**         | 300% / **40%**         |
 | weETH  | Aave V3 zkSync  | 0% / **20%**         | 300% / **40%**         |
 | sUSDe  | Aave V3 zkSync  | 0% / **20%**         | 75% / **40%**          |
 | wrsETH | Aave V3 zkSync  | 0% / **20%**         | 300% / **40%**         |
@@ -218,9 +216,8 @@ SCR on Aave V3 Scroll keeps its existing fixed-price adapter at $0.0335.
 | USDT   | Aave V3 Soneium | 5% / **20%**         | 40% / 40%              |
 | WETH   | Aave V3 Sonic   | 5% / **20%**         | 8% / **40%**           |
 | USDC   | Aave V3 Sonic   | 5% / **20%**         | 10% / **40%**          |
-| wS     | Aave V3 Sonic   | 5% / **20%**         | 80% / **40%**          |
 
-The optimal usage ratio and slope 1 of every curve are unchanged. Every reserve whose slope 2 falls to 40% is utilized well below its optimal ratio, so no current borrow rate falls. SCR on Aave V3 Scroll already carries a base rate of 20% and a slope 2 of 40%, and the interest rate curves of the EtherFi instance are unchanged.
+The optimal usage ratio and slope 1 of every curve are unchanged. Every reserve whose slope 2 falls to 40% is utilized well below its optimal ratio, so no current borrow rate falls. The curves of SCR on Aave V3 Scroll, METIS on Aave V3 Metis, ZK on Aave V3 zkSync and wS on Aave V3 Sonic are specified in TokenLogic's [Volatile Asset Interest Rate Adjustments](https://governance.aave.com/t/direct-to-aip-volatile-asset-interest-rate-adjustments/26698), and the interest rate curves of the EtherFi instance are unchanged.
 
 ### Price Oracle Sentinel
 
