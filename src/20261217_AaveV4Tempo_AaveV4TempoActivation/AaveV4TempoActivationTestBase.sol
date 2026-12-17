@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+import {Types} from 'aave-helpers/src/dependencies/v4/Types.sol';
+import {IExecutor} from 'aave-address-book/governance-v3/IExecutor.sol';
+import {IACLManager} from 'aave-address-book/Misc.sol';
+import {ISpoke, IHub, IAaveOracle, ITokenizationSpoke, IHubConfigurator, ISpokeConfigurator, IAccessManagerEnumerable} from 'aave-address-book/AaveV4.sol';
+import {IRiskStewardV4} from 'src/interfaces/IRiskStewardV4.sol';
+
+import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoSpokes, AaveV4TempoTokenizationSpokes, AaveV4TempoAssets} from './AaveV4Tempo.sol';
+import {MiscTempo} from './MiscTempo.sol';
+import {AaveV4TempoPreActivation} from './AaveV4TempoPreActivation.sol';
+import {ProtocolV4TestBaseTempo} from './ProtocolV4TestBaseTempo.sol';
+import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4TempoActivation_20261217.sol';
+
+/**
+ * @dev Shared fork setup for the Tempo activation tests. Forks Tempo with the market deployed,
+ *      configured and halted, replays the deployer's relinquish and the Security Council Safe setup
+ *      batch where the fork does not show them yet, and executes the payload the way it will be on
+ *      chain: the Security Council Safe calls its Executor, which delegatecalls the payload.
+ */
+abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
+  uint256 internal constant FORK_BLOCK = 54277000;
+
+  IHub internal constant HUB = AaveV4TempoHubs.CORE_HUB;
+  ISpoke internal constant SPOKE = AaveV4TempoSpokes.MAIN_SPOKE;
+  IAaveOracle internal constant ORACLE = AaveV4TempoSpokes.MAIN_SPOKE_ORACLE;
+  ITokenizationSpoke internal constant TOKENIZATION_SPOKE =
+    AaveV4TempoTokenizationSpokes.CORE_OUSD_TOKENIZATION_SPOKE;
+  address internal constant TREASURY_SPOKE = address(AaveV4TempoSpokes.TREASURY_SPOKE);
+  IAccessManagerEnumerable internal constant ACCESS_MANAGER = AaveV4Tempo.ACCESS_MANAGER;
+  IHubConfigurator internal constant HUB_CONFIGURATOR = AaveV4Tempo.HUB_CONFIGURATOR;
+  ISpokeConfigurator internal constant SPOKE_CONFIGURATOR = AaveV4Tempo.SPOKE_CONFIGURATOR;
+  IACLManager internal constant ACL_MANAGER = MiscTempo.ACL_MANAGER;
+  IRiskStewardV4 internal constant RISK_STEWARD = IRiskStewardV4(AaveV4Tempo.RISK_STEWARD);
+
+  address internal constant SECURITY_COUNCIL = MiscTempo.V4_SECURITY_COUNCIL;
+  address internal constant EXECUTOR = MiscTempo.V4_SECURITY_COUNCIL_EXECUTOR;
+  address internal constant RISK_COUNCIL = AaveV4Tempo.RISK_COUNCIL;
+  address internal constant DEPLOYER = AaveV4TempoPreActivation.DEPLOYER;
+
+  address internal constant CBBTC = AaveV4TempoAssets.cbBTC_UNDERLYING;
+  address internal constant OUSD = AaveV4TempoAssets.OUSD_UNDERLYING;
+  /// @dev Hub asset ids, equal to the Main Spoke reserve ids.
+  uint256 internal constant CBBTC_ID = 0;
+  uint256 internal constant OUSD_ID = 1;
+
+  bytes32 internal constant ERC1967_IMPLEMENTATION_SLOT =
+    0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+
+  uint256 internal constant ASSET_COUNT = 2;
+  /// @dev TreasurySpoke and Main Spoke on both assets, plus the OUSD TokenizationSpoke.
+  uint256 internal constant SPOKE_PAIR_COUNT = 5;
+
+  AaveV4Tempo_AaveV4TempoActivation_20261217 internal proposal;
+
+  function setUp() public virtual {
+    vm.createSelectFork(vm.rpcUrl('tempo'), FORK_BLOCK);
+    AaveV4TempoPreActivation.replay();
+    proposal = new AaveV4Tempo_AaveV4TempoActivation_20261217();
+  }
+
+  modifier activated() {
+    _executeThroughSecurityCouncil(address(proposal));
+    _;
+  }
+
+  function _executeThroughSecurityCouncil(address payload) internal {
+    vm.prank(SECURITY_COUNCIL);
+    IExecutor(EXECUTOR).executeTransaction({
+      target: payload,
+      value: 0,
+      signature: 'execute()',
+      data: '',
+      withDelegatecall: true
+    });
+  }
+
+  function _executePayloadWithRecording(
+    address payload
+  ) internal override returns (string memory rawDiff, string memory logsJson) {
+    uint256 snapshotId = vm.snapshotState();
+    _executeThroughSecurityCouncil(payload);
+    _assertPayloadGasWithinLimit(vm.lastCallGas().gasTotalUsed);
+    vm.revertToState(snapshotId);
+
+    vm.startStateDiffRecording();
+    vm.recordLogs();
+    _executeThroughSecurityCouncil(payload);
+    rawDiff = vm.getStateDiffJson();
+    logsJson = vm.getRecordedLogsJson();
+  }
+
+  /// @dev Same as the base, minus the PayloadsController lookup, which reverts on a chain the
+  /// helpers do not know. The executor whose storage must stay untouched by the delegatecall is the
+  /// Security Council Executor.
+  function _snapshotDiffAndExecute(
+    string memory reportName,
+    ISpoke[] memory spokes,
+    address payload
+  ) internal override returns (Types.V4Snapshot memory snapshotAfter) {
+    IHub[] memory hubs = _getHubs();
+    address[] memory positionManagerCandidates = _positionManagerCandidates();
+    address[] memory accessManagers = _accessManagers();
+    string memory beforeName = string.concat(reportName, '_before');
+    string memory afterName = string.concat(reportName, '_after');
+
+    Types.V4Snapshot memory snapshotBefore = createV4Snapshot(
+      spokes,
+      hubs,
+      positionManagerCandidates,
+      accessManagers
+    );
+    writeV4SnapshotJson(beforeName, snapshotBefore);
+
+    (string memory rawDiff, string memory logsJson) = _executePayloadWithRecording(payload);
+    _validateNoExecutorStorageChange(rawDiff, EXECUTOR);
+
+    snapshotAfter = createV4Snapshot(spokes, hubs, positionManagerCandidates, accessManagers);
+    writeV4SnapshotJson(afterName, snapshotAfter);
+
+    string memory afterPath = string.concat('./reports/', afterName, '.json');
+    vm.writeJson(rawDiff, afterPath, '$.raw');
+    vm.writeJson(logsJson, afterPath, '$.logs');
+
+    diffV4Snapshots(reportName);
+  }
+
+  function _assertHaltedEverywhere(bool halted) internal view {
+    uint256 assetCount = HUB.getAssetCount();
+    assertEq(assetCount, ASSET_COUNT, 'asset count');
+    uint256 pairCount;
+    for (uint256 assetId; assetId < assetCount; ++assetId) {
+      uint256 spokeCount = HUB.getSpokeCount(assetId);
+      for (uint256 i; i < spokeCount; ++i) {
+        address spoke = HUB.getSpokeAddress({assetId: assetId, index: i});
+        IHub.SpokeConfig memory config = HUB.getSpokeConfig(assetId, spoke);
+        assertTrue(config.active, 'active');
+        assertEq(config.halted, halted, 'halted');
+        ++pairCount;
+      }
+    }
+    assertEq(pairCount, SPOKE_PAIR_COUNT, 'spoke pair count');
+  }
+
+  /// @dev Every role id of the aave-v4 `Roles` library. PUBLIC_ROLE is left out: the AccessManager
+  /// holds it for every address by construction.
+  function _allRoles() internal pure returns (uint64[10] memory) {
+    return [uint64(0), 100, 101, 102, 103, 200, 300, 301, 302, 400];
+  }
+
+  function _hasRole(uint64 roleId, address account) internal view returns (bool isMember) {
+    (isMember, ) = ACCESS_MANAGER.hasRole(roleId, account);
+  }
+
+  /// @dev The member count pins the set: `expected` lists distinct accounts.
+  function _assertRoleMembers(uint64 roleId, address[] memory expected) internal view {
+    string memory role = vm.toString(roleId);
+    assertEq(
+      ACCESS_MANAGER.getRoleMemberCount(roleId),
+      expected.length,
+      string.concat('member count of role ', role)
+    );
+    for (uint256 i; i < expected.length; ++i) {
+      for (uint256 j; j < i; ++j) {
+        assertNotEq(expected[i], expected[j], 'same member twice');
+      }
+      (bool isMember, uint32 executionDelay) = ACCESS_MANAGER.hasRole(roleId, expected[i]);
+      assertTrue(isMember, string.concat('member of role ', role));
+      assertEq(executionDelay, 0, string.concat('execution delay on role ', role));
+    }
+  }
+
+  function _list() internal pure returns (address[] memory) {
+    return new address[](0);
+  }
+
+  function _list(address a) internal pure returns (address[] memory list) {
+    list = new address[](1);
+    list[0] = a;
+  }
+
+  function _list(address a, address b) internal pure returns (address[] memory list) {
+    list = new address[](2);
+    (list[0], list[1]) = (a, b);
+  }
+
+  function _list(address a, address b, address c) internal pure returns (address[] memory list) {
+    list = new address[](3);
+    (list[0], list[1], list[2]) = (a, b, c);
+  }
+}
