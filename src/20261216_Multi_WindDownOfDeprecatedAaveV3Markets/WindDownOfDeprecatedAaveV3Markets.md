@@ -226,6 +226,10 @@ The optimal usage ratio and slope 1 of every curve are unchanged. Every reserve 
 | Aave V3 Metis   | [0x2B5E...828A](https://andromeda-explorer.metis.io/address/0x2B5EA1604BAbb7B730120950Cb13951f3525828A) | **none**     |
 | Aave V3 Soneium | [0xc0Ba...dcBe](https://soneium.blockscout.com/address/0xc0Bac16A64FbAa7EE6483bD12a759e28cD13dcBe)      | **none**     |
 
+## Disclaimer
+
+This review was independently prepared by LlamaRisk, a DeFi risk service provider funded in part by the Aave DAO. LlamaRisk is not directly affiliated with the protocol(s) reviewed in this assessment and did not receive any compensation from the protocol(s) or their affiliated entities for this work.
+
 ## References
 
 - Implementation: [AaveV3Scroll](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216.sol), [AaveV3Metis](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Metis_WindDownOfDeprecatedAaveV3Markets_20261216.sol), [AaveV3ZkSync](https://github.com/aave-dao/aave-proposals-v3/blob/main/zksync/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3ZkSync_WindDownOfDeprecatedAaveV3Markets_20261216.sol), [AaveV3Soneium](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Soneium_WindDownOfDeprecatedAaveV3Markets_20261216.sol), [AaveV3Sonic](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3Sonic_WindDownOfDeprecatedAaveV3Markets_20261216.sol), [AaveV3EthereumEtherFi](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_Multi_WindDownOfDeprecatedAaveV3Markets/AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216.sol)

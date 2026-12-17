@@ -94,10 +94,10 @@ export const config: ConfigFile = {
           },
         ],
         PRICE_FEEDS_UPDATE: [
-          {asset: 'WETH', priceFeed: '0x0000000000000000000000000000000000000001'},
-          {asset: 'USDC', priceFeed: '0x0000000000000000000000000000000000000002'},
-          {asset: 'wstETH', priceFeed: '0x0000000000000000000000000000000000000003'},
-          {asset: 'weETH', priceFeed: '0x0000000000000000000000000000000000000004'},
+          {asset: 'WETH', priceFeed: '0x329EbA295307905c8C71a5850828904a83a9ED3A'},
+          {asset: 'USDC', priceFeed: '0x28b9a5D482928cf1b64D5516E0F1759132a5bdc1'},
+          {asset: 'wstETH', priceFeed: '0x2c6D24c31dD256094099727EC87B0A1151749aC0'},
+          {asset: 'weETH', priceFeed: '0x42B9B5b38709463911C70030681cCc7e8D4C2Aee'},
         ],
       },
       cache: {blockNumber: 36796334},
@@ -107,15 +107,6 @@ export const config: ConfigFile = {
         RATE_UPDATE_V3: [
           {
             asset: 'mDAI',
-            params: {
-              optimalUtilizationRate: '',
-              baseVariableBorrowRate: '20',
-              variableRateSlope1: '',
-              variableRateSlope2: '40',
-            },
-          },
-          {
-            asset: 'Metis',
             params: {
               optimalUtilizationRate: '',
               baseVariableBorrowRate: '20',
@@ -184,11 +175,11 @@ export const config: ConfigFile = {
           },
         ],
         PRICE_FEEDS_UPDATE: [
-          {asset: 'mDAI', priceFeed: '0x0000000000000000000000000000000000000005'},
-          {asset: 'Metis', priceFeed: '0x0000000000000000000000000000000000000006'},
-          {asset: 'mUSDC', priceFeed: '0x0000000000000000000000000000000000000007'},
-          {asset: 'mUSDT', priceFeed: '0x0000000000000000000000000000000000000008'},
-          {asset: 'WETH', priceFeed: '0x0000000000000000000000000000000000000009'},
+          {asset: 'mDAI', priceFeed: '0x674D14b87f2302F12f98D02673136285E46733d0'},
+          {asset: 'Metis', priceFeed: '0x163480C4354f68C639C0be1B768d161E45862F5d'},
+          {asset: 'mUSDC', priceFeed: '0x27F8208F8391deD2c1a1CB55315b374Ad42F07cd'},
+          {asset: 'mUSDT', priceFeed: '0x85D63728eb217065Fb4E64b1A8eEbb866A59f915'},
+          {asset: 'WETH', priceFeed: '0x53fEd8a8BAce9d7BE20B907f0483834c8BEFC1A6'},
         ],
         OTHERS: {},
       },
@@ -234,15 +225,6 @@ export const config: ConfigFile = {
             },
           },
           {
-            asset: 'ZK',
-            params: {
-              optimalUtilizationRate: '',
-              baseVariableBorrowRate: '20',
-              variableRateSlope1: '',
-              variableRateSlope2: '40',
-            },
-          },
-          {
             asset: 'weETH',
             params: {
               optimalUtilizationRate: '',
@@ -321,14 +303,14 @@ export const config: ConfigFile = {
           },
         ],
         PRICE_FEEDS_UPDATE: [
-          {asset: 'USDC', priceFeed: '0x000000000000000000000000000000000000000a'},
-          {asset: 'USDT', priceFeed: '0x000000000000000000000000000000000000000b'},
-          {asset: 'WETH', priceFeed: '0x000000000000000000000000000000000000000c'},
-          {asset: 'wstETH', priceFeed: '0x000000000000000000000000000000000000000d'},
-          {asset: 'ZK', priceFeed: '0x000000000000000000000000000000000000000e'},
-          {asset: 'weETH', priceFeed: '0x000000000000000000000000000000000000000f'},
-          {asset: 'sUSDe', priceFeed: '0x0000000000000000000000000000000000000010'},
-          {asset: 'wrsETH', priceFeed: '0x0000000000000000000000000000000000000011'},
+          {asset: 'USDC', priceFeed: '0xf152c14E2bd2eB5Af8E9a416A79da6A2DBBe82Aa'},
+          {asset: 'USDT', priceFeed: '0xC786AB1b80efDf8cB8942Fa778516C0C741D6398'},
+          {asset: 'WETH', priceFeed: '0x0c202D533af16D47c9B46aae21F445f235453084'},
+          {asset: 'wstETH', priceFeed: '0xa6c13Ee0104F6682372DC7F2Af4a3C391f2dB69A'},
+          {asset: 'ZK', priceFeed: '0xEaad8ef59a6A64A930460eF83a928D0649a271a3'},
+          {asset: 'weETH', priceFeed: '0x962f2886039a1126467230Ee6A0268b644C8F2b8'},
+          {asset: 'sUSDe', priceFeed: '0x1EE43a90e775dB76Be8748dE91Be61E73C1F40c4'},
+          {asset: 'wrsETH', priceFeed: '0xC3eF2EBEe0529499e7351721776fD1eAaA5E0911'},
         ],
       },
       cache: {blockNumber: 73381664},
@@ -385,9 +367,9 @@ export const config: ConfigFile = {
           },
         ],
         PRICE_FEEDS_UPDATE: [
-          {asset: 'WETH', priceFeed: '0x0000000000000000000000000000000000000012'},
-          {asset: 'USDCe', priceFeed: '0x0000000000000000000000000000000000000013'},
-          {asset: 'USDT', priceFeed: '0x0000000000000000000000000000000000000014'},
+          {asset: 'WETH', priceFeed: '0x9385493066Dc3E2185cFf07F87ebBa56Bcc537bA'},
+          {asset: 'USDCe', priceFeed: '0x736d9F2CCc7aD967446788368CB5E37D7c9675F8'},
+          {asset: 'USDT', priceFeed: '0x90c114205dE2341CdBeafCC88F093f75E6C6231D'},
         ],
         OTHERS: {},
       },
@@ -407,15 +389,6 @@ export const config: ConfigFile = {
           },
           {
             asset: 'USDC',
-            params: {
-              optimalUtilizationRate: '',
-              baseVariableBorrowRate: '20',
-              variableRateSlope1: '',
-              variableRateSlope2: '40',
-            },
-          },
-          {
-            asset: 'wS',
             params: {
               optimalUtilizationRate: '',
               baseVariableBorrowRate: '20',

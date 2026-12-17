@@ -10,6 +10,12 @@ interface IOwnable {
   function owner() external view returns (address);
 }
 
+interface IFixedPriceAdapter {
+  function ACL_MANAGER() external view returns (address);
+
+  function decimals() external view returns (uint8);
+}
+
 /// Pre-state, execution and post-state checks for the wind-down of the deprecated Aave V3 markets.
 /// Expected values come from the Specification of https://governance.aave.com/t/26742 (revised 16 December 2026).
 abstract contract WindDownTestBase is Test {
@@ -21,11 +27,12 @@ abstract contract WindDownTestBase is Test {
     bool ratesChange;
     uint256 baseRateBefore;
     uint256 slope2Before;
-    // price source before execution and, for an oracle change, the new adapter and its fixed price (8 decimals)
+    // price source before execution and, for an oracle change, the new adapter and its fixed price (8 decimals);
+    // with no oracle change, a non-zero fixedPrice is the price the kept source must still return
     address sourceBefore;
     address sourceAfter;
     uint256 fixedPrice;
-    // whether the reserve is frozen by the proposal
+    // whether the reserve is frozen by the proposal; otherwise it must start frozen with caps of 1
     bool freezes;
   }
 
@@ -84,7 +91,13 @@ abstract contract WindDownTestBase is Test {
         assertEq(before[i].rates.baseVariableBorrowRate, r.baseRateBefore, 'base rate before');
         assertEq(before[i].rates.variableRateSlope2, r.slope2Before, 'slope 2 before');
       }
-      if (r.freezes) assertFalse(before[i].isFrozen, 'not frozen before');
+      if (r.freezes) {
+        assertFalse(before[i].isFrozen, 'not frozen before');
+      } else {
+        assertTrue(before[i].isFrozen, 'frozen before');
+        assertEq(before[i].borrowCap, 1, 'borrow cap of 1 before');
+        assertEq(before[i].supplyCap, 1, 'supply cap of 1 before');
+      }
     }
 
     GovV3Helpers.executePayload(vm, proposal);
@@ -120,8 +133,21 @@ abstract contract WindDownTestBase is Test {
           r.fixedPrice,
           'fixed price'
         );
+        assertEq(
+          IFixedPriceAdapter(r.sourceAfter).ACL_MANAGER(),
+          address(acl),
+          'adapter ACL manager'
+        );
+        assertEq(IFixedPriceAdapter(r.sourceAfter).decimals(), 8, 'adapter decimals');
       } else {
         assertEq(a.source, b.source, 'price source kept');
+        if (r.fixedPrice != 0) {
+          assertEq(
+            IAaveOracle(addressesProvider.getPriceOracle()).getAssetPrice(r.asset),
+            r.fixedPrice,
+            'price kept'
+          );
+        }
       }
 
       if (r.freezes) {

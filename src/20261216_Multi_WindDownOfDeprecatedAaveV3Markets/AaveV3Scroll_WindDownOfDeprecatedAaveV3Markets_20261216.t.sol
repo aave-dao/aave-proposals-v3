@@ -147,7 +147,8 @@ contract AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
       slope2Before: 0,
       sourceBefore: AaveV3ScrollAssets.SCR_ORACLE,
       sourceAfter: address(0),
-      fixedPrice: 0,
+      // already on a fixed SCR/USD adapter, which the proposal keeps
+      fixedPrice: 3_350_000,
       freezes: false
     });
     _checkWindDown(
