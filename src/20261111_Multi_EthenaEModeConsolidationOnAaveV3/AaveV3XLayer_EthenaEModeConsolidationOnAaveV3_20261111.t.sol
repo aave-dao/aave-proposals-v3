@@ -5,7 +5,7 @@ import {AaveV3XLayer, AaveV3XLayerAssets, AaveV3XLayerEModes} from 'aave-address
 
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3XLayer_EthenaEModeConsolidationOnAaveV3_20261111} from './AaveV3XLayer_EthenaEModeConsolidationOnAaveV3_20261111.sol';
 
 /**
@@ -80,6 +80,11 @@ contract AaveV3XLayer_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
         AaveV3XLayer.POOL.getEModeCategoryBorrowableBitmap(eModes[i]),
         borrowableBefore[i],
         'borrowable bitmap changed'
+      );
+      assertEq(
+        AaveV3XLayer.POOL.getEModeCategoryLtvzeroBitmap(eModes[i]) & collateralBefore[i],
+        collateralBefore[i],
+        'collateral not all ltvzero'
       );
     }
   }

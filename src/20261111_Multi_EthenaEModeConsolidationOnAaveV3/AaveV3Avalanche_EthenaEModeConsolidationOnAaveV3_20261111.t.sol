@@ -6,7 +6,7 @@ import {AaveV3Avalanche, AaveV3AvalancheEModes, AaveV3AvalancheAssets} from 'aav
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111} from './AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111.sol';
 
 /**

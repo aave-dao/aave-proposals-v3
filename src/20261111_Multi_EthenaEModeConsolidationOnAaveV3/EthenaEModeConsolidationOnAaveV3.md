@@ -12,7 +12,9 @@ Legacy collateral on Core and Plasma is retired through per-asset LTV-zero flags
 
 ## Motivation
 
-Several legacy Ethena PT e-modes continue to accept USDe or sUSDe after their PTs have matured. Their parameters and borrowable assets differ from the reference e-modes, so users with similar collateral can face different parameters. Across Core #10, #29 and #34 and Plasma #13 and #21, legacy USDe e-modes account for approximately $709M of collateral and $637M of debt. A common reference configuration reduces the number of categories used for these positions.
+Several legacy Ethena PT e-modes continue to accept USDe or sUSDe after their PTs have matured. Their parameters and borrowable assets differ from the reference e-modes, so users with similar collateral can face different parameters. Across Core #10, #29 and #34 and Plasma #13 and #21, legacy USDe e-modes account for approximately $709M of collateral and $637M of debt. Most of these categories offer 91% LTV, while Plasma #21 offers 91.1%, compared with 90% in the existing USDe reference modes on both markets. A common reference configuration reduces the number of categories used for these positions.
+
+Figures at the November 10, 2026 snapshot (Core block 26,387,055, Plasma block 37,400,956) cover all wallets with USDe or sUSDe enabled as collateral in the listed categories. Debt is those wallets' total debt, including debt supported by other collateral.
 
 Per-asset LTV-zero flags stop legacy collateral from supporting new borrowing while each category keeps its LT, so existing health factors are unchanged, except for the Plasma #21 and #23 changes below. A position borrowing USDC, USDT or USDT0 that wants to keep borrowing moves to the reference e-mode in a single transaction; USDe and USDtb debt is not permitted there.
 
@@ -26,7 +28,7 @@ The retirement list includes Core and Plasma categories that permit USDe borrowi
 
 Liquidation bonuses, collateral membership, borrowable assets, and isolation flags remain unchanged, except that USDe is removed from Avalanche #4's borrowable assets.
 
-| Market    | E-mode              | Current LTV / LT | Proposed LTV / LT | Liquidation Bonus | Borrowable Assets              |
+| Market    | E-Mode              | Current LTV / LT | Proposed LTV / LT | Liquidation Bonus | Borrowable Assets              |
 | --------- | ------------------- | ---------------- | ----------------- | ----------------- | ------------------------------ |
 | Core      | 11: USDe Stablecoin | 90% / 93%        | 91% / 93%         | 2%                | USDC, USDT                     |
 | Plasma    | 1: USDe Stablecoins | 90% / 93%        | 91% / 93%         | 2%                | USDT0                          |
@@ -62,6 +64,8 @@ Each entry sets the asset's per-asset LTV-zero flag in the listed categories. Me
 | Plasma | sUSDe              | 15, 16, 23, 24, 25, 26                            |
 | Plasma | PT-sUSDe-22OCT2026 | 25, 26                                            |
 
+PT-srUSDe-22OCT2026 in Core #47 and #48 was already flagged LTV zero by the [Repositioning Aave V3 Core Around Established & Liquid Collateral](https://governance.aave.com/t/arfc-repositioning-aave-v3-core-around-established-liquid-collateral/26191) AIP, so it is not included here.
+
 ### Part C: Other Legacy Collateral
 
 | Market  | Asset             | E-Mode Categories | Treatment                                                    |
@@ -69,7 +73,19 @@ Each entry sets the asset's per-asset LTV-zero flag in the listed categories. Me
 | Monad   | PT-AUSD-8OCT2026  | 5                 | LTV-zero flag set; expired at 00:00 UTC on October 8, 2026.  |
 | X Layer | PT-USDG-29OCT2026 | 7, 8              | LTV-zero flag set; expired at 00:00 UTC on October 29, 2026. |
 
-X Layer #9 is left unchanged so October PT positions can roll into the February PT. Together, Parts B and C set 38 per-asset LTV-zero flags.
+X Layer #9 is left unchanged so October PT positions can roll into the February PT, and its October PT is flagged by the next USDG rollover. Together, Parts B and C set 36 per-asset LTV-zero flags.
+
+### Future PT Rollovers
+
+To keep this from building up again, we propose that each future PT rollover payload will also set LTV zero on every PT that has matured by the time it executes, in all e-modes where it is collateral. Once every PT in an e-mode has matured, the same payload flags the spot asset in that e-mode. Liquidation thresholds stay unchanged. PTs are flagged only after maturity, so no user has to sell a PT before it redeems at par.
+
+## Disclaimer
+
+TokenLogic is an active service provider to the Aave DAO, the beneficiary of stream [100086](https://aave.tokenlogic.xyz/financials/expenses) and the KPI as outlined in this [publication](https://governance.aave.com/t/arfc-service-provider-compensation-reform-for-v4-alignment/23246). The scope of this engagement is available via this forum [proposal](https://governance.aave.com/t/arfc-tokenlogic-phase-ii-extension/24846).
+
+TokenLogic supports and maintains an independent [delegate voting platform](https://governance.aave.com/t/tokenlogic-delegate-platform/12516) within the Aave community.
+
+TokenLogic and associated entities have no undisclosed material conflicts of interest at the time of submission.
 
 ## References
 

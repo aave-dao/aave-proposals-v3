@@ -6,7 +6,7 @@ import {AaveV3Plasma, AaveV3PlasmaEModes, AaveV3PlasmaAssets} from 'aave-address
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111} from './AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111.sol';
 
 /**
@@ -68,23 +68,28 @@ contract AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
     assertEq(cfg_0.ltv, 91_00);
     assertEq(cfg_0.liquidationThreshold, 93_00);
     assertEq(cfg_0.liquidationBonus, before_0.liquidationBonus);
+    assertEq(cfg_0.liquidationBonus, 102_00);
     assertEq(
       AaveV3Plasma.POOL.getIsEModeCategoryIsolated(AaveV3PlasmaEModes.USDe__USDT0),
       beforeIsolated_0
     );
+    assertFalse(beforeIsolated_0);
 
     DataTypes.CollateralConfig memory cfg_1 = AaveV3Plasma.POOL.getEModeCategoryCollateralConfig(
       AaveV3PlasmaEModes.USDe_PT_USDe_9APR2026_PT_USDe_18JUN2026__USDT0_USDe_GHO
     );
     assertEq(cfg_1.ltv, before_1.ltv);
+    assertEq(cfg_1.ltv, 91_10);
     assertEq(cfg_1.liquidationThreshold, 93_00);
     assertEq(cfg_1.liquidationBonus, before_1.liquidationBonus);
+    assertEq(cfg_1.liquidationBonus, 102_20);
     assertEq(
       AaveV3Plasma.POOL.getIsEModeCategoryIsolated(
         AaveV3PlasmaEModes.USDe_PT_USDe_9APR2026_PT_USDe_18JUN2026__USDT0_USDe_GHO
       ),
       beforeIsolated_1
     );
+    assertFalse(beforeIsolated_1);
 
     DataTypes.CollateralConfig memory cfg_2 = AaveV3Plasma.POOL.getEModeCategoryCollateralConfig(
       AaveV3PlasmaEModes.sUSDe_PT_sUSDE_9APR2026_PT_sUSDE_18JUN2026__USDT0_USDe_GHO
@@ -92,12 +97,14 @@ contract AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
     assertEq(cfg_2.ltv, 90_00);
     assertEq(cfg_2.liquidationThreshold, 92_00);
     assertEq(cfg_2.liquidationBonus, before_2.liquidationBonus);
+    assertEq(cfg_2.liquidationBonus, 104_10);
     assertEq(
       AaveV3Plasma.POOL.getIsEModeCategoryIsolated(
         AaveV3PlasmaEModes.sUSDe_PT_sUSDE_9APR2026_PT_sUSDE_18JUN2026__USDT0_USDe_GHO
       ),
       beforeIsolated_2
     );
+    assertFalse(beforeIsolated_2);
   }
 
   function test_ltvzeroFlags() public {
@@ -159,6 +166,11 @@ contract AaveV3Plasma_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
         AaveV3Plasma.POOL.getEModeCategoryBorrowableBitmap(eModes[i]),
         borrowableBefore[i],
         'borrowable bitmap changed'
+      );
+      assertEq(
+        AaveV3Plasma.POOL.getEModeCategoryLtvzeroBitmap(eModes[i]) & collateralBefore[i],
+        collateralBefore[i],
+        'collateral not all ltvzero'
       );
     }
   }

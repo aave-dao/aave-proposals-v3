@@ -6,7 +6,7 @@ import {AaveV3Ethereum, AaveV3EthereumEModes, AaveV3EthereumAssets} from 'aave-a
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111} from './AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111.sol';
 
 /**
@@ -145,6 +145,11 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protoc
         AaveV3Ethereum.POOL.getEModeCategoryBorrowableBitmap(eModes[i]),
         borrowableBefore[i],
         'borrowable bitmap changed'
+      );
+      assertEq(
+        AaveV3Ethereum.POOL.getEModeCategoryLtvzeroBitmap(eModes[i]) & collateralBefore[i],
+        collateralBefore[i],
+        'collateral not all ltvzero'
       );
     }
   }
