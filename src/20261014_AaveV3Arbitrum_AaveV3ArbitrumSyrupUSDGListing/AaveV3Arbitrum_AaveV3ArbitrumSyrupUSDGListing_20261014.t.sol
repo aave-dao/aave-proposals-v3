@@ -55,8 +55,8 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   address internal constant EXPECTED_PRICE_FEED = 0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6;
   // https://arbiscan.io/address/0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D
   address internal constant EXPECTED_BASE_FEED = 0xf6bDD632625425cE368Bb19Af5A01C3C0344EB1D;
-  // https://arbiscan.io/address/0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF
-  address internal constant EXPECTED_RATIO_PROVIDER = 0x6b1aBf37cFB16deedD27D7C23168e7dF4feD8AFF;
+  address internal constant EXPECTED_RATIO_PROVIDER =
+    ChainlinkArbitrum.SYRUPUSDG__USDG_Exchange_Rate;
   string internal constant EXPECTED_ORACLE_DESCRIPTION = 'Capped SyrupUSDG / USDG / USD';
   uint256 internal constant EXPECTED_ORACLE_DECIMALS = 8;
   uint256 internal constant EXPECTED_MIN_SNAPSHOT_DELAY = 7 days;
@@ -120,6 +120,18 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     IRvm.Bounds memory bounds = rvm.getBounds(IRvm.CapKind.BORROW);
     bounds.alphaBpsLimit = 5_00;
+    vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
+    rvm.setBounds(IRvm.CapKind.BORROW, bounds);
+
+    vm.expectRevert(bytes('CAPS_ACTIVATION_NOT_EXECUTED'));
+    proposal.execute();
+  }
+
+  /// @dev Same check for the cut band limit.
+  function test_revertsIfCapsCutBandBoundsBelowEntry() public {
+    IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    IRvm.Bounds memory bounds = rvm.getBounds(IRvm.CapKind.BORROW);
+    bounds.cutBandBpsLimit = 5_00;
     vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
     rvm.setBounds(IRvm.CapKind.BORROW, bounds);
 
