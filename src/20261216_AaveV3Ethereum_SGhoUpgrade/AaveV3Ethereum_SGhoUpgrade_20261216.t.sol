@@ -689,11 +689,13 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     uint256[10] memory assets;
     uint256[10] memory maxWithdraws;
     uint256[10] memory maxRedeems;
+    uint256[10] memory redeemable;
     for (uint256 i; i < holders.length; ++i) {
       shares[i] = vault.balanceOf(holders[i]);
       assets[i] = vault.convertToAssets(shares[i]);
       maxWithdraws[i] = vault.maxWithdraw(holders[i]);
       maxRedeems[i] = vault.maxRedeem(holders[i]);
+      redeemable[i] = vault.previewRedeem(shares[i]);
       assertGt(shares[i], 0, 'holder has shares');
     }
 
@@ -704,17 +706,17 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
       assertEq(vault.convertToAssets(shares[i]), assets[i], 'holder assets');
       assertEq(vault.maxWithdraw(holders[i]), maxWithdraws[i], 'holder max withdraw');
       assertEq(vault.maxRedeem(holders[i]), maxRedeems[i], 'holder max redeem');
+      assertEq(vault.previewRedeem(shares[i]), redeemable[i], 'holder preview redeem');
     }
 
     for (uint256 i; i < holders.length; ++i) {
       address holder = holders[i];
-      uint256 expected = vault.previewRedeem(shares[i]);
       uint256 ghoBefore = gho.balanceOf(holder);
       vm.prank(holder);
       uint256 redeemed = vault.redeem(shares[i], holder, holder);
-      assertEq(redeemed, expected, 'redeemed assets');
+      assertEq(redeemed, redeemable[i], 'redeemed assets');
       assertEq(vault.balanceOf(holder), 0, 'holder shares after redeem');
-      assertEq(gho.balanceOf(holder), ghoBefore + expected, 'holder GHO after redeem');
+      assertEq(gho.balanceOf(holder), ghoBefore + redeemable[i], 'holder GHO after redeem');
     }
   }
 
