@@ -53,7 +53,7 @@ Frozen reserves, reserves with borrowing disabled and reserves with a borrow cap
 
 #### Why BTC is analyzed separately
 
-BTC accounts for 94% of the debt on volatile reserves open to borrowing, $67.7M of $72.1M. How BTC borrowers respond to a higher rate therefore determines most of this proposal’s effect on revenue. The other volatile reserves open to borrowing hold $4.4M of debt, and their tier rate follows the risk of lending the asset.
+BTC accounts for 96% of the debt on volatile reserves open to borrowing, $67.7M of $70.8M. How BTC borrowers respond to a higher rate therefore determines most of this proposal’s effect on revenue. The other volatile reserves open to borrowing hold $3.1M of debt, and their tier rate follows the risk of lending the asset.
 
 This section covers what BTC is borrowed for, what the alternatives cost and which borrowers are likely to stay. The goal of this analysis is to identify a BTC rate that raises revenue while keeping this debt on Aave.
 
@@ -111,7 +111,7 @@ We estimate the fall in BTC debt at between 10% and 40%, with 20% as a central c
 
 ### Revenue impact
 
-Active BTC reserves have $67.7M of debt. They earn $128.6k a year today. On the BTC curve with a [75% reserve factor](https://governance.aave.com/t/direct-to-aip-reserve-factor-updates-across-aave-v3-and-v2-markets/26249), they would earn $465.3k a year with a 20% fall in debt. Annual revenue for WBTC on Ethereum Core would rise from $71.6k to $310.8k. At current debt, annual revenue for the other active reserves would rise from $9.1k to $86.5k. Deprecated reserves earn $33.4k a year today. They would earn $233.3k a year while their $1.5M of debt remains outstanding.
+Active BTC reserves have $67.7M of debt. They earn $128.6k a year today. On the BTC curve with a [75% reserve factor](https://governance.aave.com/t/direct-to-aip-reserve-factor-updates-across-aave-v3-and-v2-markets/26249), they would earn $465.3k a year with a 20% fall in debt. Annual revenue for WBTC on Ethereum Core would rise from $71.6k to $310.8k. At current debt, annual revenue for the other active reserves would rise from $2.5k to $55.2k. Deprecated reserves earn $40.0k a year today. They would earn $290.5k a year while their $2.8M of debt remains outstanding.
 
 ## Specification
 
@@ -138,7 +138,7 @@ Active BTC reserves have $67.7M of debt. They earn $128.6k a year today. On the 
 | V3 Polygon       | WBTC   | 0.5%         | 1%               | 4%             | 4%                 | 80%              | 60%                  | 300%           | 45%                |
 | V3 Optimism      | WBTC   | 0.5%         | 1%               | 4%             | 4%                 | 80%              | 60%                  | 300%           | 45%                |
 
-The forum post also lists V4 Arc Core cirBTC (base 0.25% to 1%, Slope1 4%, uOptimal 80% to 60%, Slope2 60% to 45%). This AIP does not include it.
+The forum post also lists V4 Arc Core cirBTC (base 0.25% to 1%, Slope1 4%, uOptimal 80% to 60%, Slope2 60% to 45%). This AIP does not include it: Aave V4 on Arc has no governance execution path, so the Aave Security Council will execute that change.
 
 ### Deprecated reserves
 
