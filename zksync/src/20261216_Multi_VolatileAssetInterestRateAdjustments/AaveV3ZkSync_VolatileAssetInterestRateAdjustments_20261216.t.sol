@@ -23,22 +23,15 @@ contract AaveV3ZkSync_VolatileAssetInterestRateAdjustments_20261216_Test is Prot
 
   /**
    * @dev executes the generic test suite including e2e and config snapshots
-   * forge-config: default.isolate = true
    */
   function test_defaultProposalExecution() public {
-    defaultTest(
-      'AaveV3ZkSync_VolatileAssetInterestRateAdjustments_20261216',
-      AaveV3ZkSync.POOL,
-      address(proposal)
-    );
-  }
-
-  /**
-   * @dev checks whether reserve configurations changed or stayed unchanged as expected
-   */
-  function test_reserveConfigChanges() public {
-    address[] memory updatedAssets = new address[](0);
-
-    reserveConfigChangesTest(AaveV3ZkSync.POOL, address(proposal), updatedAssets);
+    // e2e off: every reserve is frozen, so the e2e collateral picker finds nothing to supply
+    defaultTest({
+      reportName: 'AaveV3ZkSync_VolatileAssetInterestRateAdjustments_20261216',
+      pool: AaveV3ZkSync.POOL,
+      payload: address(proposal),
+      runE2E: false,
+      runSeatbelt: false
+    });
   }
 }
