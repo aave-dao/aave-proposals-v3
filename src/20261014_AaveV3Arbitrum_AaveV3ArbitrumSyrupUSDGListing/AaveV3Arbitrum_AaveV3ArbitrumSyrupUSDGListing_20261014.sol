@@ -34,10 +34,6 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
   address public constant syrupUSDG_PRICE_FEED = 0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6;
 
   function _preExecute() internal view override {
-    require(
-      AaveV3Arbitrum.POOL.getReserveData(USDG).aTokenAddress != address(0),
-      'USDG_LISTING_NOT_EXECUTED'
-    );
     // the module accepts the entry only within the Bounds that the caps payload sets
     IRvm.Bounds memory bounds = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE).getBounds(
       IRvm.CapKind.BORROW

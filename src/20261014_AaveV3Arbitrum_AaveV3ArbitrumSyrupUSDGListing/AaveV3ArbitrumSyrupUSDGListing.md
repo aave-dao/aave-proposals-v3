@@ -73,19 +73,21 @@ The proposed configuration follows LlamaRisk’s recommendations.
 | Borrowable               | No                      |
 | Collateral Enabled       | No                      |
 | Supply Cap               | 20,000,000              |
-| Borrow Cap               | \-                      |
+| Borrow Cap               | 1                       |
 | Debt Ceiling             | \-                      |
 | LTV                      | 0%                      |
 | LT                       | 0%                      |
 | Liquidation Bonus        | 0%                      |
 | Liquidation Protocol Fee | 10%                     |
 | Flashloanable            | Yes                     |
-| Variable Base            | \-                      |
-| Variable Slope 1         | \-                      |
-| Variable Slope 2         | \-                      |
-| Uoptimal                 | \-                      |
-| Reserve Factor           | \-                      |
+| Variable Base            | 0%                      |
+| Variable Slope 1         | 10%                     |
+| Variable Slope 2         | 300%                    |
+| Uoptimal                 | 45%                     |
+| Reserve Factor           | 50%                     |
 | E-Mode Category          | syrupUSDG / Stablecoins |
+
+Borrowing of syrupUSDG is disabled, so the borrow cap, reserve factor and interest rate values have no effect.
 
 The payload adds syrupUSDG to LlamaGuard Caps ([aave-dao/aave-proposals-v3#1267](https://github.com/aave-dao/aave-proposals-v3/pull/1267)) with a hard maximum of 1 and a $15M buffer ceiling, like the other reserves that cannot be borrowed. The payload requires LlamaGuard Caps to be active first.
 
@@ -103,7 +105,7 @@ Isolated: False
 | Liquidation Threshold | 92.00%    | \-   | \-    | \-  | \-     |
 | Liquidation Bonus     | 4.00%     | \-   | \-    | \-  | \-     |
 
-\*_USDG will be added as a borrowable asset in this E-Mode, subject to the approval and execution of the ongoing [\[Direct-to-AIP\] Asset Listing USDG Arbitrum](https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arbitrum/25811) proposal._
+\*_USDG was listed on Aave V3 Arbitrum on 16 December 2026 through the [\[Direct-to-AIP\] Asset Listing USDG Arbitrum](https://governance.aave.com/t/direct-to-aip-asset-listing-usdg-arbitrum/25811) proposal._
 
 ## Oracle
 
@@ -113,7 +115,7 @@ The adapter has two components, both based on Chainlink feeds already live on Ar
 
 ### **USDG/USD price**
 
-Chainlink USDG/USD feed is live on Arbitrum at [`0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c`](https://arbiscan.io/address/0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c). The ongoing USDG Arbitrum listing proposal prices USDG with this feed through a Capped USDG/USD adapter with a 1.04 price cap, matching other Aave instances. We propose using that adapter as the base price feed.
+Chainlink USDG/USD feed is live on Arbitrum at [`0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c`](https://arbiscan.io/address/0xE9Bd4Ca2CDacb56cd06c9C4C5231e69c33340B3c). Aave V3 Arbitrum prices USDG with this feed through a Capped USDG/USD adapter with a 1.04 price cap, matching other Aave instances. We propose using that adapter as the base price feed.
 
 ### **syrupUSDG/USDG exchange rate**
 

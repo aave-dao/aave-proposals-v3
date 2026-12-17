@@ -52,7 +52,7 @@ export const config: ConfigFile = {
           },
         ],
       },
-      cache: {blockNumber: 529503945},
+      cache: {blockNumber: 533931006},
     },
   },
 };
