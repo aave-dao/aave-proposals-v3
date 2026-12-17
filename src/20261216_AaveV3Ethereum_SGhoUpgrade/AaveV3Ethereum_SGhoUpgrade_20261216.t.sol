@@ -682,6 +682,42 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     assertEq(vault.balanceOf(user), shares + newShares, 'deposit after unpause');
   }
 
+  /// @dev The ten largest sGho holders at the fork block keep the same position and can redeem it
+  function test_upgradeKeepsHolderValue() public {
+    address[10] memory holders = _largestHolders();
+    uint256[10] memory shares;
+    uint256[10] memory assets;
+    uint256[10] memory maxWithdraws;
+    uint256[10] memory maxRedeems;
+    for (uint256 i; i < holders.length; ++i) {
+      shares[i] = vault.balanceOf(holders[i]);
+      assets[i] = vault.convertToAssets(shares[i]);
+      maxWithdraws[i] = vault.maxWithdraw(holders[i]);
+      maxRedeems[i] = vault.maxRedeem(holders[i]);
+      assertGt(shares[i], 0, 'holder has shares');
+    }
+
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    for (uint256 i; i < holders.length; ++i) {
+      assertEq(vault.balanceOf(holders[i]), shares[i], 'holder shares');
+      assertEq(vault.convertToAssets(shares[i]), assets[i], 'holder assets');
+      assertEq(vault.maxWithdraw(holders[i]), maxWithdraws[i], 'holder max withdraw');
+      assertEq(vault.maxRedeem(holders[i]), maxRedeems[i], 'holder max redeem');
+    }
+
+    for (uint256 i; i < holders.length; ++i) {
+      address holder = holders[i];
+      uint256 expected = vault.previewRedeem(shares[i]);
+      uint256 ghoBefore = gho.balanceOf(holder);
+      vm.prank(holder);
+      uint256 redeemed = vault.redeem(shares[i], holder, holder);
+      assertEq(redeemed, expected, 'redeemed assets');
+      assertEq(vault.balanceOf(holder), 0, 'holder shares after redeem');
+      assertEq(gho.balanceOf(holder), ghoBefore + expected, 'holder GHO after redeem');
+    }
+  }
+
   function _implementation(address proxy) internal view returns (address) {
     return address(uint160(uint256(vm.load(proxy, ERC1967Utils.IMPLEMENTATION_SLOT))));
   }
@@ -691,5 +727,28 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     vm.expectRevert(
       abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, caller, role)
     );
+  }
+
+  function _largestHolders() internal pure returns (address[10] memory holders) {
+    // https://etherscan.io/address/0x12cECfc7cA3bE747553590b12b0315EA3b4E8b92
+    holders[0] = 0x12cECfc7cA3bE747553590b12b0315EA3b4E8b92;
+    // https://etherscan.io/address/0x189b2c1CE2f4Cd8e535E98B005A2d7e798124B18
+    holders[1] = 0x189b2c1CE2f4Cd8e535E98B005A2d7e798124B18;
+    // https://etherscan.io/address/0xfEB016D0D14AC0Fa6d69199608B0776d007203B2
+    holders[2] = 0xfEB016D0D14AC0Fa6d69199608B0776d007203B2;
+    // https://etherscan.io/address/0x89D76f493AECaEe10caBbC1a67dbdC92E947b85E
+    holders[3] = 0x89D76f493AECaEe10caBbC1a67dbdC92E947b85E;
+    // https://etherscan.io/address/0x63F768b5D2ee6b847Aa9F470841F52FC0403d080
+    holders[4] = 0x63F768b5D2ee6b847Aa9F470841F52FC0403d080;
+    // https://etherscan.io/address/0x444c55075086f531A1c02730F41c46B9BbB00A39
+    holders[5] = 0x444c55075086f531A1c02730F41c46B9BbB00A39;
+    // https://etherscan.io/address/0x5eF87DeC00a19d2b47EE0073d869F7d7feFF26ef
+    holders[6] = 0x5eF87DeC00a19d2b47EE0073d869F7d7feFF26ef;
+    // https://etherscan.io/address/0x616dE58c011F8736fa20c7Ae5352F7f6FB9F0669
+    holders[7] = 0x616dE58c011F8736fa20c7Ae5352F7f6FB9F0669;
+    // https://etherscan.io/address/0x9B9D94496a500dE5f7F5E94aDD48f9FE5C977364
+    holders[8] = 0x9B9D94496a500dE5f7F5E94aDD48f9FE5C977364;
+    // https://etherscan.io/address/0xC2b7D2aEdF1f24d3409788e3A95d021cEB2238F8
+    holders[9] = 0xC2b7D2aEdF1f24d3409788e3A95d021cEB2238F8;
   }
 }
