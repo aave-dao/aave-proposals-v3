@@ -1,0 +1,56 @@
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoEndState.t.sol
+  s_01e2846b334792::t_ff7a584313675e 1-113,119-144,151-159,182-191,197-202,219-379
+  s_01e2846b334792::t_edaba563989246 114-118,145-150,160-181,192-196,203-218
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo_AaveV4TempoActivation_20261217.t.sol
+  s_01e2846b334792::t_97f387a937bd30 1-37,39-56,59-263,272-290,295-304,321-418,425-499,501-523
+  s_01e2846b334792::t_a9911341cd13a7 38,57-58,264-271,291-294,305-320,419-424,500
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoRiskSteward.t.sol
+  s_01e2846b334792::t_eba79655c902ba 1-125
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo_AaveV4TempoActivation_20261217.sol
+  s_01e2846b334792::t_4e58d00b53107d 1-59
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivationTestBase.sol
+  s_01e2846b334792::t_19085010315d05 1-135,137-192
+  s_01e2846b334792::t_8a508c5f734e3e 136
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoMarketOpen.t.sol
+  s_01e2846b334792::t_7d5a6b0eeef59b 1-25,27-112,114-125,131-158,160-179,181-191
+  s_01e2846b334792::t_d70b6f076cad44 26,113,126-130,159,180
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoPreActivation.sol
+  s_01e2846b334792::t_9556f3e2ac7ad2 1-86,88-91,93-94,97-98,101-156
+  s_01e2846b334792::t_36d9b582ab570e 87,92,95-96,99-100
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivation_20261217.s.sol
+  s_01e2846b334792::t_2a058f9ef5a84f 1-44
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/ProtocolV4TestBaseTempo.sol
+  s_01e2846b334792::t_0c88a60735c660 1-63,65-69,76-78
+  s_01e2846b334792::t_5aeb17a8ddc702 64,70-75
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivation.md
+  s_01e2846b334792::t_e3790ccfffa289 1-14,16-25,27-34,36-77,79-86,88-103,105-110,112-113,115-130,132-138,140-156
+  s_01e2846b334792::t_2a5f0d7841d508 15,26,35,78,87,104,111,114,131,139
+diffs/AaveV4Tempo_AaveV4TempoActivation_20261217_before_AaveV4Tempo_AaveV4TempoActivation_20261217_after.md
+  s_01e2846b334792::t_168fa454623716 1-176
+foundry.toml
+  s_01e2846b334792::t_2e91b0dd9c29f7 91
+pnpm-lock.yaml
+  s_01e2846b334792::t_d85075afd168ae 7-9,96-97,102,1265,1277
+pnpm-workspace.yaml
+  s_01e2846b334792::t_9c62f098fc04fe 7-9
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo.sol
+  s_01e2846b334792::t_e7096b13e78105 1-141
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/MiscTempo.sol
+  s_01e2846b334792::t_0e6ee42468fbfa 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f06e9e74d120025e4f81070c049b0206151369f3",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}

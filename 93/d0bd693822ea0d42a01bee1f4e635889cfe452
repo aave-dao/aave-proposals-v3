@@ -1,0 +1,46 @@
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/MaintenanceRaiseVoteResultGasLimit.md
+  s_1f77627701245c::t_14cf8b54ef7e73 9-10,12-16,20,22-23,25-27,31-33,39
+  s_1f77627701245c::t_c809494a35753a 17-19,28-30
+  s_1f77627701245c::t_b9f3e6ac208350 1-8,11,21,24,34-38,40-44
+src/interfaces/IVotingMachine.sol
+  s_1f77627701245c::t_57901fc5c26456 1-12
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/MaintenanceRaiseVoteResultGasLimit_20261214.s.sol
+  s_1f77627701245c::t_b9f3e6ac208350 1-95
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/MaintenanceRaiseVoteResultGasLimitTestBase.sol
+  s_1f77627701245c::t_6d15b1ff4036a5 1-56
+diffs/AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214_before_AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214_after.md
+  s_1f77627701245c::t_c809494a35753a 1-41
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214.t.sol
+  s_1f77627701245c::t_b9f3e6ac208350 1-4,8,10-14,19,29-30,33-34,38,41-42
+  s_1f77627701245c::t_6d15b1ff4036a5 5-7,9,15-18,20-28,31-32,35-37,39-40
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214.sol
+  s_1f77627701245c::t_b9f3e6ac208350 1-3,5,7-14,17,19-20
+  s_1f77627701245c::t_57901fc5c26456 4,6,15-16,18
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/config.ts
+  s_1f77627701245c::t_b9f3e6ac208350 4-5,16-17
+  s_1f77627701245c::t_a69bd624049a0f 1-3,6-15,18-19
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Polygon_MaintenanceRaiseVoteResultGasLimit_20261214.t.sol
+  s_1f77627701245c::t_b9f3e6ac208350 1-4,8,10-14,19,29-30,33-34,38,41-42
+  s_1f77627701245c::t_6d15b1ff4036a5 5-7,9,15-18,20-28,31-32,35-37,39-40
+diffs/AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214_before_AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214_after.md
+  s_1f77627701245c::t_c809494a35753a 1-41
+src/20261214_Multi_MaintenanceRaiseVoteResultGasLimit/AaveV3Avalanche_MaintenanceRaiseVoteResultGasLimit_20261214.sol
+  s_1f77627701245c::t_b9f3e6ac208350 1-3,5,7-14,17,19-20
+  s_1f77627701245c::t_57901fc5c26456 4,6,15-16,18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "93d0bd693822ea0d42a01bee1f4e635889cfe452",
+  "prompts": {},
+  "sessions": {
+    "s_1f77627701245c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "81679710-39a5-4054-8f57-27679b5ad5b9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
