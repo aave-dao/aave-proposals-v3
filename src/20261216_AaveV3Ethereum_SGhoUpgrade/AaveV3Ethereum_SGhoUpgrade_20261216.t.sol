@@ -12,13 +12,31 @@ import {AaveV3Ethereum} from 'aave-address-book/AaveV3Ethereum.sol';
 import {GhoEthereum} from 'aave-address-book/GhoEthereum.sol';
 import {GovernanceV3Ethereum} from 'aave-address-book/GovernanceV3Ethereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
+import {AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
+import {AaveV3EthereumLidoAssets} from 'aave-address-book/AaveV3EthereumLido.sol';
+import {AaveV4EthereumTokenizationSpokes} from 'aave-address-book/AaveV4Ethereum.sol';
+import {IRescuable} from 'solidity-utils/contracts/utils/interfaces/IRescuable.sol';
 
 import 'forge-std/Test.sol';
 import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
-import {IsGho, IsGhoStoragePatch} from 'src/interfaces/IsGho.sol';
+import {IsGho} from 'src/interfaces/IsGho.sol';
 import {IsGhoSteward} from 'src/interfaces/IsGhoSteward.sol';
+import {IsGhoStoragePatch} from './IsGhoUpgrade.sol';
 import {AaveV3Ethereum_SGhoUpgrade_20261216} from './AaveV3Ethereum_SGhoUpgrade_20261216.sol';
+
+interface IsGhoInstance {
+  function initialize(
+    address gho,
+    uint40 initialSupplyCap,
+    address owner,
+    uint120 initialYieldIndex,
+    uint40 initialLastUpdate,
+    uint16 initialTargetRate
+  ) external;
+
+  function paused() external view returns (bool);
+}
 
 /**
  * @dev Test for AaveV3Ethereum_SGhoUpgrade_20261216
@@ -73,9 +91,9 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
   }
 
   function test_deployedContracts() public view {
-    assertEq(steward.SGHO(), GhoEthereum.SGHO, 'steward sGho');
-    assertEq(steward.GHO(), GhoEthereum.GHO_TOKEN, 'steward GHO');
-    assertEq(steward.COLLECTOR(), collector, 'steward collector');
+    assertEq(address(steward.SGHO()), GhoEthereum.SGHO, 'steward sGho');
+    assertEq(address(steward.GHO()), GhoEthereum.GHO_TOKEN, 'steward GHO');
+    assertEq(address(steward.COLLECTOR()), collector, 'steward collector');
     assertEq(steward.getMaxFundingAmount(), MAX_FUNDING_AMOUNT, 'steward max funding');
     assertEq(steward.MINIMUM_RATE_DELAY(), 5 days, 'steward rate delay');
     assertEq(steward.MINIMUM_SUPPLY_CAP_DELAY(), 36 hours, 'steward supply cap delay');
@@ -224,6 +242,12 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
 
     vm.prank(GhoEthereum.RISK_COUNCIL);
     steward.setTargetRate(450, effectiveAt);
+    vm.warp(effectiveAt - 1);
+    assertEq(sgho.targetRate(), 441, 'rate before effectiveAt');
+    (pendingRate, pendingAt) = sgho.pendingTargetRate();
+    assertEq(pendingRate, 450, 'rate pending before effectiveAt');
+    assertEq(pendingAt, effectiveAt, 'time pending before effectiveAt');
+
     vm.warp(effectiveAt);
     assertEq(sgho.targetRate(), 450, 'scheduled rate took effect');
     assertEq(sgho.lastUpdate(), effectiveAt, 'scheduled rate start');
@@ -231,10 +255,31 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
 
   function test_councilSetsSupplyCap() public {
     GovV3Helpers.executePayload(vm, address(proposal));
+    address council = GhoEthereum.RISK_COUNCIL;
 
-    vm.prank(GhoEthereum.RISK_COUNCIL);
-    steward.setSupplyCap(SUPPLY_CAP + 100_000_000);
-    assertEq(sgho.supplyCap(), SUPPLY_CAP + 100_000_000, 'supply cap');
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.UpdateNotInRange.selector);
+    steward.setSupplyCap(2 * SUPPLY_CAP + 1);
+
+    vm.prank(council);
+    steward.setSupplyCap(2 * SUPPLY_CAP);
+    assertEq(sgho.supplyCap(), 2 * SUPPLY_CAP, 'supply cap doubled');
+    assertEq(steward.getLastSupplyCapUpdateTimestamp(), block.timestamp, 'last cap update');
+
+    uint256 nextUpdate = block.timestamp + steward.MINIMUM_SUPPLY_CAP_DELAY();
+    vm.warp(nextUpdate - 1);
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.DebounceNotRespected.selector);
+    steward.setSupplyCap(SUPPLY_CAP);
+
+    vm.warp(nextUpdate);
+    vm.prank(council);
+    steward.setSupplyCap(SUPPLY_CAP);
+    assertEq(sgho.supplyCap(), SUPPLY_CAP, 'supply cap halved');
+
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.SupplyCapUnchanged.selector);
+    steward.setSupplyCap(SUPPLY_CAP);
   }
 
   function test_councilFundsSGho() public {
@@ -337,7 +382,314 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     );
   }
 
+  function test_proxyLocked() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+    assertEq(
+      uint256(vm.load(GhoEthereum.SGHO, INITIALIZABLE_SLOT)),
+      2,
+      'proxy initialized version'
+    );
+
+    bytes4 invalidInitialization = bytes4(keccak256('InvalidInitialization()'));
+    address[2] memory callers = [GovernanceV3Ethereum.EXECUTOR_LVL_1, makeAddr('random')];
+    for (uint256 i; i < callers.length; ++i) {
+      vm.prank(callers[i]);
+      vm.expectRevert(invalidInitialization);
+      IsGhoInstance(GhoEthereum.SGHO).initialize({
+        gho: GhoEthereum.GHO_TOKEN,
+        initialSupplyCap: 1,
+        owner: callers[i],
+        initialYieldIndex: SafeCast.toUint120(RAY),
+        initialLastUpdate: SafeCast.toUint40(block.timestamp),
+        initialTargetRate: 0
+      });
+    }
+
+    ProxyAdmin proxyAdmin = ProxyAdmin(proposal.SGHO_PROXY_ADMIN());
+    address patch = proposal.SGHO_STORAGE_PATCH_IMPL();
+    vm.prank(GovernanceV3Ethereum.EXECUTOR_LVL_1);
+    vm.expectRevert(invalidInitialization);
+    proxyAdmin.upgradeAndCall(
+      ITransparentUpgradeableProxy(GhoEthereum.SGHO),
+      patch,
+      abi.encodeCall(IsGhoStoragePatch.initialize, ())
+    );
+  }
+
+  function test_councilRateLimits() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+    address council = GhoEthereum.RISK_COUNCIL;
+    uint40 earliest = SafeCast.toUint40(block.timestamp + steward.MINIMUM_RATE_DELAY());
+
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.EffectiveTimestampTooSoon.selector);
+    steward.setTargetRate(450, earliest - 1);
+
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.RateUnchanged.selector);
+    steward.setTargetRate(441, earliest);
+
+    uint16 maxRate = sgho.MAX_SAFE_RATE();
+    vm.prank(council);
+    vm.expectRevert(IsGho.MaxRateExceeded.selector);
+    steward.setTargetRate(maxRate + 1, earliest);
+
+    vm.prank(council);
+    steward.setTargetRate(maxRate, earliest);
+    (uint16 pendingRate, uint40 pendingAt) = sgho.pendingTargetRate();
+    assertEq(pendingRate, maxRate, 'max rate scheduled');
+    assertEq(pendingAt, earliest, 'max rate time');
+  }
+
+  function test_depositsCappedInWholeGho() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    address user = makeAddr('user');
+    uint256 cap = SUPPLY_CAP * 10 ** vault.decimals();
+    uint256 room = cap - vault.previewMint(vault.totalSupply());
+    assertEq(vault.maxDeposit(user), room, 'max deposit');
+
+    deal(GhoEthereum.GHO_TOKEN, user, room + 1);
+    vm.startPrank(user);
+    gho.approve(GhoEthereum.SGHO, room + 1);
+    vm.expectRevert(
+      abi.encodeWithSelector(
+        bytes4(keccak256('ERC4626ExceededMaxDeposit(address,uint256,uint256)')),
+        user,
+        room + 1,
+        room
+      )
+    );
+    vault.deposit(room + 1, user);
+
+    uint256 shares = vault.deposit(room, user);
+    vm.stopPrank();
+    assertEq(vault.balanceOf(user), shares, 'user shares');
+    assertEq(gho.balanceOf(user), 1, 'user GHO left');
+  }
+
+  function test_councilFundsSGhoFromATokens() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    address[2] memory aTokens = [
+      AaveV3EthereumAssets.GHO_A_TOKEN,
+      AaveV3EthereumLidoAssets.GHO_A_TOKEN
+    ];
+    for (uint256 i; i < aTokens.length; ++i) {
+      IERC20 aToken = IERC20(aTokens[i]);
+      uint256 collectorBefore = aToken.balanceOf(collector);
+      uint256 sghoBefore = gho.balanceOf(GhoEthereum.SGHO);
+      assertGe(collectorBefore, MAX_FUNDING_AMOUNT, 'collector holds the aToken amount');
+
+      vm.prank(GhoEthereum.RISK_COUNCIL);
+      steward.fundSGhoFromAToken(address(aToken), MAX_FUNDING_AMOUNT);
+
+      assertEq(
+        aToken.balanceOf(collector),
+        collectorBefore - MAX_FUNDING_AMOUNT,
+        'collector aToken'
+      );
+      assertEq(gho.balanceOf(GhoEthereum.SGHO), sghoBefore + MAX_FUNDING_AMOUNT, 'sGho GHO');
+      assertEq(aToken.balanceOf(address(steward)), 0, 'steward aToken');
+      assertEq(gho.balanceOf(address(steward)), 0, 'steward GHO');
+      assertEq(steward.getLastFundingTimestamp(), block.timestamp, 'last funding');
+
+      vm.warp(block.timestamp + steward.MINIMUM_FUNDING_DELAY());
+    }
+  }
+
+  function test_councilFundsSGhoFromTokenizationSpoke() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    IERC4626 spoke = IERC4626(
+      address(AaveV4EthereumTokenizationSpokes.CORE_GHO_TOKENIZATION_SPOKE)
+    );
+    address depositor = makeAddr('depositor');
+    uint256 deposit = 110_000 ether;
+    deal(GhoEthereum.GHO_TOKEN, depositor, deposit);
+    vm.startPrank(depositor);
+    gho.approve(address(spoke), deposit);
+    spoke.deposit(deposit, collector);
+    vm.stopPrank();
+
+    uint256 collectorBefore = spoke.balanceOf(collector);
+    uint256 sghoBefore = gho.balanceOf(GhoEthereum.SGHO);
+    uint256 sharesNeeded = spoke.previewWithdraw(MAX_FUNDING_AMOUNT);
+
+    vm.prank(GhoEthereum.RISK_COUNCIL);
+    steward.fundSGhoFromVault(address(spoke), MAX_FUNDING_AMOUNT);
+
+    assertEq(spoke.balanceOf(collector), collectorBefore - sharesNeeded, 'collector shares');
+    assertEq(gho.balanceOf(GhoEthereum.SGHO), sghoBefore + MAX_FUNDING_AMOUNT, 'sGho GHO');
+    assertEq(spoke.balanceOf(address(steward)), 0, 'steward shares');
+    assertEq(gho.balanceOf(address(steward)), 0, 'steward GHO');
+  }
+
+  function test_fundingLimits() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+    address council = GhoEthereum.RISK_COUNCIL;
+
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.InvalidAmount.selector);
+    steward.fundSGho(0);
+
+    vm.prank(council);
+    steward.fundSGho(MAX_FUNDING_AMOUNT);
+
+    // Every source shares the same delay
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.DebounceNotRespected.selector);
+    steward.fundSGhoFromAToken(AaveV3EthereumAssets.GHO_A_TOKEN, 1 ether);
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.DebounceNotRespected.selector);
+    steward.fundSGhoFromVault(
+      address(AaveV4EthereumTokenizationSpokes.CORE_GHO_TOKENIZATION_SPOKE),
+      1 ether
+    );
+
+    uint256 nextFunding = block.timestamp + steward.MINIMUM_FUNDING_DELAY();
+    vm.warp(nextFunding - 1);
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.DebounceNotRespected.selector);
+    steward.fundSGho(1 ether);
+
+    vm.warp(nextFunding);
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.InvalidFundingSource.selector);
+    steward.fundSGhoFromAToken(AaveV3EthereumAssets.USDC_A_TOKEN, 1 ether);
+
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.InvalidFundingSource.selector);
+    steward.fundSGhoFromVault(GhoEthereum.SGHO, 1 ether);
+
+    vm.prank(council);
+    vm.expectRevert(IsGhoSteward.InvalidFundingSource.selector);
+    steward.fundSGhoFromVault(AaveV3EthereumAssets.USDC_STATA_TOKEN, 1 ether);
+
+    vm.prank(council);
+    steward.fundSGho(1 ether);
+    assertEq(steward.getLastFundingTimestamp(), nextFunding, 'last funding');
+  }
+
+  function test_onlyRolesCallSteward() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    address[3] memory callers = [
+      makeAddr('random'),
+      GhoEthereum.SGHO_STEWARD,
+      MiscEthereum.PROTOCOL_GUARDIAN
+    ];
+    uint40 effectiveAt = SafeCast.toUint40(block.timestamp + 10 days);
+    for (uint256 i; i < callers.length; ++i) {
+      address caller = callers[i];
+      _expectUnauthorized(caller, steward.RATE_MANAGER_ROLE());
+      steward.setTargetRate(450, effectiveAt);
+      _expectUnauthorized(caller, steward.RATE_MANAGER_ROLE());
+      steward.cancelTargetRate();
+      _expectUnauthorized(caller, steward.SUPPLY_CAP_MANAGER_ROLE());
+      steward.setSupplyCap(SUPPLY_CAP + 1);
+      _expectUnauthorized(caller, steward.FUNDING_MANAGER_ROLE());
+      steward.fundSGho(1 ether);
+      _expectUnauthorized(caller, steward.FUNDING_MANAGER_ROLE());
+      steward.fundSGhoFromAToken(AaveV3EthereumAssets.GHO_A_TOKEN, 1 ether);
+      _expectUnauthorized(caller, steward.FUNDING_MANAGER_ROLE());
+      steward.fundSGhoFromVault(
+        address(AaveV4EthereumTokenizationSpokes.CORE_GHO_TOKENIZATION_SPOKE),
+        1 ether
+      );
+      _expectUnauthorized(caller, bytes32(0));
+      steward.setMaxFundingAmount(1 ether);
+      _expectUnauthorized(caller, bytes32(0));
+      IRescuable(address(steward)).emergencyTokenTransfer(GhoEthereum.GHO_TOKEN, caller, 1);
+    }
+  }
+
+  function test_executorAdministersSteward() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+    address executor = GovernanceV3Ethereum.EXECUTOR_LVL_1;
+    address council = GhoEthereum.RISK_COUNCIL;
+
+    _expectUnauthorized(council, bytes32(0));
+    steward.setMaxFundingAmount(2 * MAX_FUNDING_AMOUNT);
+
+    vm.prank(executor);
+    steward.setMaxFundingAmount(2 * MAX_FUNDING_AMOUNT);
+    assertEq(steward.getMaxFundingAmount(), 2 * MAX_FUNDING_AMOUNT, 'max funding');
+
+    vm.prank(executor);
+    vm.expectRevert(IsGhoSteward.MaxFundingAmountUnchanged.selector);
+    steward.setMaxFundingAmount(2 * MAX_FUNDING_AMOUNT);
+
+    uint256 stuck = 5 ether;
+    deal(GhoEthereum.GHO_TOKEN, address(steward), stuck);
+    uint256 collectorBefore = gho.balanceOf(collector);
+    assertEq(IRescuable(address(steward)).maxRescue(GhoEthereum.GHO_TOKEN), stuck, 'max rescue');
+
+    _expectUnauthorized(council, bytes32(0));
+    IRescuable(address(steward)).emergencyTokenTransfer(GhoEthereum.GHO_TOKEN, council, stuck);
+
+    vm.prank(executor);
+    IRescuable(address(steward)).emergencyTokenTransfer(GhoEthereum.GHO_TOKEN, collector, stuck);
+    assertEq(gho.balanceOf(address(steward)), 0, 'steward GHO');
+    assertEq(gho.balanceOf(collector), collectorBefore + stuck, 'collector GHO');
+  }
+
+  function test_pauseAfterUpgrade() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+
+    address user = makeAddr('user');
+    uint256 amount = 1_000 ether;
+    deal(GhoEthereum.GHO_TOKEN, user, 2 * amount);
+    vm.startPrank(user);
+    gho.approve(GhoEthereum.SGHO, 2 * amount);
+    uint256 shares = vault.deposit(amount, user);
+    vm.stopPrank();
+
+    _expectUnauthorized(user, sgho.PAUSE_GUARDIAN_ROLE());
+    sgho.pause();
+
+    address[2] memory pausers = [
+      MiscEthereum.PROTOCOL_GUARDIAN,
+      GovernanceV3Ethereum.EXECUTOR_LVL_1
+    ];
+    for (uint256 i; i < pausers.length; ++i) {
+      vm.prank(pausers[i]);
+      sgho.pause();
+      assertTrue(IsGhoInstance(GhoEthereum.SGHO).paused(), 'paused');
+      assertEq(vault.maxDeposit(user), 0, 'max deposit while paused');
+
+      vm.startPrank(user);
+      vm.expectRevert(bytes4(keccak256('EnforcedPause()')));
+      vault.transfer(makeAddr('receiver'), shares);
+      vm.expectRevert(
+        abi.encodeWithSelector(
+          bytes4(keccak256('ERC4626ExceededMaxDeposit(address,uint256,uint256)')),
+          user,
+          amount,
+          0
+        )
+      );
+      vault.deposit(amount, user);
+      vm.stopPrank();
+
+      vm.prank(pausers[i]);
+      sgho.unpause();
+      assertFalse(IsGhoInstance(GhoEthereum.SGHO).paused(), 'unpaused');
+    }
+
+    vm.prank(user);
+    uint256 newShares = vault.deposit(amount, user);
+    assertEq(vault.balanceOf(user), shares + newShares, 'deposit after unpause');
+  }
+
   function _implementation(address proxy) internal view returns (address) {
     return address(uint160(uint256(vm.load(proxy, ERC1967Utils.IMPLEMENTATION_SLOT))));
+  }
+
+  function _expectUnauthorized(address caller, bytes32 role) internal {
+    vm.prank(caller);
+    vm.expectRevert(
+      abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, caller, role)
+    );
   }
 }
