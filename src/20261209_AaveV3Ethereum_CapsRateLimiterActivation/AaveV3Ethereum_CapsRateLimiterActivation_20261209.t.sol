@@ -11,7 +11,7 @@ import {GovV3Helpers, IPayloadsControllerCore} from 'aave-helpers/src/GovV3Helpe
 import {ReserveConfiguration} from 'aave-v3-origin/contracts/protocol/libraries/configuration/ReserveConfiguration.sol';
 import {DataTypes} from 'aave-v3-origin/contracts/protocol/libraries/types/DataTypes.sol';
 import {IERC20Metadata} from 'openzeppelin-contracts/contracts/token/ERC20/extensions/IERC20Metadata.sol';
-import {AaveV3Ethereum_CapsRateLimiterActivation_20261209, EthereumLlamaGuardCaps} from './AaveV3Ethereum_CapsRateLimiterActivation_20261209.sol';
+import {AaveV3Ethereum_CapsRateLimiterActivation_20261209} from './AaveV3Ethereum_CapsRateLimiterActivation_20261209.sol';
 import {IOwnable} from 'aave-address-book/common/IOwnable.sol';
 import {IAgentHub, IAgentConfigurator} from '../interfaces/chaos-agents/IAgentHub.sol';
 import {IBaseAaveAgent} from '../interfaces/IBaseAaveAgent.sol';
@@ -56,10 +56,10 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   AaveV3Ethereum_CapsRateLimiterActivation_20261209 internal proposal;
 
   IAgentHub internal constant HUB = IAgentHub(MiscEthereum.AGENT_HUB);
-  address internal constant RVM = EthereumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE;
-  address internal constant RISK_ORACLE = EthereumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE;
+  address internal constant RVM = MiscEthereum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE;
+  address internal constant RISK_ORACLE = MiscEthereum.LLAMARISK_CAPS_RISK_ORACLE;
   ICapsBorrowForwarder internal constant FORWARDER =
-    ICapsBorrowForwarder(EthereumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
+    ICapsBorrowForwarder(MiscEthereum.LLAMARISK_CAPS_BORROW_FORWARDER);
   /// @dev The forwarder's launch limits, as described in the AIP. Same as Arbitrum.
   uint256 internal constant FORWARDER_MAX_RAISE_BUFFERS = 12;
   uint256 internal constant FORWARDER_MIN_RAISE_DELAY = 36 hours;
@@ -136,8 +136,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   /// @dev Bytecode and immutable wiring of the predeployed contracts, and their owners.
   function test_contractsPredeployedAndWired() public view {
     address[2] memory agents = [
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT
+      MiscEthereum.LLAMARISK_CAPS_RAISE_AGENT,
+      MiscEthereum.LLAMARISK_CAPS_CUT_AGENT
     ];
     for (uint256 i; i < agents.length; ++i) {
       IBaseAaveAgent agent = IBaseAaveAgent(agents[i]);
@@ -148,9 +148,9 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertEq(agent.getUpdateType(), proposal.UPDATE_TYPE());
     }
 
-    assertGt(EthereumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE.code.length, 0, 'no reducer');
+    assertGt(MiscEthereum.LLAMARISK_CAPS_REDUCER_ORACLE.code.length, 0, 'no reducer');
     assertEq(
-      ICapsReducerOracle(EthereumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE).RVM(),
+      ICapsReducerOracle(MiscEthereum.LLAMARISK_CAPS_REDUCER_ORACLE).RVM(),
       RVM,
       'reducer RVM'
     );
@@ -164,7 +164,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertEq(IOwnable2Step(ROUTER).owner(), admin, 'Router owner');
     assertEq(IOwnable2Step(ROUTER).pendingOwner(), address(0), 'Router pending owner');
     assertEq(
-      IOwnable(EthereumLlamaGuardCaps.LLAMARISK_CAPS_PARAMETER_REGISTRY).owner(),
+      IOwnable(MiscEthereum.LLAMARISK_CAPS_PARAMETER_REGISTRY).owner(),
       GovernanceV3Ethereum.EXECUTOR_LVL_1
     );
   }
@@ -210,14 +210,14 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     );
     _assertAgent(
       raiseAgentId,
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
+      MiscEthereum.LLAMARISK_CAPS_RAISE_AGENT,
       RISK_ORACLE,
       proposal.RAISE_DELAY()
     );
     _assertAgent(
       cutAgentId,
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT,
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE,
+      MiscEthereum.LLAMARISK_CAPS_CUT_AGENT,
+      MiscEthereum.LLAMARISK_CAPS_REDUCER_ORACLE,
       0
     );
   }
@@ -259,7 +259,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertEq(key.cutBandBps, p.CUT_BAND_BPS(), string.concat(symbol, ' cut band'));
       assertEq(key.holdUntil, 0, string.concat(symbol, ' hold'));
       assertEq(key.lastIncreaseAt, 0, string.concat(symbol, ' lastIncreaseAt'));
-      if (entries[i].asset == p.USAT()) {
+      if (entries[i].asset == AaveV3EthereumAssets.USAT_UNDERLYING) {
         assertEq(
           key.onboardingUntil,
           block.timestamp + p.USAT_ONBOARDING_PERIOD(),
@@ -293,7 +293,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
         isAgentEnabled: false,
         isAgentPermissioned: false,
         isMarketsFromAgentEnabled: false,
-        agentAddress: EthereumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
+        agentAddress: MiscEthereum.LLAMARISK_CAPS_RAISE_AGENT,
         expirationPeriod: 1,
         minimumDelay: 0,
         updateType: updateType,
@@ -389,7 +389,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       assertGe(cap, _debtTokens(markets[i]), 'cap cut below debt');
     }
     assertTrue(_isDue(markets, AaveV3EthereumAssets.mUSD_UNDERLYING), 'mUSD not due');
-    assertFalse(_isDue(markets, proposal.USAT()), 'USAT cut while onboarding');
+    assertFalse(_isDue(markets, AaveV3EthereumAssets.USAT_UNDERLYING), 'USAT cut while onboarding');
     (bool stillDue, ) = HUB.check(ids);
     assertFalse(stillDue, 'cut still due after the run');
   }
@@ -397,7 +397,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   /// @dev USAT has no debt yet, so without onboarding the first cut would take its listing cap down to one buffer.
   ///      Onboarding holds the cap for 21 days, then a cut is due.
   function test_usatOnboarding() public {
-    address usat = proposal.USAT();
+    address usat = AaveV3EthereumAssets.USAT_UNDERLYING;
     uint256 listingCap = _borrowCap(usat);
     assertGt(listingCap, 0, 'USAT not listed at the fork block');
 
@@ -509,7 +509,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     entries[13] = Entry(AaveV3EthereumAssets.EURC_UNDERLYING, 0, p.EURC_MAX_HEADROOM());
     entries[14] = Entry(AaveV3EthereumAssets.USDG_UNDERLYING, 0, p.USDG_MAX_HEADROOM());
     entries[15] = Entry(AaveV3EthereumAssets.cirBTC_UNDERLYING, 0, p.CIRBTC_MAX_HEADROOM());
-    entries[16] = Entry(p.USAT(), 0, p.USAT_MAX_HEADROOM());
+    entries[16] = Entry(AaveV3EthereumAssets.USAT_UNDERLYING, 0, p.USAT_MAX_HEADROOM());
     entries[17] = Entry(
       AaveV3EthereumAssets.AAVE_UNDERLYING,
       p.AAVE_MAX_CAP(),

@@ -10,26 +10,6 @@ import {IAgentHub, IAgentConfigurator} from '../interfaces/chaos-agents/IAgentHu
 import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 
 /**
- * @dev LlamaGuard Caps contracts on Ethereum Core, under the address book key names they move to once listed.
- *      Deployed 9 Dec 2026 from the LlamaRisk prod EOA.
- *      TODO: MiscEthereum.LLAMARISK_CAPS_* once the address book ships.
- *      The Router is the existing `MiscEthereum.LLAMARISK_RISK_ORACLE_ROUTER`, already in the address book.
- */
-library EthereumLlamaGuardCaps {
-  address internal constant LLAMARISK_CAPS_RISK_ORACLE = 0x1dc77289a6f6A03419d6773047A479b1A42dfE41;
-  address internal constant LLAMARISK_CAPS_PARAMETER_REGISTRY =
-    0xf2482741fD460ED5177eF252B0BD33641D721019;
-  address internal constant LLAMARISK_CAPS_RANGE_VALIDATION_MODULE =
-    0x0668c12F4B50FFb124CCB0aDD2f3C0E5097fEEcE;
-  address internal constant LLAMARISK_CAPS_REDUCER_ORACLE =
-    0x4523904BC22C54468C9D5622705Bf507a8cd3420;
-  address internal constant LLAMARISK_CAPS_RAISE_AGENT = 0xC85f0960d56C4634F3BE6dd3630533995210ce32;
-  address internal constant LLAMARISK_CAPS_CUT_AGENT = 0x6e73d99Ff60384771e04091Eb9d16C165FD5cf17;
-  address internal constant LLAMARISK_CAPS_BORROW_FORWARDER =
-    0x8E2E0b82046B6eB4E7970E3a7fE646a86E1aD616;
-}
-
-/**
  * @title Caps Rate Limiter Activation
  * @author LlamaRisk
  * - Snapshot: https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d
@@ -85,9 +65,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   uint64 public constant EURC_MAX_HEADROOM = 13_900_979;
   uint64 public constant USDG_MAX_HEADROOM = 15_000_000;
   uint64 public constant CIRBTC_MAX_HEADROOM = 312;
-  /// @dev USAT was listed after the pricing block (aave-dao/aave-proposals-v3#1275) and is not in the address
-  ///      book yet. $15M at $1.00, the fixed USAT/USD feed of the listing.
-  address public constant USAT = 0x07041776f5007ACa2A54844F50503a18A72A8b68;
+  /// @dev $15M at $1.00, the fixed USAT/USD feed of the listing.
   uint64 public constant USAT_MAX_HEADROOM = 15_000_000;
   /// @dev Cuts wait this long after activation while the cap stays at most the listing cap, as on Arbitrum for
   ///      USDG. Without it the first cut would bring the listing cap down to one buffer above debt.
@@ -161,22 +139,22 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   /// @dev Both agents and the forwarder write through the config engine by delegatecall, so the PoolConfigurator
   ///      sees them.
   function _grantRiskAdmin() internal {
-    AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(EthereumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT);
-    AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(EthereumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT);
+    AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(MiscEthereum.LLAMARISK_CAPS_RAISE_AGENT);
+    AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(MiscEthereum.LLAMARISK_CAPS_CUT_AGENT);
     // The forwarder raises a cap through the config engine too, for a Risk Council batch borrow.
-    AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(EthereumLlamaGuardCaps.LLAMARISK_CAPS_BORROW_FORWARDER);
+    AaveV3Ethereum.ACL_MANAGER.addRiskAdmin(MiscEthereum.LLAMARISK_CAPS_BORROW_FORWARDER);
   }
 
   function _registerAgents() internal {
     _register(
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_RAISE_AGENT,
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_RISK_ORACLE,
+      MiscEthereum.LLAMARISK_CAPS_RAISE_AGENT,
+      MiscEthereum.LLAMARISK_CAPS_RISK_ORACLE,
       RAISE_DELAY,
       RAISE_AGENT_ID
     );
     _register(
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_CUT_AGENT,
-      EthereumLlamaGuardCaps.LLAMARISK_CAPS_REDUCER_ORACLE,
+      MiscEthereum.LLAMARISK_CAPS_CUT_AGENT,
+      MiscEthereum.LLAMARISK_CAPS_REDUCER_ORACLE,
       0,
       CUT_AGENT_ID
     );
@@ -212,7 +190,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
   }
 
   function _configureRvm() internal {
-    IRvm rvm = IRvm(EthereumLlamaGuardCaps.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
+    IRvm rvm = IRvm(MiscEthereum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     rvm.setAgent(RAISE_AGENT_ID, IRvm.Direction.RAISE);
     rvm.setAgent(CUT_AGENT_ID, IRvm.Direction.CUT);
     rvm.setBounds(
@@ -247,9 +225,13 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209 is IProposalGenericEx
     _list(rvm, AaveV3EthereumAssets.EURC_UNDERLYING, EURC_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.USDG_UNDERLYING, USDG_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.cirBTC_UNDERLYING, CIRBTC_MAX_HEADROOM);
-    _list(rvm, USAT, USAT_MAX_HEADROOM);
+    _list(rvm, AaveV3EthereumAssets.USAT_UNDERLYING, USAT_MAX_HEADROOM);
     // Onboarding records the live cap, so it follows the entry.
-    rvm.setOnboarding(USAT, IRvm.CapKind.BORROW, uint40(block.timestamp) + USAT_ONBOARDING_PERIOD);
+    rvm.setOnboarding(
+      AaveV3EthereumAssets.USAT_UNDERLYING,
+      IRvm.CapKind.BORROW,
+      uint40(block.timestamp) + USAT_ONBOARDING_PERIOD
+    );
 
     _setEntry(rvm, AaveV3EthereumAssets.AAVE_UNDERLYING, AAVE_MAX_CAP, AAVE_MAX_HEADROOM);
     _list(rvm, AaveV3EthereumAssets.cbETH_UNDERLYING, CBETH_MAX_HEADROOM);

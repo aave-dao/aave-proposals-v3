@@ -184,7 +184,7 @@ The cut keeper's route is added only after the raise route is live. Its first ru
 - `LLAMARISK_CAPS_BORROW_FORWARDER`: [0x8E2E0b82046B6eB4E7970E3a7fE646a86E1aD616](https://etherscan.io/address/0x8E2E0b82046B6eB4E7970E3a7fE646a86E1aD616)
 - `CHAINLINK_CRE_FORWARDER`: [0x0b93082D9b3C7C97fAcd250082899BAcf3af3885](https://etherscan.io/address/0x0b93082D9b3C7C97fAcd250082899BAcf3af3885)
 
-The admin Safe and the Router are already in the address book as `MiscEthereum` keys. The `LLAMARISK_CAPS_*` contracts are pinned in an `EthereumLlamaGuardCaps` library in the payload under the key names they take in `MiscEthereum`. TODO: read them from `MiscEthereum` once the address book release ships, and confirm they are verified on Etherscan.
+The admin Safe, the Router and the `LLAMARISK_CAPS_*` contracts are read from the address book as `MiscEthereum` keys.
 
 The payload references the agents, the borrow forwarder, the RiskOracle, the reducer oracle, the Router and the range validation module directly. The other contracts are listed to make the full write path easier to review.
 
