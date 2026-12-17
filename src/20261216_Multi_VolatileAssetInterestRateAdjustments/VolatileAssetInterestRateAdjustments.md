@@ -6,7 +6,7 @@ discussions: "https://governance.aave.com/t/direct-to-aip-volatile-asset-interes
 
 ## Simple Summary
 
-TokenLogic proposes interest rate updates for volatile borrowable assets across Aave V3 and V4, covering 14 reserves open to borrowing and 37 reserves closed to new borrowing. Assets are grouped into three tiers, each with its own base rate, Slope1, uOptimal and Slope2. Reserves with deprecated borrowing receive a base rate 10 percentage points above their tier. BTC assets that are open to borrowing follow a separate curve.
+TokenLogic proposes interest rate updates for volatile borrowable assets across Aave V3 and V4, covering 13 reserves open to borrowing and 37 reserves closed to new borrowing. Assets are grouped into three tiers, each with its own base rate, Slope1, uOptimal and Slope2. Reserves with deprecated borrowing receive a base rate 10 percentage points above their tier. BTC assets that are open to borrowing follow a separate curve.
 
 ## Motivation
 
