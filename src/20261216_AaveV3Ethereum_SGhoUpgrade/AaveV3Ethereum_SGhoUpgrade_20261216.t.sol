@@ -523,6 +523,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     assertEq(gho.balanceOf(GhoEthereum.SGHO), sghoBefore + MAX_FUNDING_AMOUNT, 'sGho GHO');
     assertEq(spoke.balanceOf(address(steward)), 0, 'steward shares');
     assertEq(gho.balanceOf(address(steward)), 0, 'steward GHO');
+    assertEq(steward.getLastFundingTimestamp(), block.timestamp, 'last funding');
   }
 
   function test_fundingLimits() public {
