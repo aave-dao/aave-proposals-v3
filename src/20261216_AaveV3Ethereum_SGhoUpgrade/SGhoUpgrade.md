@@ -59,7 +59,7 @@ The Level 1 Executor holds `DEFAULT_ADMIN_ROLE` on the new Steward. Through it, 
 
 - schedule a target rate at least 5 days ahead, or cancel a scheduled one;
 - change the supply cap by at most 100%, once every 36 hours;
-- send at most 100,000 GHO from the Collector to sGHO, once a day.
+- send at most 100,000 GHO from the Collector to sGHO, once a day, from raw GHO, a GHO aToken or a GHO ERC-4626 vault. All three sources share the same limit.
 
 ## References
 
