@@ -21,14 +21,14 @@ import {IsGhoSteward} from 'src/interfaces/IsGhoSteward.sol';
  * - Discussion: https://governance.aave.com/t/arfc-launch-sgho-cross-chain/25217
  */
 contract AaveV3Ethereum_SGhoUpgrade_20261216 is IProposalGenericExecutor {
-  // https://etherscan.io/address/0xD98304aED26cA9A22a8a83D12249d34f76cB2Ea6
-  address public constant SGHO_STORAGE_PATCH_IMPL = 0xD98304aED26cA9A22a8a83D12249d34f76cB2Ea6;
+  // https://etherscan.io/address/0xfD710510526D3C428f40C8A05C98F755601E0C15
+  address public constant SGHO_STORAGE_PATCH_IMPL = 0xfD710510526D3C428f40C8A05C98F755601E0C15;
 
-  // https://etherscan.io/address/0xC4919359Bcd362A27139a09CEd131792575665de
-  address public constant SGHO_IMPL = 0xC4919359Bcd362A27139a09CEd131792575665de;
+  // https://etherscan.io/address/0xA69112F6F7eBaF8B898f69e9D78123acaa13863b
+  address public constant SGHO_IMPL = 0xA69112F6F7eBaF8B898f69e9D78123acaa13863b;
 
-  // https://etherscan.io/address/0x176ebFADB01f6242cE7DA1A852846A8d34FEc0C2
-  address public constant NEW_SGHO_STEWARD = 0x176ebFADB01f6242cE7DA1A852846A8d34FEc0C2;
+  // https://etherscan.io/address/0x3F3af17Ca524c80dc54bd8Fd8EF8184C90F41AE6
+  address public constant NEW_SGHO_STEWARD = 0x3F3af17Ca524c80dc54bd8Fd8EF8184C90F41AE6;
 
   // https://etherscan.io/address/0xc15700631020eba02317964550365b95a9a28adb
   address public constant SGHO_PROXY_ADMIN = 0xc15700631020Eba02317964550365B95a9a28aDb;

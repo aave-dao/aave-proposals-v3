@@ -21,9 +21,9 @@ This is the first of the proposals described in the ARFC. A second proposal will
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | sGHO                       | [0xE1753F2e00940cC31213dd92013cF019DFE4ca1d](https://etherscan.io/address/0xE1753F2e00940cC31213dd92013cF019DFE4ca1d) |
 | sGHO ProxyAdmin            | [0xc15700631020Eba02317964550365B95a9a28aDb](https://etherscan.io/address/0xc15700631020Eba02317964550365B95a9a28aDb) |
-| `sGhoInstanceStoragePatch` | [0xD98304aED26cA9A22a8a83D12249d34f76cB2Ea6](https://etherscan.io/address/0xD98304aED26cA9A22a8a83D12249d34f76cB2Ea6) |
-| `sGhoInstance`             | [0xC4919359Bcd362A27139a09CEd131792575665de](https://etherscan.io/address/0xC4919359Bcd362A27139a09CEd131792575665de) |
-| New `sGhoSteward`          | [0x176ebFADB01f6242cE7DA1A852846A8d34FEc0C2](https://etherscan.io/address/0x176ebFADB01f6242cE7DA1A852846A8d34FEc0C2) |
+| `sGhoInstanceStoragePatch` | [0xfD710510526D3C428f40C8A05C98F755601E0C15](https://etherscan.io/address/0xfD710510526D3C428f40C8A05C98F755601E0C15) |
+| `sGhoInstance`             | [0xA69112F6F7eBaF8B898f69e9D78123acaa13863b](https://etherscan.io/address/0xA69112F6F7eBaF8B898f69e9D78123acaa13863b) |
+| New `sGhoSteward`          | [0x3F3af17Ca524c80dc54bd8Fd8EF8184C90F41AE6](https://etherscan.io/address/0x3F3af17Ca524c80dc54bd8Fd8EF8184C90F41AE6) |
 | Current `sGhoSteward`      | [0x60Bf2DF49F17529Cf956D57848ebEB8a0d0a2757](https://etherscan.io/address/0x60Bf2DF49F17529Cf956D57848ebEB8a0d0a2757) |
 | Risk Council               | [0x8513e6F37dBc52De87b166980Fa3F50639694B60](https://etherscan.io/address/0x8513e6F37dBc52De87b166980Fa3F50639694B60) |
 | Protocol Guardian          | [0x2CFe3ec4d5a6811f4B8067F0DE7e47DfA938Aa30](https://etherscan.io/address/0x2CFe3ec4d5a6811f4B8067F0DE7e47DfA938Aa30) |

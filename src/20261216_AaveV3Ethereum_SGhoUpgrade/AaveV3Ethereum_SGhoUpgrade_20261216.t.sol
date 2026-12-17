@@ -45,7 +45,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
   address internal collector = address(AaveV3Ethereum.COLLECTOR);
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26643894);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26649219);
     proposal = new AaveV3Ethereum_SGhoUpgrade_20261216();
     steward = IsGhoSteward(proposal.NEW_SGHO_STEWARD());
     stewardAccess = IAccessControl(proposal.NEW_SGHO_STEWARD());

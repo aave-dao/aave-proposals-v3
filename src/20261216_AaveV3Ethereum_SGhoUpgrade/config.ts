@@ -11,5 +11,5 @@ export const config: ConfigFile = {
       'https://snapshot.org/#/aavedao.eth/proposal/0xb1d38e7e1ba56f867badf45154f949d3366c86f7043931482af944d2779168a6',
     votingNetwork: 'AVALANCHE',
   },
-  marketOptions: {AaveV3Ethereum: {configs: {OTHERS: {}}, cache: {blockNumber: 26643894}}},
+  marketOptions: {AaveV3Ethereum: {configs: {OTHERS: {}}, cache: {blockNumber: 26649219}}},
 };
