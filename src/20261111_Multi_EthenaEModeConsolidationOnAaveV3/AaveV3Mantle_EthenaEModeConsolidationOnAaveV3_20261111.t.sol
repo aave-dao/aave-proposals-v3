@@ -56,9 +56,11 @@ contract AaveV3Mantle_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protocol
     assertEq(cfg_0.ltv, 91_00);
     assertEq(cfg_0.liquidationThreshold, 93_00);
     assertEq(cfg_0.liquidationBonus, before_0.liquidationBonus);
+    assertEq(cfg_0.liquidationBonus, 102_00);
     assertEq(
       AaveV3Mantle.POOL.getIsEModeCategoryIsolated(AaveV3MantleEModes.USDe__USDT0_USDC_GHO),
       beforeIsolated_0
     );
+    assertFalse(beforeIsolated_0);
   }
 }

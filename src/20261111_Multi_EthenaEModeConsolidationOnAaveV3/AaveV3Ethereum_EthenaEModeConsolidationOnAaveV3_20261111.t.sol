@@ -56,10 +56,12 @@ contract AaveV3Ethereum_EthenaEModeConsolidationOnAaveV3_20261111_Test is Protoc
     assertEq(cfg_0.ltv, 91_00);
     assertEq(cfg_0.liquidationThreshold, 93_00);
     assertEq(cfg_0.liquidationBonus, before_0.liquidationBonus);
+    assertEq(cfg_0.liquidationBonus, 102_00);
     assertEq(
       AaveV3Ethereum.POOL.getIsEModeCategoryIsolated(AaveV3EthereumEModes.USDe__USDC_USDT),
       beforeIsolated_0
     );
+    assertFalse(beforeIsolated_0);
   }
 
   function test_ltvzeroFlags() public {

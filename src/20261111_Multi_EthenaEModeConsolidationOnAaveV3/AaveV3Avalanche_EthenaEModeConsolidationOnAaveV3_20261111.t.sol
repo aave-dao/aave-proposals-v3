@@ -62,10 +62,12 @@ contract AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111_Test is Proto
     assertEq(cfg_0.ltv, 91_00);
     assertEq(cfg_0.liquidationThreshold, 93_00);
     assertEq(cfg_0.liquidationBonus, before_0.liquidationBonus);
+    assertEq(cfg_0.liquidationBonus, 102_00);
     assertEq(
       AaveV3Avalanche.POOL.getIsEModeCategoryIsolated(AaveV3AvalancheEModes.USDe__USDC_USDt_GHO),
       beforeIsolated_0
     );
+    assertFalse(beforeIsolated_0);
 
     DataTypes.CollateralConfig memory cfg_1 = AaveV3Avalanche.POOL.getEModeCategoryCollateralConfig(
       AaveV3AvalancheEModes.sUSDe__USDC_USDt_GHO_USDe
@@ -73,12 +75,14 @@ contract AaveV3Avalanche_EthenaEModeConsolidationOnAaveV3_20261111_Test is Proto
     assertEq(cfg_1.ltv, 90_00);
     assertEq(cfg_1.liquidationThreshold, 92_00);
     assertEq(cfg_1.liquidationBonus, before_1.liquidationBonus);
+    assertEq(cfg_1.liquidationBonus, 104_00);
     assertEq(
       AaveV3Avalanche.POOL.getIsEModeCategoryIsolated(
         AaveV3AvalancheEModes.sUSDe__USDC_USDt_GHO_USDe
       ),
       beforeIsolated_1
     );
+    assertFalse(beforeIsolated_1);
   }
 
   function test_USDeNotBorrowableInSUSDeEMode() public {
