@@ -18,7 +18,7 @@ contract AaveV2Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
   AaveV2Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26393644);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26607459);
     proposal = new AaveV2Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 
@@ -40,18 +40,11 @@ contract AaveV2Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
     assetsChanged[3] = AaveV2EthereumAssets.USDT_UNDERLYING;
     assetsChanged[4] = AaveV2EthereumAssets.WBTC_UNDERLYING;
 
-    uint256[] memory reserveFactors = new uint256[](5);
-    reserveFactors[0] = proposal.USDC_RF();
-    reserveFactors[1] = proposal.DAI_RF();
-    reserveFactors[2] = proposal.WETH_RF();
-    reserveFactors[3] = proposal.USDT_RF();
-    reserveFactors[4] = proposal.WBTC_RF();
-
     _noReservesConfigsChangesApartFrom(allConfigsBefore, allConfigsAfter, assetsChanged);
 
     for (uint256 i = 0; i < assetsChanged.length; i++) {
       ReserveConfig memory expected = _findReserveConfig(allConfigsBefore, assetsChanged[i]);
-      expected.reserveFactor = reserveFactors[i];
+      expected.reserveFactor = 99_99;
       _requireNoChangeInConfigs(expected, _findReserveConfig(allConfigsAfter, assetsChanged[i]));
     }
   }
@@ -59,11 +52,11 @@ contract AaveV2Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
   function test_reserveFactorUpdates() public {
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    assertEq(_reserveFactor(AaveV2EthereumAssets.USDC_UNDERLYING), proposal.USDC_RF());
-    assertEq(_reserveFactor(AaveV2EthereumAssets.DAI_UNDERLYING), proposal.DAI_RF());
-    assertEq(_reserveFactor(AaveV2EthereumAssets.WETH_UNDERLYING), proposal.WETH_RF());
-    assertEq(_reserveFactor(AaveV2EthereumAssets.USDT_UNDERLYING), proposal.USDT_RF());
-    assertEq(_reserveFactor(AaveV2EthereumAssets.WBTC_UNDERLYING), proposal.WBTC_RF());
+    assertEq(_reserveFactor(AaveV2EthereumAssets.USDC_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2EthereumAssets.DAI_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2EthereumAssets.WETH_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2EthereumAssets.USDT_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2EthereumAssets.WBTC_UNDERLYING), 99_99);
   }
 
   function _reserveFactor(address asset) internal view returns (uint256 reserveFactor) {

@@ -18,7 +18,7 @@ contract AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_T
   AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('avalanche'), 100047514);
+    vm.createSelectFork(vm.rpcUrl('avalanche'), 102848544);
     proposal = new AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 
@@ -33,27 +33,18 @@ contract AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_T
       address(proposal)
     );
 
-    address[] memory assetsChanged = new address[](6);
+    address[] memory assetsChanged = new address[](5);
     assetsChanged[0] = AaveV2AvalancheAssets.DAIe_UNDERLYING;
     assetsChanged[1] = AaveV2AvalancheAssets.USDCe_UNDERLYING;
     assetsChanged[2] = AaveV2AvalancheAssets.USDTe_UNDERLYING;
     assetsChanged[3] = AaveV2AvalancheAssets.WETHe_UNDERLYING;
     assetsChanged[4] = AaveV2AvalancheAssets.WAVAX_UNDERLYING;
-    assetsChanged[5] = AaveV2AvalancheAssets.AAVEe_UNDERLYING;
-
-    uint256[] memory reserveFactors = new uint256[](6);
-    reserveFactors[0] = proposal.DAIe_RF();
-    reserveFactors[1] = proposal.USDCe_RF();
-    reserveFactors[2] = proposal.USDTe_RF();
-    reserveFactors[3] = proposal.WETHe_RF();
-    reserveFactors[4] = proposal.WAVAX_RF();
-    reserveFactors[5] = proposal.AAVEe_RF();
 
     _noReservesConfigsChangesApartFrom(allConfigsBefore, allConfigsAfter, assetsChanged);
 
     for (uint256 i = 0; i < assetsChanged.length; i++) {
       ReserveConfig memory expected = _findReserveConfig(allConfigsBefore, assetsChanged[i]);
-      expected.reserveFactor = reserveFactors[i];
+      expected.reserveFactor = 99_99;
       _requireNoChangeInConfigs(expected, _findReserveConfig(allConfigsAfter, assetsChanged[i]));
     }
   }
@@ -61,12 +52,11 @@ contract AaveV2Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_T
   function test_reserveFactorUpdates() public {
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    assertEq(_reserveFactor(AaveV2AvalancheAssets.DAIe_UNDERLYING), proposal.DAIe_RF());
-    assertEq(_reserveFactor(AaveV2AvalancheAssets.USDCe_UNDERLYING), proposal.USDCe_RF());
-    assertEq(_reserveFactor(AaveV2AvalancheAssets.USDTe_UNDERLYING), proposal.USDTe_RF());
-    assertEq(_reserveFactor(AaveV2AvalancheAssets.WETHe_UNDERLYING), proposal.WETHe_RF());
-    assertEq(_reserveFactor(AaveV2AvalancheAssets.WAVAX_UNDERLYING), proposal.WAVAX_RF());
-    assertEq(_reserveFactor(AaveV2AvalancheAssets.AAVEe_UNDERLYING), proposal.AAVEe_RF());
+    assertEq(_reserveFactor(AaveV2AvalancheAssets.DAIe_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2AvalancheAssets.USDCe_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2AvalancheAssets.USDTe_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2AvalancheAssets.WETHe_UNDERLYING), 99_99);
+    assertEq(_reserveFactor(AaveV2AvalancheAssets.WAVAX_UNDERLYING), 99_99);
   }
 
   function _reserveFactor(address asset) internal view returns (uint256 reserveFactor) {

@@ -21,7 +21,7 @@ contract AaveV3EthereumLido_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_2026111
   AaveV3EthereumLido_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26393644);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26607459);
     proposal = new AaveV3EthereumLido_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

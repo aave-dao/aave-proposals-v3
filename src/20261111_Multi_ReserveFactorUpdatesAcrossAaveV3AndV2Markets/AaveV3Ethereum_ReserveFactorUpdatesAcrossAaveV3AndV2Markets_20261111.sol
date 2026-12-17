@@ -16,15 +16,12 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is
   AaveV3PayloadEthereum
 {
   uint256 public constant DAI_RF = 30_00;
-  uint256 public constant WBTC_RF = 100_00;
-  uint256 public constant cbBTC_RF = 100_00;
+  uint256 public constant WBTC_RF = 75_00;
+  uint256 public constant cbBTC_RF = 75_00;
   uint256 public constant wstETH_RF = 100_00;
   uint256 public constant LINK_RF = 50_00;
   uint256 public constant weETH_RF = 100_00;
-  uint256 public constant tBTC_RF = 100_00;
-  uint256 public constant FBTC_RF = 100_00;
   uint256 public constant cbETH_RF = 100_00;
-  uint256 public constant rETH_RF = 100_00;
 
   function borrowsUpdates()
     public
@@ -33,7 +30,7 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is
     returns (IAaveV3ConfigEngine.BorrowUpdate[] memory)
   {
     IAaveV3ConfigEngine.BorrowUpdate[]
-      memory borrowUpdates = new IAaveV3ConfigEngine.BorrowUpdate[](10);
+      memory borrowUpdates = new IAaveV3ConfigEngine.BorrowUpdate[](7);
 
     borrowUpdates[0] = IAaveV3ConfigEngine.BorrowUpdate({
       asset: AaveV3EthereumAssets.DAI_UNDERLYING,
@@ -72,28 +69,10 @@ contract AaveV3Ethereum_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is
       reserveFactor: weETH_RF
     });
     borrowUpdates[6] = IAaveV3ConfigEngine.BorrowUpdate({
-      asset: AaveV3EthereumAssets.tBTC_UNDERLYING,
-      enabledToBorrow: EngineFlags.KEEP_CURRENT,
-      flashloanable: EngineFlags.KEEP_CURRENT,
-      reserveFactor: tBTC_RF
-    });
-    borrowUpdates[7] = IAaveV3ConfigEngine.BorrowUpdate({
-      asset: AaveV3EthereumAssets.FBTC_UNDERLYING,
-      enabledToBorrow: EngineFlags.KEEP_CURRENT,
-      flashloanable: EngineFlags.KEEP_CURRENT,
-      reserveFactor: FBTC_RF
-    });
-    borrowUpdates[8] = IAaveV3ConfigEngine.BorrowUpdate({
       asset: AaveV3EthereumAssets.cbETH_UNDERLYING,
       enabledToBorrow: EngineFlags.KEEP_CURRENT,
       flashloanable: EngineFlags.KEEP_CURRENT,
       reserveFactor: cbETH_RF
-    });
-    borrowUpdates[9] = IAaveV3ConfigEngine.BorrowUpdate({
-      asset: AaveV3EthereumAssets.rETH_UNDERLYING,
-      enabledToBorrow: EngineFlags.KEEP_CURRENT,
-      flashloanable: EngineFlags.KEEP_CURRENT,
-      reserveFactor: rETH_RF
     });
 
     return borrowUpdates;

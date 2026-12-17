@@ -19,13 +19,13 @@ contract AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Te
   uint256 internal constant USDCn_RF = 15_00;
   uint256 internal constant WETH_RF = 20_00;
   uint256 internal constant USDT_RF = 15_00;
-  uint256 internal constant WBTC_RF = 100_00;
+  uint256 internal constant WBTC_RF = 75_00;
   uint256 internal constant wstETH_RF = 100_00;
 
   AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('optimism'), 159412475);
+    vm.createSelectFork(vm.rpcUrl('optimism'), 160699598);
     proposal = new AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

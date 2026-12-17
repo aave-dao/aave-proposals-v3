@@ -23,7 +23,7 @@ contract AaveV3Plasma_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test
   AaveV3Plasma_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('plasma'), 37480349);
+    vm.createSelectFork(vm.rpcUrl('plasma'), 40022297);
     proposal = new AaveV3Plasma_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 
