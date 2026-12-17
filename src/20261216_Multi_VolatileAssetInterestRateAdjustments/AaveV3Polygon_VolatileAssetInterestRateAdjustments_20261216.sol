@@ -24,9 +24,9 @@ contract AaveV3Polygon_VolatileAssetInterestRateAdjustments_20261216 is AaveV3Pa
       asset: AaveV3PolygonAssets.WPOL_UNDERLYING,
       params: IAaveV3ConfigEngine.InterestRateInputData({
         optimalUsageRatio: 45_00,
-        baseVariableBorrowRate: 10_00,
+        baseVariableBorrowRate: 20_00,
         variableRateSlope1: 2_50,
-        variableRateSlope2: 62_50
+        variableRateSlope2: 52_50
       })
     });
     rateStrategies[1] = IAaveV3ConfigEngine.RateStrategyUpdate({

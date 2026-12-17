@@ -251,9 +251,9 @@ export const config: ConfigFile = {
             asset: 'WPOL',
             params: {
               optimalUtilizationRate: '45',
-              baseVariableBorrowRate: '10',
+              baseVariableBorrowRate: '20',
               variableRateSlope1: '2.5',
-              variableRateSlope2: '62.5',
+              variableRateSlope2: '52.5',
             },
           },
           {
