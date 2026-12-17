@@ -308,10 +308,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
       MAX_FUNDING_AMOUNT + 1,
       'collector holds more than the limit'
     );
-    vm.prank(GhoEthereum.RISK_COUNCIL);
-    vm.expectRevert(
-      abi.encodeWithSelector(IsGhoSteward.FundingAmountExceeded.selector, MAX_FUNDING_AMOUNT)
-    );
+    _expectFundingAmountExceeded();
     steward.fundSGho(MAX_FUNDING_AMOUNT + 1);
   }
 
@@ -479,7 +476,10 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
       IERC20 aToken = IERC20(aTokens[i]);
       uint256 collectorBefore = aToken.balanceOf(collector);
       uint256 sghoBefore = gho.balanceOf(GhoEthereum.SGHO);
-      assertGe(collectorBefore, MAX_FUNDING_AMOUNT, 'collector holds the aToken amount');
+      assertGt(collectorBefore, MAX_FUNDING_AMOUNT, 'collector holds more than the limit');
+
+      _expectFundingAmountExceeded();
+      steward.fundSGhoFromAToken(address(aToken), MAX_FUNDING_AMOUNT + 1);
 
       vm.prank(GhoEthereum.RISK_COUNCIL);
       steward.fundSGhoFromAToken(address(aToken), MAX_FUNDING_AMOUNT);
@@ -515,6 +515,14 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     uint256 collectorBefore = spoke.balanceOf(collector);
     uint256 sghoBefore = gho.balanceOf(GhoEthereum.SGHO);
     uint256 sharesNeeded = spoke.previewWithdraw(MAX_FUNDING_AMOUNT);
+    assertGt(
+      spoke.maxWithdraw(collector),
+      MAX_FUNDING_AMOUNT,
+      'collector holds more than the limit'
+    );
+
+    _expectFundingAmountExceeded();
+    steward.fundSGhoFromVault(address(spoke), MAX_FUNDING_AMOUNT + 1);
 
     vm.prank(GhoEthereum.RISK_COUNCIL);
     steward.fundSGhoFromVault(address(spoke), MAX_FUNDING_AMOUNT);
@@ -723,6 +731,13 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
 
   function _implementation(address proxy) internal view returns (address) {
     return address(uint160(uint256(vm.load(proxy, ERC1967Utils.IMPLEMENTATION_SLOT))));
+  }
+
+  function _expectFundingAmountExceeded() internal {
+    vm.prank(GhoEthereum.RISK_COUNCIL);
+    vm.expectRevert(
+      abi.encodeWithSelector(IsGhoSteward.FundingAmountExceeded.selector, MAX_FUNDING_AMOUNT)
+    );
   }
 
   function _expectUnauthorized(address caller, bytes32 role) internal {
