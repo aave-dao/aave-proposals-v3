@@ -162,4 +162,34 @@ contract AaveV3Scroll_WindDownOfDeprecatedAaveV3Markets_20261216_Test is
       false
     );
   }
+
+  /// @dev Holds debt and collateral at the fork block
+  address internal constant BORROWER = 0x2720e8Dd908bc3FF02dbD046079c0825728Ecaf7;
+
+  /// @dev After execution, with the 4 price sources it replaces revert, as a retired feed may, a current borrower repays and withdraws
+  function test_borrowerExits() public {
+    _executeAndRetireFeeds(
+      AaveV3Scroll.POOL,
+      AaveV3Scroll.POOL_ADDRESSES_PROVIDER,
+      address(proposal),
+      4
+    );
+    _checkBorrowerExits(AaveV3Scroll.POOL, AaveV3Scroll.AAVE_PROTOCOL_DATA_PROVIDER, BORROWER);
+  }
+
+  /// @dev After execution, with the 4 price sources it replaces revert, as a retired feed may, the borrower can be liquidated once undercollateralized
+  function test_liquidation() public {
+    _executeAndRetireFeeds(
+      AaveV3Scroll.POOL,
+      AaveV3Scroll.POOL_ADDRESSES_PROVIDER,
+      address(proposal),
+      4
+    );
+    _checkLiquidation(
+      AaveV3Scroll.POOL,
+      AaveV3Scroll.POOL_ADDRESSES_PROVIDER,
+      AaveV3Scroll.AAVE_PROTOCOL_DATA_PROVIDER,
+      BORROWER
+    );
+  }
 }

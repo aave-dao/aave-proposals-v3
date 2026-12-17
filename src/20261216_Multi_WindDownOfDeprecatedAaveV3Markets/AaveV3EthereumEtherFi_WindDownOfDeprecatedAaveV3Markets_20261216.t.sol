@@ -160,4 +160,38 @@ contract AaveV3EthereumEtherFi_WindDownOfDeprecatedAaveV3Markets_20261216_Test i
       false
     );
   }
+
+  /// @dev Holds debt and collateral at the fork block
+  address internal constant BORROWER = 0x07132F1829F05925f80da33aFb21b3D3AF4A0a16;
+
+  /// @dev After execution, with its price sources stay, so no feed is retired, a current borrower repays and withdraws
+  function test_borrowerExits() public {
+    _executeAndRetireFeeds(
+      AaveV3EthereumEtherFi.POOL,
+      AaveV3EthereumEtherFi.POOL_ADDRESSES_PROVIDER,
+      address(proposal),
+      0
+    );
+    _checkBorrowerExits(
+      AaveV3EthereumEtherFi.POOL,
+      AaveV3EthereumEtherFi.AAVE_PROTOCOL_DATA_PROVIDER,
+      BORROWER
+    );
+  }
+
+  /// @dev After execution, with its price sources stay, so no feed is retired, the borrower can be liquidated once undercollateralized
+  function test_liquidation() public {
+    _executeAndRetireFeeds(
+      AaveV3EthereumEtherFi.POOL,
+      AaveV3EthereumEtherFi.POOL_ADDRESSES_PROVIDER,
+      address(proposal),
+      0
+    );
+    _checkLiquidation(
+      AaveV3EthereumEtherFi.POOL,
+      AaveV3EthereumEtherFi.POOL_ADDRESSES_PROVIDER,
+      AaveV3EthereumEtherFi.AAVE_PROTOCOL_DATA_PROVIDER,
+      BORROWER
+    );
+  }
 }

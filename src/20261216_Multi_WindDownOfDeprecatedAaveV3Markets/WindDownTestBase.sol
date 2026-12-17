@@ -5,9 +5,14 @@ import {IACLManager, IAaveOracle, IPool, IPoolAddressesProvider, IPoolDataProvid
 import {IDefaultInterestRateStrategyV2} from 'aave-v3-origin/contracts/interfaces/IDefaultInterestRateStrategyV2.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {Test} from 'forge-std/Test.sol';
+import {IERC20} from 'forge-std/interfaces/IERC20.sol';
 
 interface IOwnable {
   function owner() external view returns (address);
+}
+
+interface IPriceOracleSentinelLike {
+  function getSequencerOracle() external view returns (address);
 }
 
 interface IFixedPriceAdapter {
@@ -164,6 +169,185 @@ abstract contract WindDownTestBase is Test {
       assertEq(a.borrowCap, b.borrowCap, 'borrow cap kept');
       assertEq(a.supplyCap, b.supplyCap, 'supply cap kept');
     }
+  }
+
+  /// @dev Executes the payload, then makes every price source it replaced revert, and the sequencer oracle of a removed
+  ///      sentinel, as a retired feed may. Every reserve must still be priced.
+  function _executeAndRetireFeeds(
+    IPool pool,
+    IPoolAddressesProvider addressesProvider,
+    address proposal,
+    uint256 expectedRetired
+  ) internal {
+    IAaveOracle oracle = IAaveOracle(addressesProvider.getPriceOracle());
+    address sentinel = addressesProvider.getPriceOracleSentinel();
+    address[] memory assets = pool.getReservesList();
+    address[] memory sourcesBefore = new address[](assets.length);
+    for (uint256 i; i < assets.length; i++) sourcesBefore[i] = oracle.getSourceOfAsset(assets[i]);
+
+    GovV3Helpers.executePayload(vm, proposal);
+
+    uint256 retired;
+    for (uint256 i; i < assets.length; i++) {
+      if (oracle.getSourceOfAsset(assets[i]) != sourcesBefore[i]) {
+        vm.mockCallRevert(sourcesBefore[i], bytes(''), bytes('RETIRED'));
+        retired++;
+      }
+    }
+    assertEq(retired, expectedRetired, 'retired price sources');
+    if (sentinel != address(0) && addressesProvider.getPriceOracleSentinel() == address(0)) {
+      vm.mockCallRevert(
+        IPriceOracleSentinelLike(sentinel).getSequencerOracle(),
+        bytes(''),
+        bytes('RETIRED')
+      );
+    }
+
+    for (uint256 i; i < assets.length; i++) {
+      assertGt(oracle.getAssetPrice(assets[i]), 0, 'priced without the retired feeds');
+    }
+  }
+
+  /// @dev A current borrower repays all debt, then withdraws all collateral the reserves can pay out
+  function _checkBorrowerExits(
+    IPool pool,
+    IPoolDataProvider dataProvider,
+    address borrower
+  ) internal {
+    address[] memory assets = pool.getReservesList();
+    assertGt(_totalDebt(pool, borrower), 0, 'borrower has debt');
+
+    for (uint256 i; i < assets.length; i++) {
+      uint256 debt = _debt(dataProvider, assets[i], borrower);
+      if (debt == 0) continue;
+      deal(assets[i], borrower, IERC20(assets[i]).balanceOf(borrower) + debt * 2);
+      vm.startPrank(borrower);
+      IERC20(assets[i]).approve(address(pool), type(uint256).max);
+      pool.repay(assets[i], type(uint256).max, 2, borrower);
+      vm.stopPrank();
+      assertEq(_debt(dataProvider, assets[i], borrower), 0, 'debt repaid');
+    }
+    assertEq(_totalDebt(pool, borrower), 0, 'no debt left');
+
+    for (uint256 i; i < assets.length; i++) {
+      _withdrawAll(pool, dataProvider, assets[i], borrower);
+    }
+  }
+
+  /// @dev Withdraws the borrower's whole supply, or all the reserve's liquidity if that is less
+  function _withdrawAll(
+    IPool pool,
+    IPoolDataProvider dataProvider,
+    address asset,
+    address borrower
+  ) internal {
+    uint256 supplied = _supplied(dataProvider, asset, borrower);
+    if (supplied == 0) return;
+    (address aToken, , ) = dataProvider.getReserveTokensAddresses(asset);
+    uint256 liquidity = IERC20(asset).balanceOf(aToken);
+    uint256 amount = supplied < liquidity ? supplied : liquidity;
+    if (amount == 0) return;
+    uint256 balanceBefore = IERC20(asset).balanceOf(borrower);
+    vm.prank(borrower);
+    pool.withdraw(asset, supplied <= liquidity ? type(uint256).max : amount, borrower);
+    assertEq(IERC20(asset).balanceOf(borrower) - balanceBefore, amount, 'collateral withdrawn');
+  }
+
+  /// @dev Lowers the price of the borrower's largest collateral until the position can be liquidated, then
+  ///      liquidates it against its largest debt
+  function _checkLiquidation(
+    IPool pool,
+    IPoolAddressesProvider addressesProvider,
+    IPoolDataProvider dataProvider,
+    address borrower
+  ) internal {
+    IAaveOracle oracle = IAaveOracle(addressesProvider.getPriceOracle());
+    (address collateral, address debtAsset) = _largestPositions(
+      pool,
+      oracle,
+      dataProvider,
+      borrower
+    );
+
+    address source = oracle.getSourceOfAsset(collateral);
+    uint256 collateralPrice = oracle.getAssetPrice(collateral);
+    while (_healthFactor(pool, borrower) >= 1e18) {
+      collateralPrice = (collateralPrice * 8) / 10;
+      vm.mockCall(
+        source,
+        abi.encodeWithSignature('latestAnswer()'),
+        abi.encode(int256(collateralPrice))
+      );
+    }
+
+    uint256 debtBefore = _debt(dataProvider, debtAsset, borrower);
+    (address aToken, , ) = dataProvider.getReserveTokensAddresses(collateral);
+    address liquidator = makeAddr('liquidator');
+    deal(debtAsset, liquidator, debtBefore);
+    vm.startPrank(liquidator);
+    IERC20(debtAsset).approve(address(pool), type(uint256).max);
+    pool.liquidationCall(collateral, debtAsset, borrower, type(uint256).max, true);
+    vm.stopPrank();
+
+    assertLt(_debt(dataProvider, debtAsset, borrower), debtBefore, 'debt liquidated');
+    assertGt(IERC20(aToken).balanceOf(liquidator), 0, 'collateral seized');
+  }
+
+  function _largestPositions(
+    IPool pool,
+    IAaveOracle oracle,
+    IPoolDataProvider dataProvider,
+    address borrower
+  ) internal view returns (address collateral, address debtAsset) {
+    address[] memory assets = pool.getReservesList();
+    uint256 maxCollateral;
+    uint256 maxDebt;
+    for (uint256 i; i < assets.length; i++) {
+      uint256 price = oracle.getAssetPrice(assets[i]);
+      uint256 collateralValue = _isCollateral(dataProvider, assets[i], borrower)
+        ? _supplied(dataProvider, assets[i], borrower) * price
+        : 0;
+      uint256 debtValue = _debt(dataProvider, assets[i], borrower) * price;
+      if (collateralValue > maxCollateral)
+        (maxCollateral, collateral) = (collateralValue, assets[i]);
+      if (debtValue > maxDebt) (maxDebt, debtAsset) = (debtValue, assets[i]);
+    }
+    assertTrue(
+      collateral != address(0) && debtAsset != address(0),
+      'borrower has collateral and debt'
+    );
+  }
+
+  function _supplied(
+    IPoolDataProvider dataProvider,
+    address asset,
+    address user
+  ) internal view returns (uint256 a) {
+    (a, , , , , , , , ) = dataProvider.getUserReserveData(asset, user);
+  }
+
+  function _debt(
+    IPoolDataProvider dataProvider,
+    address asset,
+    address user
+  ) internal view returns (uint256 d) {
+    (, , d, , , , , , ) = dataProvider.getUserReserveData(asset, user);
+  }
+
+  function _isCollateral(
+    IPoolDataProvider dataProvider,
+    address asset,
+    address user
+  ) internal view returns (bool c) {
+    (, , , , , , , , c) = dataProvider.getUserReserveData(asset, user);
+  }
+
+  function _totalDebt(IPool pool, address user) internal view returns (uint256 d) {
+    (, d, , , , ) = pool.getUserAccountData(user);
+  }
+
+  function _healthFactor(IPool pool, address user) internal view returns (uint256 hf) {
+    (, , , , , hf) = pool.getUserAccountData(user);
   }
 
   function _state(
