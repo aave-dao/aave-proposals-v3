@@ -54,8 +54,10 @@ interface IsGho {
 
   /**
    * @notice Returns the scheduled rate update and its effective timestamp, or zeros if none is pending.
+   * @return newRate The scheduled target rate, in basis points.
+   * @return effectiveAt The timestamp at which the scheduled rate takes effect.
    */
-  function pendingTargetRate() external view returns (uint16, uint40);
+  function pendingTargetRate() external view returns (uint16 newRate, uint40 effectiveAt);
 
   /**
    * @notice Returns the timestamp of the last checkpoint.
