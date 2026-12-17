@@ -1,0 +1,35 @@
+src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveCodebaseLicenceRecordsAlignment_20261216.s.sol
+  s_62b9f2baf5fcc1::t_052731899d1717 1-63
+src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveCodebaseLicenceRecordsAlignment.md
+  s_62b9f2baf5fcc1::t_8a0e718401d0f3 5,67
+  s_62b9f2baf5fcc1::t_052731899d1717 1-4,6-66,68-72
+src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216.t.sol
+  s_62b9f2baf5fcc1::t_48dc3f0268fb53 9
+  s_62b9f2baf5fcc1::t_052731899d1717 1-8,10-51,53-56
+  s_62b9f2baf5fcc1::t_0e42b58bef3eb0 52
+src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/config.ts
+  s_62b9f2baf5fcc1::t_8a0e718401d0f3 13
+  s_62b9f2baf5fcc1::t_052731899d1717 1-12,14-17
+src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216.sol
+  s_62b9f2baf5fcc1::t_052731899d1717 1-8,10-18,20-22
+  s_62b9f2baf5fcc1::t_8a0e718401d0f3 9
+  s_62b9f2baf5fcc1::t_0e42b58bef3eb0 19
+diffs/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216_before_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216_after.md
+  s_62b9f2baf5fcc1::t_cd04a74d344837 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b312f61c966299103a25472e1ee75101487f0665",
+  "prompts": {},
+  "sessions": {
+    "s_62b9f2baf5fcc1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bfb52d66-ec5f-4905-80f2-97389d2e5ba2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Prince <sinhaprince013@gmail.com>"
+    }
+  }
+}
