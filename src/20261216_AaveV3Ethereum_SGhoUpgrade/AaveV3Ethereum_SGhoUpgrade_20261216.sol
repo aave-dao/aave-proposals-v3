@@ -11,7 +11,8 @@ import {GhoEthereum} from 'aave-address-book/GhoEthereum.sol';
 import {GovernanceV3Ethereum} from 'aave-address-book/GovernanceV3Ethereum.sol';
 import {MiscEthereum} from 'aave-address-book/MiscEthereum.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
-import {IsGho, IsGhoLegacy, IsGhoStoragePatch} from 'src/interfaces/IsGho.sol';
+import {IsGho} from 'src/interfaces/IsGho.sol';
+import {IsGhoLegacy, IsGhoStoragePatch} from './IsGhoUpgrade.sol';
 import {IsGhoSteward} from 'src/interfaces/IsGhoSteward.sol';
 
 /**
