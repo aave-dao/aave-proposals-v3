@@ -102,10 +102,10 @@ TokenLogic and associated entities have no undisclosed material conflicts of int
 
 ## References
 
-- Implementation: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022.sol)
-- Tests: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022.t.sol)
-- PT Risk Oracle implementation: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022.sol)
-- PT Risk Oracle tests: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022.t.sol)
+- Implementation: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/5f99dfa71a9e9ec3d4f419df864a47361cde889d/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022.sol)
+- Tests: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/5f99dfa71a9e9ec3d4f419df864a47361cde889d/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma_20261022.t.sol)
+- PT Risk Oracle implementation: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/5f99dfa71a9e9ec3d4f419df864a47361cde889d/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022.sol)
+- PT Risk Oracle tests: [AaveV3Plasma](https://github.com/aave-dao/aave-proposals-v3/blob/5f99dfa71a9e9ec3d4f419df864a47361cde889d/src/20261022_AaveV3Plasma_AssetListingPendlePTsUSDe28JAN2027Plasma/AaveV3Plasma_PTRiskOraclePTsUSDe28JAN2027Plasma_20261022.t.sol)
 - [Discussion](https://governance.aave.com/t/direct-to-aip-onboard-pt-susde-28jan2027-to-aave-v3-plasma-instance/25902)
 - [LlamaRisk recommendation](https://governance.aave.com/t/direct-to-aip-onboard-pt-susde-28jan2027-to-aave-v3-plasma-instance/25902/2)
 
