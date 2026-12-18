@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
+/**
+ * @title IGsm
+ * @author Aave
+ * @notice Interface of the Gsm contract
+ * @dev Adapted from https://github.com/aave-dao/gho-origin/blob/859b070bf02ed8fd7332b6b2d2278f4e390686ee/src/contracts/facilitators/gsm/interfaces/IGsm.sol
+ */
 interface IGsm {
   /**
    * @notice Buys the GSM underlying asset in exchange for selling GHO

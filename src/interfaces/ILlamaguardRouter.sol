@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-/// @dev The LlamaGuard Router entry points a CRE keeper route uses.
+/**
+ * @notice The LlamaGuard Router entry points a CRE keeper route uses.
+ * @dev Adapted from https://github.com/llama-risk/llamaguard-contracts/blob/148c22b109247fe8f457ee13dc9bc1ca5b26fabb/src/LlamaguardRiskOracleRouter.sol
+ */
 interface ILlamaguardRouter {
   function addRoute(
     bytes32 workflowId,
