@@ -6,7 +6,7 @@ discussions: "https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusd
 
 ## Simple Summary
 
-TokenLogic proposes onboarding syrupUSDG to Aave V3 Arbitrum as collateral only within a new stablecoin-borrowing E-Mode.
+This proposal onboards syrupUSDG to Aave V3 Arbitrum as collateral only within a new stablecoin-borrowing E-Mode.
 
 ## Motivation
 
