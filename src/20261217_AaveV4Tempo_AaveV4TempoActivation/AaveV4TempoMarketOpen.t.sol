@@ -9,7 +9,8 @@ import {AaveV4TempoSpokePriceFeeds} from './AaveV4Tempo.sol';
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**
- * @dev User flows on the Tempo market: closed before the payload, open after it.
+ * @dev User flows on the Tempo market: closed before the payload, open after it on the Main Spoke.
+ *      The OUSD TokenizationSpoke stays closed until the Security Council enables it.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoMarketOpen.t.sol -vv
  */
@@ -35,21 +36,44 @@ contract AaveV4TempoMarketOpen_Test is AaveV4TempoActivationTestBase {
     vm.stopPrank();
   }
 
-  /// @dev Supply, borrow, repay and withdraw on the Main Spoke, a liquidation after a cbBTC price
-  /// drop, then deposit and withdraw on the OUSD TokenizationSpoke.
+  /// @dev Supply, borrow, repay and withdraw on the Main Spoke, and a liquidation after a cbBTC
+  /// price drop.
   function test_e2e() public activated {
     uint256 snapshotId = vm.snapshotState();
     _supplyBorrowRepayWithdraw();
     vm.revertToState(snapshotId);
     _liquidation();
-    vm.revertToState(snapshotId);
+  }
+
+  /// @dev The generic e2e suite of the helpers over the Main Spoke and its position managers. Its
+  /// tokenization suite cannot run on a halted spoke: deposits and mints must revert instead.
+  function test_e2eHelpers() public activated {
+    e2eTestAllSpokes({spokes: _getSpokes(), testPositionManagers: true});
+    _assertTokenizationSpokeClosed();
+  }
+
+  function test_tokenizationSpokeIsClosedAfterActivation() public activated {
+    _assertTokenizationSpokeClosed();
+  }
+
+  /// @dev The later step: the Security Council Safe has its Executor call the HubConfigurator.
+  /// Only the halted flag of the pair changes, then deposits and withdrawals work.
+  function test_securityCouncilEnablesTokenizationSpoke() public activated {
+    emit log_named_bytes('Safe calldata to the Executor', _enableTokenizationSpokeCalldata());
+    _enableTokenizationSpokeThroughSecurityCouncil();
+
+    _assertHalted({tokenizationPair: false, otherPairs: false});
+    IHub.SpokeConfig memory config = HUB.getSpokeConfig(OUSD_ID, address(TOKENIZATION_SPOKE));
+    assertEq(config.addCap, 2_500_000, 'add cap');
+    assertEq(config.drawCap, 0, 'draw cap');
+    assertEq(config.riskPremiumThreshold, 0, 'risk premium threshold');
+
     _tokenizationSpokeDepositWithdraw();
   }
 
-  /// @dev The generic e2e suite of the helpers over the Main Spoke, its position managers and the
-  /// OUSD TokenizationSpoke.
-  function test_e2eHelpers() public activated {
-    e2eTestAllSpokes({spokes: _getSpokes(), testPositionManagers: true});
+  /// @dev The tokenization suite of the helpers, once the Security Council has enabled the spoke.
+  function test_e2eHelpersTokenizationSpokeOnceEnabled() public activated {
+    _enableTokenizationSpokeThroughSecurityCouncil();
     e2eTestAllTokenizationSpokes(_getTokenizationSpokes());
   }
 
@@ -152,6 +176,19 @@ contract AaveV4TempoMarketOpen_Test is AaveV4TempoActivationTestBase {
       HEALTH_FACTOR_ONE,
       'health factor after'
     );
+  }
+
+  function _assertTokenizationSpokeClosed() internal {
+    deal2({asset: OUSD, user: carol, amount: 200e6});
+    vm.startPrank(carol);
+    IERC20(OUSD).approve(address(TOKENIZATION_SPOKE), 200e6);
+    vm.expectRevert(IHub.SpokeHalted.selector, address(HUB));
+    TOKENIZATION_SPOKE.deposit({assets: 100e6, receiver: carol});
+    vm.expectRevert(IHub.SpokeHalted.selector, address(HUB));
+    TOKENIZATION_SPOKE.mint({shares: 100e6, receiver: carol});
+    vm.stopPrank();
+    assertEq(TOKENIZATION_SPOKE.maxDeposit(carol), 0, 'max deposit');
+    assertEq(TOKENIZATION_SPOKE.maxMint(carol), 0, 'max mint');
   }
 
   function _tokenizationSpokeDepositWithdraw() internal {

@@ -17,7 +17,9 @@ import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4Te
  * @dev Shared fork setup for the Tempo activation tests. Forks Tempo with the market deployed,
  *      configured and halted, replays the deployer's relinquish and the Security Council Safe setup
  *      batch where the fork does not show them yet, and executes the payload the way it will be on
- *      chain: the Security Council Safe calls its Executor, which delegatecalls the payload.
+ *      chain: the Security Council Safe calls its Executor, which delegatecalls the payload. The
+ *      payload leaves the OUSD TokenizationSpoke halted; the Security Council enables it later with
+ *      a call through the same Executor.
  */
 abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
   uint256 internal constant FORK_BLOCK = 54423390;
@@ -51,6 +53,8 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
   uint256 internal constant ASSET_COUNT = 2;
   /// @dev TreasurySpoke and Main Spoke on both assets, plus the OUSD TokenizationSpoke.
   uint256 internal constant SPOKE_PAIR_COUNT = 5;
+  /// @dev Every pair but (OUSD, OUSD TokenizationSpoke), which the payload leaves halted.
+  uint256 internal constant UNHALTED_PAIR_COUNT = 4;
 
   AaveV4Tempo_AaveV4TempoActivation_20261217 internal proposal;
 
@@ -74,6 +78,29 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
       data: '',
       withDelegatecall: true
     });
+  }
+
+  /// @dev The call the Security Council Safe sends to its Executor to enable the OUSD
+  /// TokenizationSpoke after activation. The Executor calls the HubConfigurator, on which it holds
+  /// role 200.
+  function _enableTokenizationSpokeCalldata() internal pure returns (bytes memory) {
+    return
+      abi.encodeCall(
+        IExecutor.executeTransaction,
+        (
+          address(HUB_CONFIGURATOR),
+          0,
+          'updateSpokeHalted(address,uint256,address,bool)',
+          abi.encode(address(HUB), OUSD_ID, address(TOKENIZATION_SPOKE), false),
+          false
+        )
+      );
+  }
+
+  function _enableTokenizationSpokeThroughSecurityCouncil() internal {
+    vm.prank(SECURITY_COUNCIL);
+    (bool success, ) = EXECUTOR.call(_enableTokenizationSpokeCalldata());
+    assertTrue(success, 'enabling the OUSD TokenizationSpoke');
   }
 
   function _executePayloadWithRecording(
@@ -126,21 +153,34 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
     diffV4Snapshots(reportName);
   }
 
-  function _assertHaltedEverywhere(bool halted) internal view {
+  /// @dev `tokenizationPair` is the expected flag of (OUSD, OUSD TokenizationSpoke), `otherPairs`
+  /// that of the four pairs the payload unhalts.
+  function _assertHalted(bool tokenizationPair, bool otherPairs) internal view {
     uint256 assetCount = HUB.getAssetCount();
     assertEq(assetCount, ASSET_COUNT, 'asset count');
     uint256 pairCount;
+    uint256 otherPairCount;
     for (uint256 assetId; assetId < assetCount; ++assetId) {
       uint256 spokeCount = HUB.getSpokeCount(assetId);
       for (uint256 i; i < spokeCount; ++i) {
         address spoke = HUB.getSpokeAddress({assetId: assetId, index: i});
         IHub.SpokeConfig memory config = HUB.getSpokeConfig(assetId, spoke);
         assertTrue(config.active, 'active');
-        assertEq(config.halted, halted, 'halted');
+        if (_isTokenizationPair(assetId, spoke)) {
+          assertEq(config.halted, tokenizationPair, 'OUSD TokenizationSpoke halted');
+        } else {
+          assertEq(config.halted, otherPairs, 'halted');
+          ++otherPairCount;
+        }
         ++pairCount;
       }
     }
     assertEq(pairCount, SPOKE_PAIR_COUNT, 'spoke pair count');
+    assertEq(otherPairCount, UNHALTED_PAIR_COUNT, 'pairs other than the OUSD TokenizationSpoke');
+  }
+
+  function _isTokenizationPair(uint256 assetId, address spoke) internal pure returns (bool) {
+    return assetId == OUSD_ID && spoke == address(TOKENIZATION_SPOKE);
   }
 
   /// @dev Every role id of the aave-v4 `Roles` library. PUBLIC_ROLE is left out: the AccessManager

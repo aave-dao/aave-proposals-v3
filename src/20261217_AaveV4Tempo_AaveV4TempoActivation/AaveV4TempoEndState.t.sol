@@ -20,7 +20,7 @@ import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol
 /**
  * @dev The Tempo market once the payload has run: roles, owners, the risk steward and every
  *      parameter of the Core Hub, the Main Spoke and the OUSD TokenizationSpoke, against the values
- *      of AaveV4TempoActivation.md.
+ *      of AaveV4TempoActivation.md. The OUSD TokenizationSpoke is still halted.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoEndState.t.sol -vv
  */
@@ -35,8 +35,8 @@ contract AaveV4TempoEndState_Test is AaveV4TempoActivationTestBase {
     _executeThroughSecurityCouncil(address(proposal));
   }
 
-  function test_noPairHalted() public view {
-    _assertHaltedEverywhere(false);
+  function test_onlyTokenizationSpokePairHalted() public view {
+    _assertHalted({tokenizationPair: true, otherPairs: false});
   }
 
   function test_accessManagerRoleMembers() public view {
@@ -189,11 +189,11 @@ contract AaveV4TempoEndState_Test is AaveV4TempoActivationTestBase {
 
     // prettier-ignore
     {
-      _assertSpokeCaps({assetId: CBBTC_ID, spoke: TREASURY_SPOKE,              addCap: MAX_SPOKE_CAP, drawCap: 0,          riskPremiumThreshold: 0});
-      _assertSpokeCaps({assetId: CBBTC_ID, spoke: address(SPOKE),              addCap: 250,           drawCap: 0,          riskPremiumThreshold: 0});
-      _assertSpokeCaps({assetId: OUSD_ID,  spoke: TREASURY_SPOKE,              addCap: MAX_SPOKE_CAP, drawCap: 0,          riskPremiumThreshold: 0});
-      _assertSpokeCaps({assetId: OUSD_ID,  spoke: address(SPOKE),              addCap: 25_000_000,    drawCap: 22_500_000, riskPremiumThreshold: 1100_00});
-      _assertSpokeCaps({assetId: OUSD_ID,  spoke: address(TOKENIZATION_SPOKE), addCap: 2_500_000,     drawCap: 0,          riskPremiumThreshold: 0});
+      _assertSpokeCaps({assetId: CBBTC_ID, spoke: TREASURY_SPOKE,              addCap: MAX_SPOKE_CAP, drawCap: 0,          riskPremiumThreshold: 0,       halted: false});
+      _assertSpokeCaps({assetId: CBBTC_ID, spoke: address(SPOKE),              addCap: 250,           drawCap: 0,          riskPremiumThreshold: 0,       halted: false});
+      _assertSpokeCaps({assetId: OUSD_ID,  spoke: TREASURY_SPOKE,              addCap: MAX_SPOKE_CAP, drawCap: 0,          riskPremiumThreshold: 0,       halted: false});
+      _assertSpokeCaps({assetId: OUSD_ID,  spoke: address(SPOKE),              addCap: 25_000_000,    drawCap: 22_500_000, riskPremiumThreshold: 1100_00, halted: false});
+      _assertSpokeCaps({assetId: OUSD_ID,  spoke: address(TOKENIZATION_SPOKE), addCap: 2_500_000,     drawCap: 0,          riskPremiumThreshold: 0,       halted: true});
     }
   }
 
@@ -335,12 +335,13 @@ contract AaveV4TempoEndState_Test is AaveV4TempoActivationTestBase {
     address spoke,
     uint256 addCap,
     uint256 drawCap,
-    uint256 riskPremiumThreshold
+    uint256 riskPremiumThreshold,
+    bool halted
   ) internal view {
     assertTrue(HUB.isSpokeListed(assetId, spoke), 'spoke not listed');
     IHub.SpokeConfig memory config = HUB.getSpokeConfig(assetId, spoke);
     assertTrue(config.active, 'active');
-    assertFalse(config.halted, 'halted');
+    assertEq(config.halted, halted, 'halted');
     assertEq(config.addCap, addCap, 'add cap');
     assertEq(config.drawCap, drawCap, 'draw cap');
     assertEq(config.riskPremiumThreshold, riskPremiumThreshold, 'risk premium threshold');

@@ -6,7 +6,9 @@ discussions: "https://governance.aave.com/t/arfc-aave-v4-deployment-on-tempo/258
 
 ## Simple summary
 
-This payload activates Aave Protocol V4 on Tempo. It accepts the ownership of the Risk Steward for the Security Council Executor, grants the Risk Steward its roles, and clears the `halted` flag on every asset-spoke pair of the Core Hub.
+This payload activates Aave Protocol V4 on Tempo. It accepts the ownership of the Risk Steward for the Security Council Executor, grants the Risk Steward its roles, and clears the `halted` flag on four of the five asset-spoke pairs of the Core Hub.
+
+The OUSD TokenizationSpoke (`waCoreOUSD`) stays halted at activation as a precaution. The Security Council can enable it later with one `updateSpokeHalted` call.
 
 ## Motivation
 
@@ -22,12 +24,12 @@ The payload is not executed by a PayloadsController. The Aave V4 Security Counci
 
 The Core Hub lists cbBTC and OUSD. It has one borrowing Spoke and one tokenization Spoke.
 
-| Contract               | Address                                                                                                                    | Role                                                                           |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Core Hub               | [0x75c61FC40bB17f74008ae035996842Fa734228bC](https://explore.tempo.xyz/address/0x75c61FC40bB17f74008ae035996842Fa734228bC) | Holds the cbBTC and OUSD liquidity                                             |
-| Main Spoke             | [0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12](https://explore.tempo.xyz/address/0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12) | cbBTC is collateral and cannot be borrowed. OUSD is borrowable, not collateral |
-| OUSD TokenizationSpoke | [0x9970c662ebfffE0A1c765071739D839979F9FB1F](https://explore.tempo.xyz/address/0x9970c662ebfffE0A1c765071739D839979F9FB1F) | `Wrapped Aave Core OUSD` (`waCoreOUSD`), an ERC-4626 share token, supply only  |
-| TreasurySpoke          | [0xC80fdca153c7f09f4599a584847299BADc29859F](https://explore.tempo.xyz/address/0xC80fdca153c7f09f4599a584847299BADc29859F) | Fee receiver of both assets                                                    |
+| Contract               | Address                                                                                                                    | Role                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Core Hub               | [0x75c61FC40bB17f74008ae035996842Fa734228bC](https://explore.tempo.xyz/address/0x75c61FC40bB17f74008ae035996842Fa734228bC) | Holds the cbBTC and OUSD liquidity                                                                        |
+| Main Spoke             | [0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12](https://explore.tempo.xyz/address/0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12) | cbBTC is collateral and cannot be borrowed. OUSD is borrowable, not collateral                            |
+| OUSD TokenizationSpoke | [0x9970c662ebfffE0A1c765071739D839979F9FB1F](https://explore.tempo.xyz/address/0x9970c662ebfffE0A1c765071739D839979F9FB1F) | `Wrapped Aave Core OUSD` (`waCoreOUSD`), an ERC-4626 share token, supply only. Stays halted at activation |
+| TreasurySpoke          | [0xC80fdca153c7f09f4599a584847299BADc29859F](https://explore.tempo.xyz/address/0xC80fdca153c7f09f4599a584847299BADc29859F) | Fee receiver of both assets                                                                               |
 
 Both tokens have 6 decimals.
 
@@ -60,15 +62,15 @@ No reserve is paused or frozen.
 
 ### Add caps, draw caps and risk premium thresholds
 
-Caps are in whole tokens. The TreasurySpoke add cap is the maximum the Hub allows.
+Caps are in whole tokens. The TreasurySpoke add cap is the maximum the Hub allows. Every pair is active. The last column is the `halted` flag once the payload has run.
 
-| Asset | Spoke                  | Add cap    | Draw cap   | Risk premium threshold |
-| ----- | ---------------------- | ---------- | ---------- | ---------------------- |
-| cbBTC | Main Spoke             | 250        | 0          | 0                      |
-| OUSD  | Main Spoke             | 25,000,000 | 22,500,000 | 1100.00%               |
-| OUSD  | OUSD TokenizationSpoke | 2,500,000  | 0          | 0                      |
-| cbBTC | TreasurySpoke          | Maximum    | 0          | 0                      |
-| OUSD  | TreasurySpoke          | Maximum    | 0          | 0                      |
+| Asset | Spoke                  | Add cap    | Draw cap   | Risk premium threshold | Halted after activation |
+| ----- | ---------------------- | ---------- | ---------- | ---------------------- | ----------------------- |
+| cbBTC | Main Spoke             | 250        | 0          | 0                      | FALSE                   |
+| OUSD  | Main Spoke             | 25,000,000 | 22,500,000 | 1100.00%               | FALSE                   |
+| OUSD  | OUSD TokenizationSpoke | 2,500,000  | 0          | 0                      | TRUE                    |
+| cbBTC | TreasurySpoke          | Maximum    | 0          | 0                      | FALSE                   |
+| OUSD  | TreasurySpoke          | Maximum    | 0          | 0                      | FALSE                   |
 
 ### Oracle configuration
 
@@ -97,11 +99,23 @@ LlamaRisk's post does not set the following values. They follow the Aave V4 mark
 1. Calls `acceptOwnership()` on the Risk Steward ([0x2Ce400703dAcc37b7edFA99D228b8E70a4d3831B](https://explore.tempo.xyz/address/0x2Ce400703dAcc37b7edFA99D228b8E70a4d3831B)). The payload runs as the Security Council Executor, which becomes the owner.
 2. Grants the Risk Steward `HUB_CONFIGURATOR_DOMAIN_ADMIN_ROLE` (200) and `SPOKE_CONFIGURATOR_DOMAIN_ADMIN_ROLE` (400) on the AccessManager ([0x0a5E3925ba7d67013d3041297AB904A2204c011a](https://explore.tempo.xyz/address/0x0a5E3925ba7d67013d3041297AB904A2204c011a)), with no execution delay.
 3. Grants the Risk Steward `RISK_ADMIN` on the ACL manager ([0xeD1706A278980ea6d12c2415cA2Fd538351a80F7](https://explore.tempo.xyz/address/0xeD1706A278980ea6d12c2415cA2Fd538351a80F7)).
-4. Calls `HubConfigurator.updateSpokeHalted(hub, assetId, spoke, false)` for every asset of the Core Hub and every spoke registered for it. The pairs are read from the Hub at execution time. There are five today: the TreasurySpoke and the Main Spoke on both assets, and the OUSD TokenizationSpoke.
+4. Calls `HubConfigurator.updateSpokeHalted(hub, assetId, spoke, false)` for every asset of the Core Hub and every spoke registered for it, except the OUSD TokenizationSpoke. The pairs are read from the Hub at execution time. There are five today: the TreasurySpoke and the Main Spoke on both assets, and the OUSD TokenizationSpoke. The payload unhalts the first four.
 
-The payload does not change caps, `active` flags, risk premium thresholds, reserves, oracles, or any other role or owner.
+The payload does not change caps, `active` flags, risk premium thresholds, reserves, oracles, or any other role or owner. It does not change anything on the OUSD TokenizationSpoke pair.
 
 The Risk Steward is already configured with the same bounds and cooldowns as the Arc Risk Steward. Its risk council is the Safe [0x2D076d4715b34DB795F9E0F3440DBB8a40177a6B](https://explore.tempo.xyz/address/0x2D076d4715b34DB795F9E0F3440DBB8a40177a6B) (2 of 2).
+
+### OUSD TokenizationSpoke
+
+The OUSD TokenizationSpoke (`waCoreOUSD`) stays halted at activation as a precaution. Deposits and mints revert with `SpokeHalted` while it is halted. Its add cap, draw cap, risk premium threshold and `active` flag stay as configured.
+
+The Security Council can enable it later with one call to the HubConfigurator ([0xBc4aF653F60Ca0be24AcB34A8738dFeA65c4d55E](https://explore.tempo.xyz/address/0xBc4aF653F60Ca0be24AcB34A8738dFeA65c4d55E)), sent through its Executor, which holds role 200:
+
+```
+HubConfigurator.updateSpokeHalted(0x75c61FC40bB17f74008ae035996842Fa734228bC, 1, 0x9970c662ebfffE0A1c765071739D839979F9FB1F, false)
+```
+
+The arguments are the Core Hub, the OUSD asset id, the OUSD TokenizationSpoke and the new `halted` value.
 
 ### Execution
 

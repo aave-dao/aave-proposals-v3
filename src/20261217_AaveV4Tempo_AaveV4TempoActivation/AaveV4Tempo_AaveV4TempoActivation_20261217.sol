@@ -6,7 +6,7 @@ import {IHub} from 'aave-v4/hub/interfaces/IHub.sol';
 import {Roles} from 'aave-v4/deployments/utils/libraries/Roles.sol';
 import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 
-import {AaveV4Tempo, AaveV4TempoHubs} from './AaveV4Tempo.sol';
+import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoTokenizationSpokes} from './AaveV4Tempo.sol';
 import {MiscTempo} from './MiscTempo.sol';
 
 /**
@@ -15,7 +15,7 @@ import {MiscTempo} from './MiscTempo.sol';
  * - Discussion: https://governance.aave.com/t/arfc-aave-v4-deployment-on-tempo/25857
  * @dev To be executed by the Security Council Executor, which must be the pending owner of the Risk
  * Steward and hold ACCESS_MANAGER_ADMIN_ROLE and HUB_CONFIGURATOR_DOMAIN_ADMIN_ROLE on the
- * AccessManager and DEFAULT_ADMIN_ROLE on the ACL manager.
+ * AccessManager and DEFAULT_ADMIN_ROLE on the ACL manager. The OUSD TokenizationSpoke stays halted.
  */
 contract AaveV4Tempo_AaveV4TempoActivation_20261217 is IProposalGenericExecutor {
   function execute() external override {
@@ -48,6 +48,8 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217 is IProposalGenericExecutor 
 
     for (uint256 spokeId; spokeId < spokeCount; ++spokeId) {
       address spoke = hub.getSpokeAddress({assetId: assetId, index: spokeId});
+      // left halted as a precaution, the Security Council enables it later
+      if (spoke == address(AaveV4TempoTokenizationSpokes.CORE_OUSD_TOKENIZATION_SPOKE)) continue;
       AaveV4Tempo.HUB_CONFIGURATOR.updateSpokeHalted({
         hub: address(hub),
         assetId: assetId,

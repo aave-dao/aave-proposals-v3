@@ -18,12 +18,6 @@
 | --- | --- | --- |
 | halted | :white_check_mark: | :x: |
 
-### OUSD (assetId: 1) on Hub [0x75c61FC40bB17f74008ae035996842Fa734228bC](https://explore.tempo.xyz/address/0x75c61FC40bB17f74008ae035996842Fa734228bC) / Spoke [0x9970c662ebfffE0A1c765071739D839979F9FB1F](https://explore.tempo.xyz/address/0x9970c662ebfffE0A1c765071739D839979F9FB1F)
-
-| description | value before | value after |
-| --- | --- | --- |
-| halted | :white_check_mark: | :x: |
-
 ### OUSD (assetId: 1) on Hub [0x75c61FC40bB17f74008ae035996842Fa734228bC](https://explore.tempo.xyz/address/0x75c61FC40bB17f74008ae035996842Fa734228bC) / Spoke [0xC80fdca153c7f09f4599a584847299BADc29859F](https://explore.tempo.xyz/address/0xC80fdca153c7f09f4599a584847299BADc29859F)
 
 | description | value before | value after |
@@ -69,13 +63,12 @@
 | 5 | UpdateSpokeConfig(assetId: 0, spoke: 0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12, config: {addCap: 250, drawCap: 0, riskPremiumThreshold: 0, active: true, halted: false}) |
 | 6 | UpdateSpokeConfig(assetId: 1, spoke: 0xC80fdca153c7f09f4599a584847299BADc29859F, config: {addCap: 1099511627775, drawCap: 0, riskPremiumThreshold: 0, active: true, halted: false}) |
 | 7 | UpdateSpokeConfig(assetId: 1, spoke: 0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12, config: {addCap: 25000000, drawCap: 22500000, riskPremiumThreshold: 110000, active: true, halted: false}) |
-| 8 | UpdateSpokeConfig(assetId: 1, spoke: 0x9970c662ebfffE0A1c765071739D839979F9FB1F, config: {addCap: 2500000, drawCap: 0, riskPremiumThreshold: 0, active: true, halted: false}) |
 
 #### 0x74516924b6385F7F2290c5d8edd809aFeAe88429
 
 | index | event |
 | --- | --- |
-| 9 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1797583235, withDelegatecall: true, resultData: 0x) |
+| 8 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1797583235, withDelegatecall: true, resultData: 0x) |
 
 ## Raw storage changes
 
@@ -104,7 +97,6 @@
 | slot | previous value | new value |
 | --- | --- | --- |
 | 0x21bec377ecd66264a29849baa7e98785f1f041048198196b25abfd34b2189474 | 0x0000010101adb000015752a000017d7840000000000000000000000000000000 | 0x0000000101adb000015752a000017d7840000000000000000000000000000000 |
-| 0x287dac9f3e5fca3d4f7e047c09aba781be2d2ffef4de6f29d24027fa5a2801c8 | 0x00000101000000000000000000002625a0000000000000000000000000000000 | 0x00000001000000000000000000002625a0000000000000000000000000000000 |
 | 0x4ad8c360b33b38fdf850d13389d5bd185e33f8425053bc111fac4584f2d3735b | 0x000001010000000000000000ffffffffff000000000000000000000000000000 | 0x000000010000000000000000ffffffffff000000000000000000000000000000 |
 | 0xa4250d2fb4b3cbee181e3c9aa1b5fd2078ab04b0e95d89a69eccb59d0eed5940 | 0x000001010000000000000000ffffffffff000000000000000000000000000000 | 0x000000010000000000000000ffffffffff000000000000000000000000000000 |
 | 0xd8eb9b677cdd55589bff3b909ccfd31b3609427387024d4b6d1065794566034f | 0x00000101000000000000000000000000fa000000000000000000000000000000 | 0x00000001000000000000000000000000fa000000000000000000000000000000 |
@@ -154,12 +146,6 @@
       }
     },
     "0x75c61FC40bB17f74008ae035996842Fa734228bC_1_0x4BD03a51f49E67eD111Fa4BE31c0a3896296ae12": {
-      "halted": {
-        "from": true,
-        "to": false
-      }
-    },
-    "0x75c61FC40bB17f74008ae035996842Fa734228bC_1_0x9970c662ebfffE0A1c765071739D839979F9FB1F": {
       "halted": {
         "from": true,
         "to": false

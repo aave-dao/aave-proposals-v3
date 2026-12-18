@@ -57,7 +57,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
   /// @dev State the payload finds, after the relinquish and the Security Council Safe setup batch:
   /// the end state but for the steward, with every pair halted.
   function test_preconditions() public view {
-    _assertHaltedEverywhere(true);
+    _assertHalted({tokenizationPair: true, otherPairs: true});
 
     assertEq(RISK_STEWARD.owner(), DEPLOYER, 'steward owner');
     assertEq(RISK_STEWARD.pendingOwner(), EXECUTOR, 'steward pending owner');
@@ -168,25 +168,34 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
     assertFalse(ACL_MANAGER.isFlashBorrower(steward), 'flash borrower');
   }
 
-  function test_everyPairUnhalted() public activated {
-    _assertHaltedEverywhere(false);
+  function test_everyPairUnhaltedButTokenizationSpoke() public activated {
+    _assertHalted({tokenizationPair: true, otherPairs: false});
   }
 
   /// @dev Everything read here must be equal before and after. The steward's owner, its two
-  /// AccessManager roles, its ACL RISK_ADMIN role and the halted flags are left out or masked.
+  /// AccessManager roles, its ACL RISK_ADMIN role and the halted flags of the four pairs the payload
+  /// unhalts are left out or masked. The (OUSD, OUSD TokenizationSpoke) pair is compared whole.
   function test_payloadChangesNothingElse() public {
     Entry[] memory before = _stateOutsideThePayload();
+    bool[] memory haltedBefore = _haltedFlags();
     _executeThroughSecurityCouncil(address(proposal));
     Entry[] memory afterwards = _stateOutsideThePayload();
+    bool[] memory haltedAfterwards = _haltedFlags();
 
     assertEq(before.length, afterwards.length, 'entry count');
     for (uint256 i; i < before.length; ++i) {
       assertEq(afterwards[i].value, before[i].value, before[i].label);
     }
+
+    uint256 changed;
+    for (uint256 i; i < SPOKE_PAIR_COUNT; ++i) {
+      if (haltedBefore[i] != haltedAfterwards[i]) ++changed;
+    }
+    assertEq(changed, UNHALTED_PAIR_COUNT, 'halted flags changed');
   }
 
-  /// @dev Storage is written on four contracts only. The Hub writes one slot per asset-spoke pair,
-  /// the steward its owner and pending owner, the ACL manager one role member, and the
+  /// @dev Storage is written on four contracts only. The Hub writes one slot per pair the payload
+  /// unhalts, the steward its owner and pending owner, the ACL manager one role member, and the
   /// AccessManager four slots per grant: the access and three of the enumerable member set.
   function test_payloadWritesOnlyToHubStewardAndAccessControl() public {
     vm.startStateDiffRecording();
@@ -214,7 +223,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
         assertTrue(known, string.concat('storage written on ', vm.toString(access.account)));
       }
     }
-    assertEq(slots[0], SPOKE_PAIR_COUNT, 'Hub slots');
+    assertEq(slots[0], UNHALTED_PAIR_COUNT, 'Hub slots');
     assertEq(slots[1], 2, 'steward slots');
     assertEq(slots[2], 1, 'ACL manager slots');
     assertEq(slots[3], 8, 'AccessManager slots');
@@ -236,7 +245,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
         withDelegatecall: true
       });
     }
-    _assertHaltedEverywhere(true);
+    _assertHalted({tokenizationPair: true, otherPairs: true});
   }
 
   /// @dev Called directly, the payload runs as itself: it is not the steward's pending owner.
@@ -342,7 +351,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
         halted: false
       });
     }
-    _assertHaltedEverywhere(true);
+    _assertHalted({tokenizationPair: true, otherPairs: true});
   }
 
   /// @dev The Executor does not bubble up the revert of a delegatecall, it reverts with its own
@@ -351,7 +360,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
   function _expectFailedExecution(address reverter) internal {
     vm.expectRevert(bytes(Errors.FAILED_ACTION_EXECUTION), reverter);
     _executeThroughSecurityCouncil(address(proposal));
-    _assertHaltedEverywhere(true);
+    _assertHalted({tokenizationPair: true, otherPairs: true});
     assertEq(RISK_STEWARD.owner(), DEPLOYER, 'steward owner');
   }
 
@@ -491,7 +500,8 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
     }
   }
 
-  /// @dev Every asset-spoke pair in the Hub's order, with the halted flag masked.
+  /// @dev Every asset-spoke pair in the Hub's order. The halted flag is masked on the pairs the
+  /// payload unhalts, and kept on (OUSD, OUSD TokenizationSpoke), which it must not touch.
   function _hubSpokes() internal view returns (bytes memory state) {
     uint256 assetCount = HUB.getAssetCount();
     for (uint256 assetId; assetId < assetCount; ++assetId) {
@@ -499,10 +509,25 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
       for (uint256 i; i < spokeCount; ++i) {
         address spoke = HUB.getSpokeAddress({assetId: assetId, index: i});
         IHub.SpokeData memory data = HUB.getSpoke(assetId, spoke);
-        data.halted = false;
+        if (!_isTokenizationPair(assetId, spoke)) data.halted = false;
         state = abi.encode(state, assetId, spoke, data);
       }
     }
+  }
+
+  /// @dev The halted flag of every asset-spoke pair, in the Hub's order.
+  function _haltedFlags() internal view returns (bool[] memory flags) {
+    flags = new bool[](SPOKE_PAIR_COUNT);
+    uint256 pairCount;
+    uint256 assetCount = HUB.getAssetCount();
+    for (uint256 assetId; assetId < assetCount; ++assetId) {
+      uint256 spokeCount = HUB.getSpokeCount(assetId);
+      for (uint256 i; i < spokeCount; ++i) {
+        address spoke = HUB.getSpokeAddress({assetId: assetId, index: i});
+        flags[pairCount++] = HUB.getSpokeConfig(assetId, spoke).halted;
+      }
+    }
+    assertEq(pairCount, SPOKE_PAIR_COUNT, 'spoke pair count');
   }
 
   function _spokeState() internal view returns (bytes memory state) {
