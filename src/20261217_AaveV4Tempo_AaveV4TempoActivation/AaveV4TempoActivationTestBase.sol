@@ -20,7 +20,7 @@ import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4Te
  *      chain: the Security Council Safe calls its Executor, which delegatecalls the payload.
  */
 abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
-  uint256 internal constant FORK_BLOCK = 54277000;
+  uint256 internal constant FORK_BLOCK = 54423390;
 
   IHub internal constant HUB = AaveV4TempoHubs.CORE_HUB;
   ISpoke internal constant SPOKE = AaveV4TempoSpokes.MAIN_SPOKE;
