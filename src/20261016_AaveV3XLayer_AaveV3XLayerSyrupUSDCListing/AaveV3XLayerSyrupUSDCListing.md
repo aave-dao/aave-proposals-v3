@@ -6,7 +6,7 @@ discussions: https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdc
 
 ## Simple Summary
 
-This proposal onboards syrupUSDC to Aave V3 X Layer as collateral only in a new stablecoin-borrowing E-Mode, not outside it.
+This proposal onboards syrupUSDC to Aave V3 X Layer as collateral only within a new stablecoin-borrowing E-Mode.
 
 ## Motivation
 
