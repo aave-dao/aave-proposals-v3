@@ -59,22 +59,6 @@ The capabilities of the `sGhoSteward`, exercised by the Risk Council, are the fo
 
 The Aave DAO (Level 1 Executor) remains the main admin (`DEFAULT_ADMIN_ROLE`) of the `sGhoSteward`. As a security measure, the Protocol Guardian is granted `RATE_CANCELLER_ROLE` on sGHO, which lets it cancel a scheduled rate before it takes effect but not set one.
 
-### Permissions
-
-| Contract    | Role                      | Change                                |
-| ----------- | ------------------------- | ------------------------------------- |
-| sGHO        | `YIELD_MANAGER_ROLE`      | Revoked from the current sGHO Steward |
-| sGHO        | `YIELD_MANAGER_ROLE`      | Granted to the new sGHO Steward       |
-| sGHO        | `YIELD_MANAGER_ROLE`      | Granted to the Level 1 Executor       |
-| sGHO        | `RATE_CANCELLER_ROLE`     | Granted to the new sGHO Steward       |
-| sGHO        | `RATE_CANCELLER_ROLE`     | Granted to the Protocol Guardian      |
-| Collector   | `FUNDS_ADMIN_ROLE`        | Granted to the new sGHO Steward       |
-| New Steward | `RATE_MANAGER_ROLE`       | Granted to the Risk Council           |
-| New Steward | `SUPPLY_CAP_MANAGER_ROLE` | Granted to the Risk Council           |
-| New Steward | `FUNDING_MANAGER_ROLE`    | Granted to the Risk Council           |
-
-The Collector's GHO allowance to the Aave Finance Committee (AFC) Safe ([0x22740deBa78d5a0c24C58C740e3715ec29de1bFa](https://etherscan.io/address/0x22740deBa78d5a0c24C58C740e3715ec29de1bFa)) is set to zero. The Risk Council funds sGHO through the new Steward instead.
-
 ### Changelog
 
 The following changes are introduced to update the yield accrual mechanism and the admin functions:
@@ -82,7 +66,7 @@ The following changes are introduced to update the yield accrual mechanism and t
 - **Yield accrual:** yield compounds every second based on time and the target rate. Before, it accrued linearly and compounded only at user interactions. The effective APY is therefore above the target rate.
 - **Yield index:** the getters `yieldIndex()` and `lastUpdate()` now change only when a rate change takes effect, so they can be months old. Use `convertToAssets()` or `previewRedeem()` for the share price.
 - **Rate updates:** target rate changes are scheduled for a set timestamp, at least 5 days ahead, and can be cancelled before they take effect. `setTargetRate(newRate)` is replaced by `setTargetRate(newRate, effectiveAt)`, and `ratePerSecond()` is removed.
-- **Supply cap units:** the getter `supplyCap()` returns whole GHO instead of GHO base units. The setter `setSupplyCap(uint256)` also takes whole GHO units. For example, the cap stays at 400,000,000 GHO, and the getter returns `400000000` instead of `400000000e18`.
+- **Supply cap units:** the getter `supplyCap()` returns whole GHO instead of GHO base units. The setter `setSupplyCap(uint160)` is replaced by `setSupplyCap(uint256)`, which takes whole GHO, and `SupplyCapUpdated` also reports whole GHO. For example, the cap stays at 400,000,000 GHO, and the getter returns `400000000` instead of `400000000e18`.
 - **Events:** the events `TargetRateUpdated` and `ExchangeRateUpdated` are removed. `YieldUpdated` reports the yield index and rate from the time a rate change takes effect, and is emitted by the first rate update, deposit or withdrawal after that time. `TargetRateScheduled` and `PendingTargetRateCancelled` track scheduled changes.
 - **Zero shares:** `deposit`, `mint`, `withdraw` and `redeem` revert with `InvalidShares()` when they would move zero shares, instead of succeeding without effect. `maxDeposit` returns 0 when the remaining cap is too small to mint one share.
 - **Storage layout:** the storage is repacked, so tools reading raw storage slots must be updated.
