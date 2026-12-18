@@ -93,8 +93,10 @@ export interface Listing
   assetSymbol: string;
   onchainSymbol: string;
   rateStrategyParams: RateStrategyParams;
-  eModeCategory: string;
+  eModeCategory?: string;
   decimals: number;
+  /// Seed supplied to the dust bin, as a Solidity literal (e.g. `100e6`). Defaults to 1 token.
+  seedAmount?: string;
 }
 
 export interface ListingWithCustomImpl {
