@@ -1,0 +1,25 @@
+diffs/AaveV3Ethereum_SGhoUpgrade_20261216_before_AaveV3Ethereum_SGhoUpgrade_20261216_after.md
+  s_bfd4e43071a5a4::t_4429006910543f 3,8-9,11,14-15,21,35,41,63,69,82
+foundry.lock
+  s_bfd4e43071a5a4::t_cf478607628fbe 3
+lib/aave-helpers
+  s_bfd4e43071a5a4::t_b7f2b2bdadcae0 1
+package.json
+  s_bfd4e43071a5a4::t_804287ae2e1ade 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f666e639ff8190e549fae4e19795cf81e02c96fb",
+  "prompts": {},
+  "sessions": {
+    "s_bfd4e43071a5a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5ebc5f81-4c6a-4aca-91c2-5486ed59b4e9",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  }
+}
