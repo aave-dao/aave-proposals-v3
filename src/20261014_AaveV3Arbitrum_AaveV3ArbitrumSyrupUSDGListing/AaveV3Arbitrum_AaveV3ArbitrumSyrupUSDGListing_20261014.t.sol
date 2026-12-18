@@ -38,6 +38,9 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   string internal constant EXPECTED_SYMBOL = 'syrupUSDG';
   uint256 internal constant EXPECTED_DECIMALS = 6;
   uint256 internal constant EXPECTED_SEED_AMOUNT = 150e6;
+  uint256 internal constant EXPECTED_LTV = 0;
+  uint256 internal constant EXPECTED_LIQ_THRESHOLD = 0;
+  uint256 internal constant EXPECTED_LIQ_BONUS = 0;
   uint256 internal constant EXPECTED_SUPPLY_CAP = 20_000_000;
   uint256 internal constant EXPECTED_BORROW_CAP = 1;
   uint256 internal constant EXPECTED_RESERVE_FACTOR = 50_00;
@@ -49,6 +52,15 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   uint256 internal constant EXPECTED_EMODE_LTV = 90_00;
   uint256 internal constant EXPECTED_EMODE_LT = 92_00;
   uint256 internal constant EXPECTED_EMODE_LB = 4_00;
+  bool internal constant EXPECTED_EMODE_ISOLATED = false;
+  // floor($15M / $1.02148760), the syrupUSDG oracle answer on 4 Dec 2026
+  uint64 internal constant EXPECTED_CAPS_MAX_HEADROOM = 14_684_466;
+  uint16 internal constant EXPECTED_CAPS_ALPHA_BPS = 10_00;
+  uint16 internal constant EXPECTED_CAPS_CUT_BAND_BPS = 10_00;
+  // below EXPECTED_CAPS_ALPHA_BPS and EXPECTED_CAPS_CUT_BAND_BPS, so the payload guard must revert
+  uint16 internal constant BOUNDS_BELOW_ENTRY_BPS = 5_00;
+  // https://arbiscan.io/address/0x004B506865409877C9fA29bfb1ebA929984B9bbC
+  address internal constant EXPECTED_USDG = 0x004B506865409877C9fA29bfb1ebA929984B9bbC;
   uint256 internal constant EXPECTED_EXISTING_EMODE_COUNT = 10;
 
   // https://arbiscan.io/address/0x1cCb178FDC1e2D4016BD423a5d48226835D2AfB6
@@ -101,10 +113,10 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
 
     IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     IRvm.KeyState memory state = rvm.getKeyState(EXPECTED_ASSET, IRvm.CapKind.BORROW);
-    assertEq(state.maxCap, 1);
-    assertEq(state.maxHeadroom, 14_684_466);
-    assertEq(state.alphaBps, 1000);
-    assertEq(state.cutBandBps, 1000);
+    assertEq(state.maxCap, EXPECTED_BORROW_CAP);
+    assertEq(state.maxHeadroom, EXPECTED_CAPS_MAX_HEADROOM);
+    assertEq(state.alphaBps, EXPECTED_CAPS_ALPHA_BPS);
+    assertEq(state.cutBandBps, EXPECTED_CAPS_CUT_BAND_BPS);
 
     address[] memory reserves = AaveV3Arbitrum.POOL.getReservesList();
     for (uint256 i; i < reserves.length; i++) {
@@ -119,7 +131,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   function test_revertsIfCapsBoundsBelowEntry() public {
     IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     IRvm.Bounds memory bounds = rvm.getBounds(IRvm.CapKind.BORROW);
-    bounds.alphaBpsLimit = 5_00;
+    bounds.alphaBpsLimit = BOUNDS_BELOW_ENTRY_BPS;
     vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
     rvm.setBounds(IRvm.CapKind.BORROW, bounds);
 
@@ -131,7 +143,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
   function test_revertsIfCapsCutBandBoundsBelowEntry() public {
     IRvm rvm = IRvm(MiscArbitrum.LLAMARISK_CAPS_RANGE_VALIDATION_MODULE);
     IRvm.Bounds memory bounds = rvm.getBounds(IRvm.CapKind.BORROW);
-    bounds.cutBandBpsLimit = 5_00;
+    bounds.cutBandBpsLimit = BOUNDS_BELOW_ENTRY_BPS;
     vm.prank(GovernanceV3Arbitrum.EXECUTOR_LVL_1);
     rvm.setBounds(IRvm.CapKind.BORROW, bounds);
 
@@ -174,7 +186,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     assertEq(adapter.description(), EXPECTED_ORACLE_DESCRIPTION);
     assertEq(address(adapter.ACL_MANAGER()), address(AaveV3Arbitrum.ACL_MANAGER));
     assertEq(address(adapter.BASE_TO_USD_AGGREGATOR()), EXPECTED_BASE_FEED);
-    assertEq(AaveV3Arbitrum.ORACLE.getSourceOfAsset(proposal.USDG()), EXPECTED_BASE_FEED);
+    assertEq(AaveV3Arbitrum.ORACLE.getSourceOfAsset(EXPECTED_USDG), EXPECTED_BASE_FEED);
     assertEq(adapter.RATIO_PROVIDER(), EXPECTED_RATIO_PROVIDER);
     assertEq(adapter.decimals(), EXPECTED_ORACLE_DECIMALS);
     assertEq(adapter.MINIMUM_SNAPSHOT_DELAY(), EXPECTED_MIN_SNAPSHOT_DELAY);
@@ -226,9 +238,9 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
         priceFeed: EXPECTED_PRICE_FEED,
         enabledToBorrow: EngineFlags.DISABLED,
         flashloanable: EngineFlags.ENABLED,
-        ltv: 0,
-        liqThreshold: 0,
-        liqBonus: 0,
+        ltv: EXPECTED_LTV,
+        liqThreshold: EXPECTED_LIQ_THRESHOLD,
+        liqBonus: EXPECTED_LIQ_BONUS,
         reserveFactor: EXPECTED_RESERVE_FACTOR,
         supplyCap: EXPECTED_SUPPLY_CAP,
         borrowCap: EXPECTED_BORROW_CAP,
@@ -249,7 +261,7 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
     borrowables[0] = AaveV3ArbitrumAssets.USDCn_UNDERLYING;
     borrowables[1] = AaveV3ArbitrumAssets.USDT_UNDERLYING;
     borrowables[2] = AaveV3ArbitrumAssets.GHO_UNDERLYING;
-    borrowables[3] = proposal.USDG();
+    borrowables[3] = EXPECTED_USDG;
   }
 
   function test_eModeConfiguration() public {
@@ -265,13 +277,13 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014_Test is Protocol
         liquidationThreshold: uint16(EXPECTED_EMODE_LT),
         liquidationBonus: uint16(PercentageMath.PERCENTAGE_FACTOR + EXPECTED_EMODE_LB),
         collateralBitmap: _toBitmap(collaterals),
-        isolated: false,
+        isolated: EXPECTED_EMODE_ISOLATED,
         label: EXPECTED_EMODE_LABEL,
         borrowableBitmap: _toBitmap(_expectedBorrowables()),
         ltvzeroBitmap: 0
       })
     );
-    assertFalse(AaveV3Arbitrum.POOL.getIsEModeCategoryIsolated(eModeId));
+    assertEq(AaveV3Arbitrum.POOL.getIsEModeCategoryIsolated(eModeId), EXPECTED_EMODE_ISOLATED);
     assertEq(AaveV3Arbitrum.POOL.getEModeCategoryLtvzeroBitmap(eModeId), 0);
   }
 

@@ -24,7 +24,21 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
   // https://arbiscan.io/address/0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762
   address public constant syrupUSDG = 0xE1B0dC5A21b10f1634fBfbE9976fBA2Ee2e1c762;
   uint256 public constant syrupUSDG_SEED_AMOUNT = 150e6;
+  uint256 public constant syrupUSDG_LTV = 0;
+  uint256 public constant syrupUSDG_LIQ_THRESHOLD = 0;
+  uint256 public constant syrupUSDG_LIQ_BONUS = 0;
+  uint256 public constant syrupUSDG_RESERVE_FACTOR = 50_00;
+  uint256 public constant syrupUSDG_SUPPLY_CAP = 20_000_000;
   uint256 public constant syrupUSDG_BORROW_CAP = 1;
+  uint256 public constant syrupUSDG_LIQ_PROTOCOL_FEE = 10_00;
+  uint256 public constant syrupUSDG_OPTIMAL_USAGE_RATIO = 45_00;
+  uint256 public constant syrupUSDG_BASE_VARIABLE_BORROW_RATE = 0;
+  uint256 public constant syrupUSDG_VARIABLE_RATE_SLOPE_1 = 10_00;
+  uint256 public constant syrupUSDG_VARIABLE_RATE_SLOPE_2 = 300_00;
+  string public constant EMODE_LABEL = 'syrupUSDG__Stablecoins';
+  uint256 public constant EMODE_LTV = 90_00;
+  uint256 public constant EMODE_LIQ_THRESHOLD = 92_00;
+  uint256 public constant EMODE_LIQ_BONUS = 4_00;
   // floor($15M / $1.02148760), the syrupUSDG oracle answer on 4 Dec 2026, as in the LlamaGuard Caps activation
   uint64 public constant syrupUSDG_CAPS_MAX_HEADROOM = 14_684_466;
   // match the LlamaGuard Caps activation payload
@@ -69,18 +83,18 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
       priceFeed: syrupUSDG_PRICE_FEED,
       enabledToBorrow: EngineFlags.DISABLED,
       flashloanable: EngineFlags.ENABLED,
-      ltv: 0,
-      liqThreshold: 0,
-      liqBonus: 0,
-      reserveFactor: 50_00,
-      supplyCap: 20_000_000,
+      ltv: syrupUSDG_LTV,
+      liqThreshold: syrupUSDG_LIQ_THRESHOLD,
+      liqBonus: syrupUSDG_LIQ_BONUS,
+      reserveFactor: syrupUSDG_RESERVE_FACTOR,
+      supplyCap: syrupUSDG_SUPPLY_CAP,
       borrowCap: syrupUSDG_BORROW_CAP,
-      liqProtocolFee: 10_00,
+      liqProtocolFee: syrupUSDG_LIQ_PROTOCOL_FEE,
       rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
-        optimalUsageRatio: 45_00,
-        baseVariableBorrowRate: 0,
-        variableRateSlope1: 10_00,
-        variableRateSlope2: 300_00
+        optimalUsageRatio: syrupUSDG_OPTIMAL_USAGE_RATIO,
+        baseVariableBorrowRate: syrupUSDG_BASE_VARIABLE_BORROW_RATE,
+        variableRateSlope1: syrupUSDG_VARIABLE_RATE_SLOPE_1,
+        variableRateSlope2: syrupUSDG_VARIABLE_RATE_SLOPE_2
       })
     });
 
@@ -106,10 +120,10 @@ contract AaveV3Arbitrum_AaveV3ArbitrumSyrupUSDGListing_20261014 is AaveV3Payload
     borrowableAssets_SyrupUSDG__USDCn_USDT_GHO_USDG[3] = USDG;
 
     eModeCreations[0] = IAaveV3ConfigEngine.EModeCategoryCreation({
-      ltv: 90_00,
-      liqThreshold: 92_00,
-      liqBonus: 4_00,
-      label: 'syrupUSDG__Stablecoins',
+      ltv: EMODE_LTV,
+      liqThreshold: EMODE_LIQ_THRESHOLD,
+      liqBonus: EMODE_LIQ_BONUS,
+      label: EMODE_LABEL,
       isolated: false,
       collaterals: collateralAssets_SyrupUSDG__USDCn_USDT_GHO_USDG,
       borrowables: borrowableAssets_SyrupUSDG__USDCn_USDT_GHO_USDG

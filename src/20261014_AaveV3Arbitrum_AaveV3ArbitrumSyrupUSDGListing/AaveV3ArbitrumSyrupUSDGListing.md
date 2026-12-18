@@ -6,11 +6,9 @@ discussions: "https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusd
 
 ## Simple Summary
 
-TokenLogic proposes onboarding syrupUSDG to Aave V3 Arbitrum as collateral only within a new stablecoin-borrowing E-Mode. Input from the Risk and Technical Service Providers is requested.
+TokenLogic proposes onboarding syrupUSDG to Aave V3 Arbitrum as collateral only within a new stablecoin-borrowing E-Mode.
 
 ## Motivation
-
-Update, 1 December 2026: We updated the market and oracle parameters to reflect [LlamaRisk’s recommendations](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851/2). In its [30 November addendum](https://governance.aave.com/t/direct-to-aip-asset-listing-syrupusdg-arbitrum/25851/3), LlamaRisk confirmed that Maple met both conditions and supports listing syrupUSDG once USDG is listed on Aave V3 Arbitrum. The market data and loan book figures below are as of October 2026.
 
 ## **syrupUSDG**
 
@@ -133,10 +131,8 @@ Chainlink syrupUSDG/USDG Exchange Rate feed is live on Arbitrum at [`0x6b1aBf37c
 
 ## **Next Steps**
 
-1. Gather feedback from the community.
-2. Using the Direct-to-AIP process, incorporate feedback from the Risk Service Provider and the Technical Service Provider.
-3. Deposit at least $150 worth of syrupUSDG into the Aave Short Executor on Arbitrum before the market goes live, as required by [Aave Governance Framework v2](https://governance.aave.com/t/arfc-governance-framework-v2/25348).
-4. Escalate to the AIP Voting stage.
+1. Deposit at least $150 worth of syrupUSDG into the Aave Short Executor on Arbitrum before the market goes live, as required by [Aave Governance Framework v2](https://governance.aave.com/t/arfc-governance-framework-v2/25348).
+2. Escalate to the AIP Voting stage.
 
 ## Disclaimer
 
