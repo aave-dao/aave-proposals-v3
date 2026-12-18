@@ -1,0 +1,14 @@
+src/20261216_AaveV3Ethereum_SGhoUpgrade/SGhoUpgrade.md
+  h_0f977de3f043fc 69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "681dd3004b7e9a4722685a5cb445f529727ba586",
+  "prompts": {},
+  "humans": {
+    "h_0f977de3f043fc": {
+      "author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  }
+}
