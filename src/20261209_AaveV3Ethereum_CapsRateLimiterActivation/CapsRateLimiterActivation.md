@@ -148,27 +148,27 @@ No reserve configuration is changed by this payload. The snapshot diff is empty 
 
 ### Expected caps after activation
 
-The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 10 December 2026 (Ethereum block 26,600,677), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too. USAT is onboarding, so the first run leaves its cap alone.
+The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 18 December 2026 (Ethereum block 26,656,542), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too. USAT is onboarding, so the first run leaves its cap alone.
 
 | Reserve | Borrow cap today | Debt today    | Expected cap after the first cut |
 | ------- | ---------------- | ------------- | -------------------------------- |
-| WETH    | 1,950,000        | 1,864,976     | ~1,875,000                       |
-| wstETH  | 6,000            | 5,527         | 6,000 (no cut)                   |
-| WBTC    | 1,000            | 705           | ~775                             |
-| USDC    | 2,900,000,000    | 2,496,765,110 | ~2,512,000,000                   |
-| DAI     | 119,000,000      | 83,631,525    | ~92,000,000                      |
-| LINK    | 300,000          | 233,631       | 300,000 (no cut)                 |
-| USDT    | 2,100,000,000    | 1,871,822,213 | ~1,887,000,000                   |
-| PYUSD   | 9,000,000        | 4,232,987     | ~4,833,000                       |
-| USDe    | 13,000,000       | 7,398,564     | ~8,138,000                       |
-| cbBTC   | 250              | 98            | ~111                             |
-| USDS    | 9,000,000        | 474,562       | ~1,075,000                       |
-| RLUSD   | 9,000,000        | 1,341,757     | ~1,942,000                       |
-| USDtb   | 13,500,000       | 7,086,637     | ~7,795,000                       |
-| EURC    | 30,000,000       | 23,644,592    | ~26,010,000                      |
-| mUSD    | 900,000          | 13,545        | ~613,500                         |
-| USDG    | 9,000,000        | 1,408,354     | ~2,008,000                       |
-| cirBTC  | 20               | 1             | ~14                              |
+| WETH    | 1,950,000        | 1,859,796     | ~1,870,000                       |
+| wstETH  | 6,000            | 1,926         | ~2,255                           |
+| WBTC    | 1,000            | 798           | ~878                             |
+| USDC    | 2,650,000,000    | 2,408,980,752 | ~2,424,000,000                   |
+| DAI     | 119,000,000      | 83,390,216    | ~91,730,000                      |
+| LINK    | 300,000          | 254,069       | 300,000 (no cut)                 |
+| USDT    | 2,100,000,000    | 1,810,233,967 | ~1,825,000,000                   |
+| PYUSD   | 9,000,000        | 4,370,433     | ~4,970,000                       |
+| USDe    | 13,000,000       | 7,313,707     | ~8,045,000                       |
+| cbBTC   | 250              | 96            | ~110                             |
+| USDS    | 9,000,000        | 473,623       | ~1,074,000                       |
+| RLUSD   | 9,000,000        | 1,599,483     | ~2,199,000                       |
+| USDtb   | 13,500,000       | 5,885,227     | ~6,485,000                       |
+| EURC    | 30,000,000       | 23,552,357    | ~25,910,000                      |
+| mUSD    | 900,000          | 13,684        | ~613,700                         |
+| USDG    | 9,000,000        | 1,425,149     | ~2,025,000                       |
+| cirBTC  | 20               | 0.0094        | ~14                              |
 | USAT    | 18,000,000       | 0             | 18,000,000 (onboarding, 21 days) |
 
 ## Deployed Contracts
