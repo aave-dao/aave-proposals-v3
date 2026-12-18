@@ -52,8 +52,8 @@ If the DAO terminates the engagement, it cancels the stream and keeps any unvest
 
 ## References
 
-- Implementation: [AaveV3EthereumLido](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.sol)
-- Tests: [AaveV3EthereumLido](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.t.sol)
+- Implementation: [AaveV3EthereumLido](https://github.com/aave-dao/aave-proposals-v3/blob/1c688f94f36d4436cbe0441fc8dcc7bd29f780b3/src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.sol)
+- Tests: [AaveV3EthereumLido](https://github.com/aave-dao/aave-proposals-v3/blob/1c688f94f36d4436cbe0441fc8dcc7bd29f780b3/src/20261216_AaveV3EthereumLido_CertoraAaveSecurityPartnership/AaveV3EthereumLido_CertoraAaveSecurityPartnership_20261216.t.sol)
 - [Snapshot](https://snapshot.org/#/s:aavedao.eth/proposal/0x52744b5b9d1f4a9cc9a95830244251e7f0f373928d38844d9ed03035eb5bcd02)
 - [Discussion](https://governance.aave.com/t/arfc-certora-aave-security-partnership-2026-2027/26691)
 
