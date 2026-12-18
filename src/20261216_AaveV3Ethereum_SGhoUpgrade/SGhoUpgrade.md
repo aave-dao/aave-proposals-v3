@@ -83,7 +83,7 @@ The following changes are introduced to update the yield accrual mechanism and t
 - **Yield index:** the getters `yieldIndex()` and `lastUpdate()` now change only when a rate change takes effect, so they can be months old. Use `convertToAssets()` or `previewRedeem()` for the share price.
 - **Rate updates:** target rate changes are scheduled for a set timestamp, at least 5 days ahead, and can be cancelled before they take effect. `setTargetRate(newRate)` is replaced by `setTargetRate(newRate, effectiveAt)`, and `ratePerSecond()` is removed.
 - **Supply cap units:** the getter `supplyCap()` returns whole GHO instead of GHO base units. The setter `setSupplyCap(uint256)` also takes whole GHO units. For example, the cap stays at 400,000,000 GHO, and the getter returns `400000000` instead of `400000000e18`.
-- **Events:** the events `TargetRateUpdated` and `ExchangeRateUpdated` are removed. `YieldUpdated` event is triggered with yield index and rate values when a rate change takes effect, and `TargetRateScheduled` and `PendingTargetRateCancelled` track scheduled changes.
+- **Events:** the events `TargetRateUpdated` and `ExchangeRateUpdated` are removed. `YieldUpdated` reports the yield index and rate from the time a rate change takes effect, and is emitted by the first rate update, deposit or withdrawal after that time. `TargetRateScheduled` and `PendingTargetRateCancelled` track scheduled changes.
 - **Zero shares:** `deposit`, `mint`, `withdraw` and `redeem` revert with `InvalidShares()` when they would move zero shares, instead of succeeding without effect. `maxDeposit` returns 0 when the remaining cap is too small to mint one share.
 - **Storage layout:** the storage is repacked, so tools reading raw storage slots must be updated.
 
