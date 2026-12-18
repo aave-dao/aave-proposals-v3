@@ -70,4 +70,17 @@ describe('testTemplate', () => {
       expect(out).toContain('forge-config: default.isolate = true');
     },
   );
+
+  it('imports ReserveConfig only when a generated test uses it', () => {
+    const market = 'AaveV3Ethereum';
+    const opts = {...OPTS, markets: [market]} as Options;
+    const without = testTemplate(opts, withTestFns([]), market);
+    expect(without).toContain(
+      "import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol'",
+    );
+    const fn =
+      'function test_a() public {\n  ReserveConfig[] memory c = _getReservesConfigs(AaveV3Ethereum.POOL);\n}';
+    const using = testTemplate(opts, withTestFns([[fn]]), market);
+    expect(using).toContain('import {ProtocolV3TestBase, ReserveConfig} from');
+  });
 });
