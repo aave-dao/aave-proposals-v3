@@ -49,7 +49,7 @@ export function generateZkSyncScript(options: Options) {
        ${marketsToChainsMap[chain]
          .map(
            ({contractName, market}, ix) =>
-             `address payload${ix} = address(new ${contractName}{salt: 'aave'}());`,
+             `address payload${ix} = address(new ${contractName}{salt: 'v1'}());`,
          )
          .join('\n')}
 
