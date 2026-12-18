@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import {AaveV3Gnosis} from 'aave-address-book/AaveV3Gnosis.sol';
+import {AaveV3Gnosis, AaveV3GnosisAssets} from 'aave-address-book/AaveV3Gnosis.sol';
+import {IPoolDataProvider} from 'aave-address-book/AaveV3.sol';
 
 import 'forge-std/Test.sol';
-import {ProtocolV3TestBase, ReserveConfig} from 'aave-helpers/src/ProtocolV3TestBase.sol';
+import {ProtocolV3TestBase} from 'aave-helpers/src/ProtocolV3TestBase.sol';
 import {AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216} from './AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216.sol';
+import {VolatileAssetRateChecks} from './VolatileAssetRateChecks.sol';
 
 /**
  * @dev Test for AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261216_Multi_VolatileAssetInterestRateAdjustments/AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216.t.sol -vv
  */
-contract AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216_Test is ProtocolV3TestBase {
+contract AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216_Test is
+  ProtocolV3TestBase,
+  VolatileAssetRateChecks
+{
   AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216 internal proposal;
 
   function setUp() public {
@@ -38,5 +43,18 @@ contract AaveV3Gnosis_VolatileAssetInterestRateAdjustments_20261216_Test is Prot
     address[] memory updatedAssets = new address[](0);
 
     reserveConfigChangesTest(AaveV3Gnosis.POOL, address(proposal), updatedAssets);
+  }
+
+  function _dataProvider() internal pure override returns (IPoolDataProvider) {
+    return AaveV3Gnosis.AAVE_PROTOCOL_DATA_PROVIDER;
+  }
+
+  /// @dev expected values are the forum "Current" and "Recommended" columns: [uOptimal, base, slope1, slope2] in bps
+  function test_interestRates() public {
+    _assertRates(AaveV3GnosisAssets.GNO_UNDERLYING, 'GNO', [uint256(80_00), 0, 15_00, 80_00]);
+
+    executePayload(vm, address(proposal));
+
+    _assertRates(AaveV3GnosisAssets.GNO_UNDERLYING, 'GNO', [uint256(45_00), 20_00, 2_50, 52_50]);
   }
 }

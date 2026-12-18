@@ -30,7 +30,7 @@ BTC reserves open to borrowing are an exception to Tier 1 and follow their own c
 
 ### Active reserves
 
-The tiered curves cover volatile assets open to borrowing across Aave v3 and v4 that do not cover a particular use case. BTC reserves open to borrowing are treated separately and follow their own curve, shown in the last row of the table.
+The tiered curves cover volatile assets open to borrowing across Aave V3 and V4 that do not cover a particular use case. BTC reserves open to borrowing are treated separately and follow their own curve, shown in the last row of the table.
 
 | Tier | Base | Slope1 | uOptimal | Slope2 | Rate at 100% utilization |
 | ---- | ---- | ------ | -------- | ------ | ------------------------ |
@@ -193,6 +193,14 @@ The forum post also lists V4 Arc Core cirBTC (base 0.25% to 1%, Slope1 4%, uOpti
 | V3 Scroll        | SCR   | 20%          | 30%              | 7%             | 5%                 | 45%              | 35%                  | 40%            | 65%                |
 | V3 ZKsync        | ZK    | 5%           | 30%              | 9%             | 5%                 | 45%              | 35%                  | 300%           | 65%                |
 | V3 Metis         | Metis | 5%           | 30%              | 7%             | 5%                 | 45%              | 35%                  | 300%           | 65%                |
+
+## Disclaimer
+
+TokenLogic is an active service provider to the Aave DAO, the beneficiary of stream 100086 and the KPI as outlined in this [publication](https://governance.aave.com/t/arfc-service-provider-compensation-reform-for-v4-alignment/23246). The scope of this engagement is available via this forum [proposal](https://governance.aave.com/t/arfc-tokenlogic-phase-ii/23223).
+
+TokenLogic supports and maintains an independent [delegate voting platform](https://governance.aave.com/t/tokenlogic-delegate-platform/12516) within the Aave community.
+
+TokenLogic and associated entities have no undisclosed material conflicts of interest at the time of submission.
 
 ## References
 
