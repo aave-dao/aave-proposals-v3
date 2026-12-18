@@ -183,7 +183,9 @@ abstract contract WindDownTestBase is Test {
     address sentinel = addressesProvider.getPriceOracleSentinel();
     address[] memory assets = pool.getReservesList();
     address[] memory sourcesBefore = new address[](assets.length);
-    for (uint256 i; i < assets.length; i++) sourcesBefore[i] = oracle.getSourceOfAsset(assets[i]);
+    for (uint256 i; i < assets.length; i++) {
+      sourcesBefore[i] = oracle.getSourceOfAsset(assets[i]);
+    }
 
     GovV3Helpers.executePayload(vm, proposal);
 
@@ -208,7 +210,8 @@ abstract contract WindDownTestBase is Test {
     }
   }
 
-  /// @dev A current borrower repays all debt, then withdraws all collateral the reserves can pay out
+  /// @dev A current borrower withdraws part of its collateral with debt still open, then repays all debt and
+  ///      withdraws all collateral the reserves can pay out
   function _checkBorrowerExits(
     IPool pool,
     IPoolDataProvider dataProvider,
@@ -216,6 +219,8 @@ abstract contract WindDownTestBase is Test {
   ) internal {
     address[] memory assets = pool.getReservesList();
     assertGt(_totalDebt(pool, borrower), 0, 'borrower has debt');
+
+    _withdrawWithDebtOpen(pool, dataProvider, borrower);
 
     for (uint256 i; i < assets.length; i++) {
       uint256 debt = _debt(dataProvider, assets[i], borrower);
@@ -232,6 +237,60 @@ abstract contract WindDownTestBase is Test {
     for (uint256 i; i < assets.length; i++) {
       _withdrawAll(pool, dataProvider, assets[i], borrower);
     }
+  }
+
+  /// @dev Withdraws a quarter of what the health factor allows from the borrower's largest collateral, so the
+  ///      withdrawal goes through the health factor check on the prices after execution
+  function _withdrawWithDebtOpen(
+    IPool pool,
+    IPoolDataProvider dataProvider,
+    address borrower
+  ) internal {
+    (address collateral, uint256 amount) = _partialWithdrawal(pool, dataProvider, borrower);
+    uint256 hfBefore = _healthFactor(pool, borrower);
+    uint256 balanceBefore = IERC20(collateral).balanceOf(borrower);
+    vm.prank(borrower);
+    pool.withdraw(collateral, amount, borrower);
+    assertEq(
+      IERC20(collateral).balanceOf(borrower) - balanceBefore,
+      amount,
+      'collateral withdrawn with debt open'
+    );
+    assertGt(_totalDebt(pool, borrower), 0, 'debt still open');
+    uint256 hfAfter = _healthFactor(pool, borrower);
+    assertLt(hfAfter, hfBefore, 'health factor lowered');
+    assertGe(hfAfter, 1e18, 'healthy after the withdrawal');
+  }
+
+  /// @dev The borrower's largest collateral and a quarter of the amount the health factor allows to withdraw,
+  ///      capped at half the borrower's supply and at the reserve's liquidity
+  function _partialWithdrawal(
+    IPool pool,
+    IPoolDataProvider dataProvider,
+    address borrower
+  ) internal view returns (address collateral, uint256 amount) {
+    IAaveOracle oracle = IAaveOracle(pool.ADDRESSES_PROVIDER().getPriceOracle());
+    (collateral, ) = _largestPositions(pool, oracle, dataProvider, borrower);
+    (uint256 collateralBase, uint256 debtBase, , uint256 lt, , uint256 hf) = pool
+      .getUserAccountData(borrower);
+    assertGt(hf, 1e18, 'healthy before the withdrawal');
+    (uint256 decimals, , uint256 assetLt, , , , , , , ) = dataProvider.getReserveConfigurationData(
+      collateral
+    );
+    amount =
+      (((collateralBase * lt) / 1e4 - debtBase) * 1e4 * 10 ** decimals) /
+      (oracle.getAssetPrice(collateral) * assetLt) /
+      4;
+    uint256 cap = _supplied(dataProvider, collateral, borrower) / 2;
+    (address aToken, , ) = dataProvider.getReserveTokensAddresses(collateral);
+    uint256 liquidity = IERC20(collateral).balanceOf(aToken);
+    if (liquidity < cap) {
+      cap = liquidity;
+    }
+    if (amount > cap) {
+      amount = cap;
+    }
+    assertGt(amount, 0, 'collateral to withdraw');
   }
 
   /// @dev Withdraws the borrower's whole supply, or all the reserve's liquidity if that is less
@@ -308,9 +367,12 @@ abstract contract WindDownTestBase is Test {
         ? _supplied(dataProvider, assets[i], borrower) * price
         : 0;
       uint256 debtValue = _debt(dataProvider, assets[i], borrower) * price;
-      if (collateralValue > maxCollateral)
+      if (collateralValue > maxCollateral) {
         (maxCollateral, collateral) = (collateralValue, assets[i]);
-      if (debtValue > maxDebt) (maxDebt, debtAsset) = (debtValue, assets[i]);
+      }
+      if (debtValue > maxDebt) {
+        (maxDebt, debtAsset) = (debtValue, assets[i]);
+      }
     }
     assertTrue(
       collateral != address(0) && debtAsset != address(0),
