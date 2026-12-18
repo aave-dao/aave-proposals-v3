@@ -246,7 +246,7 @@ export const rateUpdatesV3: FeatureModule<RateStrategyUpdate[]> = {
         }`,
         ],
       },
-      test: {fn: [rateTest(market, cfg)]},
+      ...(cfg.length ? {test: {fn: [rateTest(market, cfg)]}} : {}),
     };
     return response;
   },

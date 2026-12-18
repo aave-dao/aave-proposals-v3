@@ -86,16 +86,23 @@ const rateUpdateV3: RateStrategyUpdate[] = [
   },
 ];
 
-function v3MarketConfigs(market: MarketIdentifier): MarketConfigs {
+const rateUpdateV3ZkSync: RateStrategyUpdate[] = rateUpdateV3.map((update) =>
+  update.asset === 'DAI' ? {...update, asset: 'USDC'} : update,
+);
+
+function v3MarketConfigs(
+  market: MarketIdentifier,
+  cfg: RateStrategyUpdate[] = rateUpdateV3,
+): MarketConfigs {
   const options = {...MOCK_OPTIONS, markets: [market]};
-  const configs = {[FEATURE.RATE_UPDATE_V3]: rateUpdateV3};
+  const configs = {[FEATURE.RATE_UPDATE_V3]: cfg};
   return {
     [market]: {
       artifacts: [
         rateUpdatesV3.build({
           options,
           market,
-          cfg: rateUpdateV3,
+          cfg,
           cache: {blockNumber: 42},
           configs,
         }),
@@ -122,16 +129,27 @@ describe('feature: rateUpdatesV3', () => {
     );
     expect(flat).toContain("'DAI',before[1],[uint256(45_00),0,2_50,62_50]");
     expect(files.rateChecks).toContain('abstract contract RateChecks is Test');
+    expect(files.rateChecks?.replace(/\s+/g, '')).toContain(
+      'uint256want=expected[i]==EngineFlags.KEEP_CURRENT?before[i]:expected[i];',
+    );
     expect(files).toMatchSnapshot();
   });
 
   it('imports the shared RateChecks from src/ in the ZkSync test', async () => {
     const options = {...MOCK_OPTIONS, markets: ['AaveV3ZkSync' as const]};
-    const files = await generateFiles(options, v3MarketConfigs('AaveV3ZkSync'));
+    const files = await generateFiles(options, v3MarketConfigs('AaveV3ZkSync', rateUpdateV3ZkSync));
     expect(files.payloads[0].test).toContain(
       "import {RateChecks} from '../../../src/20231023_AaveV3ZkSync_Test/RateChecks.sol';",
     );
+    expect(files.payloads[0].test).toContain('AaveV3ZkSyncAssets.USDC_UNDERLYING');
     expect(files.rateChecks).toBeDefined();
+  });
+
+  it('emits no rate test and no RateChecks when no asset is selected', async () => {
+    const files = await generateFiles(MOCK_OPTIONS, v3MarketConfigs('AaveV3Ethereum', []));
+    expect(files.payloads[0].test).not.toContain('test_interestRates');
+    expect(files.payloads[0].test).not.toContain('RateChecks');
+    expect(files.rateChecks).toBeUndefined();
   });
 
   it('emits no RateChecks for a proposal without a V3 rate update', async () => {
