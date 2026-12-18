@@ -16,10 +16,10 @@ import {IsGhoLegacy, IsGhoStoragePatch} from './IsGhoUpgrade.sol';
 import {IsGhoSteward} from 'src/interfaces/IsGhoSteward.sol';
 
 /**
- * @title sGHO Upgrade
+ * @title Launch sGHO Cross-Chain: Ethereum sGHO Upgrade
  * @author Aave Labs
  * - Snapshot: https://snapshot.org/#/aavedao.eth/proposal/0xb1d38e7e1ba56f867badf45154f949d3366c86f7043931482af944d2779168a6
- * - Discussion: https://governance.aave.com/t/arfc-launch-sgho-cross-chain/25217
+ * - Discussion: https://governance.aave.com/t/arfc-launch-sgho-cross-chain/25217/7
  */
 contract AaveV3Ethereum_SGhoUpgrade_20261216 is IProposalGenericExecutor {
   // https://etherscan.io/address/0xfD710510526D3C428f40C8A05C98F755601E0C15
@@ -60,10 +60,6 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216 is IProposalGenericExecutor {
 
     IsGho(GhoEthereum.SGHO).setTargetRate(TARGET_RATE, SafeCast.toUint40(block.timestamp));
 
-    sghoAccessControl.revokeRole(
-      IsGho(GhoEthereum.SGHO).YIELD_MANAGER_ROLE(),
-      GovernanceV3Ethereum.EXECUTOR_LVL_1
-    );
     sghoAccessControl.revokeRole(
       IsGho(GhoEthereum.SGHO).YIELD_MANAGER_ROLE(),
       GhoEthereum.SGHO_STEWARD

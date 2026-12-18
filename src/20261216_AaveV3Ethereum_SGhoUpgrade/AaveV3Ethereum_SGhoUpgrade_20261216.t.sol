@@ -198,7 +198,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
 
     // sGho
     assertTrue(sghoAccess.hasRole(yieldManager, newSteward), 'new steward yield manager');
-    assertFalse(sghoAccess.hasRole(yieldManager, executor), 'executor yield manager');
+    assertTrue(sghoAccess.hasRole(yieldManager, executor), 'executor yield manager');
     assertFalse(
       sghoAccess.hasRole(yieldManager, GhoEthereum.SGHO_STEWARD),
       'old steward yield manager'
@@ -338,11 +338,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
 
     uint40 effectiveAt = SafeCast.toUint40(block.timestamp + 10 days);
     bytes32 yieldManager = sgho.YIELD_MANAGER_ROLE();
-    address[3] memory callers = [
-      GovernanceV3Ethereum.EXECUTOR_LVL_1,
-      GhoEthereum.SGHO_STEWARD,
-      GhoEthereum.RISK_COUNCIL
-    ];
+    address[2] memory callers = [GhoEthereum.SGHO_STEWARD, GhoEthereum.RISK_COUNCIL];
     for (uint256 i; i < callers.length; ++i) {
       vm.prank(callers[i]);
       vm.expectRevert(
@@ -364,6 +360,22 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
       );
       sgho.setSupplyCap(SUPPLY_CAP + 1);
     }
+  }
+
+  function test_executorKeepsYieldManager() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+    address executor = GovernanceV3Ethereum.EXECUTOR_LVL_1;
+    uint40 effectiveAt = SafeCast.toUint40(block.timestamp + 10 days);
+
+    vm.prank(executor);
+    sgho.setTargetRate(450, effectiveAt);
+    (uint16 pendingRate, uint40 pendingEffectiveAt) = sgho.pendingTargetRate();
+    assertEq(pendingRate, 450, 'pending rate');
+    assertEq(pendingEffectiveAt, effectiveAt, 'pending effectiveAt');
+
+    vm.prank(executor);
+    sgho.setSupplyCap(SUPPLY_CAP + 1);
+    assertEq(sgho.supplyCap(), SUPPLY_CAP + 1, 'supply cap');
   }
 
   function test_vaultWorksAfterUpgrade() public {
