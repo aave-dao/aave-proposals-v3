@@ -33,6 +33,9 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   string internal constant EXPECTED_SYMBOL = 'syrupUSDC';
   uint256 internal constant EXPECTED_DECIMALS = 6;
   uint256 internal constant EXPECTED_SEED_AMOUNT = 150e6;
+  uint256 internal constant EXPECTED_LTV = 0;
+  uint256 internal constant EXPECTED_LT = 0;
+  uint256 internal constant EXPECTED_LB = 0;
   uint256 internal constant EXPECTED_SUPPLY_CAP = 50_000_000;
   uint256 internal constant EXPECTED_BORROW_CAP = 1;
   uint256 internal constant EXPECTED_RESERVE_FACTOR = 50_00;
@@ -44,6 +47,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
   uint256 internal constant EXPECTED_EMODE_LTV = 90_00;
   uint256 internal constant EXPECTED_EMODE_LT = 92_00;
   uint256 internal constant EXPECTED_EMODE_LB = 4_00;
+  bool internal constant EXPECTED_EMODE_ISOLATED = false;
   uint256 internal constant EXPECTED_EXISTING_EMODE_COUNT = 10;
 
   // https://www.oklink.com/x-layer/address/0x728468E6972A72d36Fd5B998A09748CA8C699025
@@ -178,9 +182,9 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
         priceFeed: EXPECTED_PRICE_FEED,
         enabledToBorrow: EngineFlags.DISABLED,
         flashloanable: EngineFlags.ENABLED,
-        ltv: 0,
-        liqThreshold: 0,
-        liqBonus: 0,
+        ltv: EXPECTED_LTV,
+        liqThreshold: EXPECTED_LT,
+        liqBonus: EXPECTED_LB,
         reserveFactor: EXPECTED_RESERVE_FACTOR,
         supplyCap: EXPECTED_SUPPLY_CAP,
         borrowCap: EXPECTED_BORROW_CAP,
@@ -217,13 +221,13 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
         liquidationThreshold: uint16(EXPECTED_EMODE_LT),
         liquidationBonus: uint16(PercentageMath.PERCENTAGE_FACTOR + EXPECTED_EMODE_LB),
         collateralBitmap: _toBitmap(collaterals),
-        isolated: false,
+        isolated: EXPECTED_EMODE_ISOLATED,
         label: EXPECTED_EMODE_LABEL,
         borrowableBitmap: _toBitmap(_expectedBorrowables()),
         ltvzeroBitmap: 0
       })
     );
-    assertFalse(AaveV3XLayer.POOL.getIsEModeCategoryIsolated(eModeId));
+    assertEq(AaveV3XLayer.POOL.getIsEModeCategoryIsolated(eModeId), EXPECTED_EMODE_ISOLATED);
     assertEq(AaveV3XLayer.POOL.getEModeCategoryLtvzeroBitmap(eModeId), 0);
   }
 
@@ -305,7 +309,7 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016_Test is ProtocolV3Te
     (, , uint256 availableBorrowsBase, , uint256 ltv, ) = AaveV3XLayer.POOL.getUserAccountData(
       user
     );
-    assertEq(ltv, 0, 'ltv should be 0 outside the eMode');
+    assertEq(ltv, EXPECTED_LTV, 'ltv should be 0 outside the eMode');
     assertEq(availableBorrowsBase, 0, 'no borrow power outside the eMode');
 
     vm.expectRevert(abi.encodeWithSelector(Errors.LtvValidationFailed.selector));

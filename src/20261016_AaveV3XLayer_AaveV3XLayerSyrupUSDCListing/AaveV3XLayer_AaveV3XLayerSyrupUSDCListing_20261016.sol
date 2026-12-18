@@ -23,6 +23,24 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 is AaveV3PayloadXLay
   // https://www.oklink.com/x-layer/address/0x728468E6972A72d36Fd5B998A09748CA8C699025
   address public constant syrupUSDC_PRICE_FEED = 0x728468E6972A72d36Fd5B998A09748CA8C699025;
 
+  uint256 public constant syrupUSDC_LTV = 0;
+  uint256 public constant syrupUSDC_LIQ_THRESHOLD = 0;
+  uint256 public constant syrupUSDC_LIQ_BONUS = 0;
+  uint256 public constant syrupUSDC_RESERVE_FACTOR = 50_00;
+  uint256 public constant syrupUSDC_SUPPLY_CAP = 50_000_000;
+  uint256 public constant syrupUSDC_BORROW_CAP = 1;
+  uint256 public constant syrupUSDC_LIQ_PROTOCOL_FEE = 10_00;
+  uint256 public constant syrupUSDC_OPTIMAL_USAGE_RATIO = 45_00;
+  uint256 public constant syrupUSDC_BASE_VARIABLE_BORROW_RATE = 0;
+  uint256 public constant syrupUSDC_VARIABLE_RATE_SLOPE_1 = 10_00;
+  uint256 public constant syrupUSDC_VARIABLE_RATE_SLOPE_2 = 300_00;
+
+  string public constant EMODE_LABEL = 'syrupUSDC__Stablecoins';
+  uint256 public constant EMODE_LTV = 90_00;
+  uint256 public constant EMODE_LIQ_THRESHOLD = 92_00;
+  uint256 public constant EMODE_LIQ_BONUS = 4_00;
+  bool public constant EMODE_ISOLATED = false;
+
   function _postExecute() internal override {
     IERC20(syrupUSDC).forceApprove(address(AaveV3XLayer.POOL), syrupUSDC_SEED_AMOUNT);
     AaveV3XLayer.POOL.supply(syrupUSDC, syrupUSDC_SEED_AMOUNT, address(AaveV3XLayer.DUST_BIN), 0);
@@ -37,18 +55,18 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 is AaveV3PayloadXLay
       priceFeed: syrupUSDC_PRICE_FEED,
       enabledToBorrow: EngineFlags.DISABLED,
       flashloanable: EngineFlags.ENABLED,
-      ltv: 0,
-      liqThreshold: 0,
-      liqBonus: 0,
-      reserveFactor: 50_00,
-      supplyCap: 50_000_000,
-      borrowCap: 1,
-      liqProtocolFee: 10_00,
+      ltv: syrupUSDC_LTV,
+      liqThreshold: syrupUSDC_LIQ_THRESHOLD,
+      liqBonus: syrupUSDC_LIQ_BONUS,
+      reserveFactor: syrupUSDC_RESERVE_FACTOR,
+      supplyCap: syrupUSDC_SUPPLY_CAP,
+      borrowCap: syrupUSDC_BORROW_CAP,
+      liqProtocolFee: syrupUSDC_LIQ_PROTOCOL_FEE,
       rateStrategyParams: IAaveV3ConfigEngine.InterestRateInputData({
-        optimalUsageRatio: 45_00,
-        baseVariableBorrowRate: 0,
-        variableRateSlope1: 10_00,
-        variableRateSlope2: 300_00
+        optimalUsageRatio: syrupUSDC_OPTIMAL_USAGE_RATIO,
+        baseVariableBorrowRate: syrupUSDC_BASE_VARIABLE_BORROW_RATE,
+        variableRateSlope1: syrupUSDC_VARIABLE_RATE_SLOPE_1,
+        variableRateSlope2: syrupUSDC_VARIABLE_RATE_SLOPE_2
       })
     });
 
@@ -74,11 +92,11 @@ contract AaveV3XLayer_AaveV3XLayerSyrupUSDCListing_20261016 is AaveV3PayloadXLay
     borrowableAssets_SyrupUSDC__Stablecoins[3] = AaveV3XLayerAssets.GHO_UNDERLYING;
 
     eModeCreations[0] = IAaveV3ConfigEngine.EModeCategoryCreation({
-      ltv: 90_00,
-      liqThreshold: 92_00,
-      liqBonus: 4_00,
-      label: 'syrupUSDC__Stablecoins',
-      isolated: false,
+      ltv: EMODE_LTV,
+      liqThreshold: EMODE_LIQ_THRESHOLD,
+      liqBonus: EMODE_LIQ_BONUS,
+      label: EMODE_LABEL,
+      isolated: EMODE_ISOLATED,
       collaterals: collateralAssets_SyrupUSDC__Stablecoins,
       borrowables: borrowableAssets_SyrupUSDC__Stablecoins
     });
