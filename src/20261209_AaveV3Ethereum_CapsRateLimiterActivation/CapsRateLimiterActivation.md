@@ -1,5 +1,5 @@
 ---
-title: "Caps Rate Limiter Activation"
+title: "Caps Rate Limiter Activation on Aave V3 Ethereum Core"
 author: "LlamaRisk"
 discussions: "https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219"
 snapshot: "https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d"
@@ -38,25 +38,25 @@ The AgentHub holds agents 0 to 6, so these registrations take ids 7 and 8. The w
 
 | Reserve | Buffer      | Buffer ceiling | Buffer floor | Cut band | Hard maximum            |
 | ------- | ----------- | -------------- | ------------ | -------- | ----------------------- |
-| WETH    | 10% of debt | 10,248         | 410          | 10%      | borrow cap at execution |
-| wstETH  | 10% of debt | 8,188          | 328          | 10%      | borrow cap at execution |
-| WBTC    | 10% of debt | 312            | 13           | 10%      | borrow cap at execution |
-| USDC    | 10% of debt | 15,001,040     | 600,042      | 10%      | borrow cap at execution |
-| DAI     | 10% of debt | 15,006,572     | 600,263      | 10%      | borrow cap at execution |
-| LINK    | 10% of debt | 2,052,854      | 82,115       | 10%      | borrow cap at execution |
-| USDT    | 10% of debt | 15,008,404     | 600,337      | 10%      | borrow cap at execution |
-| PYUSD   | 10% of debt | 14,996,295     | 599,852      | 10%      | borrow cap at execution |
-| USDe    | 10% of debt | 15,008,404     | 600,337      | 10%      | borrow cap at execution |
-| cbBTC   | 10% of debt | 312            | 13           | 10%      | borrow cap at execution |
-| USDS    | 10% of debt | 15,001,058     | 600,043      | 10%      | borrow cap at execution |
-| RLUSD   | 10% of debt | 14,999,895     | 599,996      | 10%      | borrow cap at execution |
+| WETH    | 10% of debt | 10,538         | 422          | 10%      | borrow cap at execution |
+| wstETH  | 10% of debt | 8,416          | 337          | 10%      | borrow cap at execution |
+| WBTC    | 10% of debt | 337            | 14           | 10%      | borrow cap at execution |
+| USDC    | 10% of debt | 15,002,424     | 600,097      | 10%      | borrow cap at execution |
+| DAI     | 10% of debt | 15,006,753     | 600,271      | 10%      | borrow cap at execution |
+| LINK    | 10% of debt | 1,999,682      | 79,988       | 10%      | borrow cap at execution |
+| USDT    | 10% of debt | 15,016,825     | 600,673      | 10%      | borrow cap at execution |
+| PYUSD   | 10% of debt | 15,000,473     | 600,019      | 10%      | borrow cap at execution |
+| USDe    | 10% of debt | 15,016,825     | 600,673      | 10%      | borrow cap at execution |
+| cbBTC   | 10% of debt | 337            | 14           | 10%      | borrow cap at execution |
+| USDS    | 10% of debt | 15,000,817     | 600,033      | 10%      | borrow cap at execution |
+| RLUSD   | 10% of debt | 15,000,593     | 600,024      | 10%      | borrow cap at execution |
 | USDtb   | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution |
-| EURC    | 10% of debt | 13,900,979     | 556,040      | 10%      | borrow cap at execution |
-| USDG    | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution |
-| cirBTC  | 10% of debt | 312            | 13           | 10%      | borrow cap at execution |
+| EURC    | 10% of debt | 13,976,017     | 559,041      | 10%      | borrow cap at execution |
+| USDG    | 10% of debt | 14,999,550     | 599,982      | 10%      | borrow cap at execution |
+| cirBTC  | 10% of debt | 337            | 14           | 10%      | borrow cap at execution |
 | USAT    | 10% of debt | 15,000,000     | 600,000      | 10%      | borrow cap at execution |
 
-Amounts are in tokens. These 17 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is $15M in tokens at Aave oracle prices of 10 December 2026 (Ethereum block 26,600,644), rounded down, as on Arbitrum, and the floor is a 25th of the ceiling. USAT was listed after that block; its oracle is a fixed $1.00 feed, so its ceiling is 15,000,000. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
+Amounts are in tokens. These 17 can be borrowed today (GHO, also borrowable, is left out, see Exclusions); wstETH has borrowing disabled but can be borrowed in eModes 22 and 26. The buffer ceiling is $15M in tokens at Aave oracle prices of 18 December 2026 (Ethereum block 26,656,635), rounded down, as on Arbitrum, and the floor is a 25th of the ceiling. USAT's oracle is a fixed $1.00 feed, so its ceiling is 15,000,000. The hard maximum is each reserve's borrow cap when the payload executes, and it stays fixed after that. A later Risk Steward raise above it is cut back unless a Risk Council hold is active; lifting it takes the Risk Council (up to 50% per day, within the limits below) or an AIP. The reverse also holds: a Risk Steward cut below debt plus one buffer is a new starting point, so the next raise can bring the cap back up to debt plus one buffer unless the hard maximum is lowered with it.
 
 **USAT onboarding.** USAT is newly listed and has no debt yet, so the first cut would bring its 18,000,000 listing cap down to one buffer. The payload sets onboarding for USAT for 21 days from execution, as Arbitrum did for USDG. Cuts wait until onboarding ends, or until the cap rises above the listing cap. Raises work as usual. The Risk Council can end onboarding early.
 
@@ -148,27 +148,27 @@ No reserve configuration is changed by this payload. The snapshot diff is empty 
 
 ### Expected caps after activation
 
-The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 18 December 2026 (Ethereum block 26,656,542), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too. USAT is onboarding, so the first run leaves its cap alone.
+The cut keeper's route is added only after the raise route is live. Its first run then cuts each cap that sits above debt plus one buffer and the band, down to debt plus one buffer. Estimated from variable debt on 18 December 2026 (Ethereum block 26,656,635), in tokens; the actual values follow debt at that time. Where a cap stays, debt plus one buffer and the band already reach it. mUSD cannot be borrowed today because it is frozen, but freezing only blocks raises, so the first run cuts it too. USAT is onboarding, so the first run leaves its cap alone.
 
 | Reserve | Borrow cap today | Debt today    | Expected cap after the first cut |
 | ------- | ---------------- | ------------- | -------------------------------- |
-| WETH    | 1,950,000        | 1,859,796     | ~1,870,000                       |
-| wstETH  | 6,000            | 1,926         | ~2,255                           |
+| WETH    | 1,950,000        | 1,859,815     | ~1,870,000                       |
+| wstETH  | 6,000            | 1,926         | ~2,264                           |
 | WBTC    | 1,000            | 798           | ~878                             |
-| USDC    | 2,650,000,000    | 2,408,980,752 | ~2,424,000,000                   |
-| DAI     | 119,000,000      | 83,390,216    | ~91,730,000                      |
-| LINK    | 300,000          | 254,069       | 300,000 (no cut)                 |
-| USDT    | 2,100,000,000    | 1,810,233,967 | ~1,825,000,000                   |
-| PYUSD   | 9,000,000        | 4,370,433     | ~4,970,000                       |
-| USDe    | 13,000,000       | 7,313,707     | ~8,045,000                       |
-| cbBTC   | 250              | 96            | ~110                             |
-| USDS    | 9,000,000        | 473,623       | ~1,074,000                       |
-| RLUSD   | 9,000,000        | 1,599,483     | ~2,199,000                       |
-| USDtb   | 13,500,000       | 5,885,227     | ~6,485,000                       |
-| EURC    | 30,000,000       | 23,552,357    | ~25,910,000                      |
+| USDC    | 2,650,000,000    | 2,410,959,175 | ~2,426,000,000                   |
+| DAI     | 119,000,000      | 83,390,336    | ~91,730,000                      |
+| LINK    | 300,000          | 253,069       | 300,000 (no cut)                 |
+| USDT    | 2,100,000,000    | 1,810,196,751 | ~1,825,000,000                   |
+| PYUSD   | 9,000,000        | 4,370,438     | ~4,970,000                       |
+| USDe    | 13,000,000       | 7,313,508     | ~8,045,000                       |
+| cbBTC   | 250              | 96            | ~111                             |
+| USDS    | 9,000,000        | 473,624       | ~1,074,000                       |
+| RLUSD   | 9,000,000        | 1,359,483     | ~1,960,000                       |
+| USDtb   | 13,500,000       | 5,885,233     | ~6,485,000                       |
+| EURC    | 30,000,000       | 23,552,388    | ~25,910,000                      |
 | mUSD    | 900,000          | 13,684        | ~613,700                         |
-| USDG    | 9,000,000        | 1,425,149     | ~2,025,000                       |
-| cirBTC  | 20               | 0.0094        | ~14                              |
+| USDG    | 9,000,000        | 1,425,151     | ~2,025,000                       |
+| cirBTC  | 20               | 0.0094        | ~15                              |
 | USAT    | 18,000,000       | 0             | 18,000,000 (onboarding, 21 days) |
 
 ## Deployed Contracts
@@ -214,8 +214,8 @@ To the maximum extent permitted by law, this document and the materials and outp
 
 ## References
 
-- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.sol) (TODO: pin to a commit)
-- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol) (TODO: pin to a commit)
+- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/04a2a24cc02f4786c605ecf296ece84d44957698/src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.sol)
+- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/04a2a24cc02f4786c605ecf296ece84d44957698/src/20261209_AaveV3Ethereum_CapsRateLimiterActivation/AaveV3Ethereum_CapsRateLimiterActivation_20261209.t.sol)
 - [Snapshot](https://snapshot.box/#/s:aavedao.eth/proposal/0xd80bf15385e4f525108133bee1460b1907aabd1013b67821936fd52f3140793d)
 - [Discussion](https://governance.aave.com/t/arfc-dynamic-caps-oracle-rate-limiter/26219)
 

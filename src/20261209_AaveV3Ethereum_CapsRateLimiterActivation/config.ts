@@ -2,7 +2,7 @@ import {ConfigFile} from '../../generator/types';
 export const config: ConfigFile = {
   rootOptions: {
     markets: ['AaveV3Ethereum'],
-    title: 'Caps Rate Limiter Activation',
+    title: 'Caps Rate Limiter Activation on Aave V3 Ethereum Core',
     shortName: 'CapsRateLimiterActivation',
     date: '20261209',
     author: 'LlamaRisk',

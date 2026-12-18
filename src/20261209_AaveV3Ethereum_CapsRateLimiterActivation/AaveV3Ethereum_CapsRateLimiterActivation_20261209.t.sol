@@ -17,34 +17,11 @@ import {IAgentHub, IAgentConfigurator} from '../interfaces/chaos-agents/IAgentHu
 import {IBaseAaveAgent} from '../interfaces/IBaseAaveAgent.sol';
 import {ICapsRangeValidationModule as IRvm} from '../interfaces/ICapsRangeValidationModule.sol';
 import {IRiskOracle} from '../interfaces/IRiskOracle.sol';
+import {ILlamaguardRouter} from '../interfaces/ILlamaguardRouter.sol';
 import {IOwnable2Step} from '../interfaces/IOwnable2Step.sol';
 import {ICapsBorrowForwarder} from '../interfaces/ICapsBorrowForwarder.sol';
 import {ICapsReducerOracle} from '../interfaces/ICapsReducerOracle.sol';
 import {ICreditDelegationToken} from 'aave-v3-origin/contracts/interfaces/ICreditDelegationToken.sol';
-
-/// @dev The Router entry points the cut keeper route uses.
-interface ILlamaguardRouter {
-  function addRoute(
-    bytes32 workflowId,
-    address forwarder,
-    address author,
-    bytes10 workflowName,
-    address riskOracle,
-    bytes4 publishSelector,
-    address agentHub,
-    uint256[] calldata agentIds,
-    uint64 maxReportAgeSeconds
-  ) external;
-
-  function onReport(bytes calldata metadata, bytes calldata report) external;
-}
-
-/// @dev RiskOracle getters the operator setup checks, not in IRiskOracle.
-interface IRiskOracleSetup {
-  function isAuthorized(address sender) external view returns (bool);
-
-  function getAllUpdateTypes() external view returns (string[] memory);
-}
 
 /**
  * @dev Test for AaveV3Ethereum_CapsRateLimiterActivation_20261209
@@ -88,7 +65,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   uint256 internal cutAgentId;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('mainnet'), 26643900);
+    vm.createSelectFork(vm.rpcUrl('mainnet'), 26656635);
     proposal = new AaveV3Ethereum_CapsRateLimiterActivation_20261209();
 
     uint256 startCount = HUB.getAgentCount();
@@ -177,8 +154,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
       MiscEthereum.LLAMARISK_RISK_ORACLE_ADMIN_SAFE,
       'RiskOracle owner'
     );
-    assertTrue(IRiskOracleSetup(RISK_ORACLE).isAuthorized(ROUTER), 'Router not authorized');
-    string[] memory types = IRiskOracleSetup(RISK_ORACLE).getAllUpdateTypes();
+    assertTrue(IRiskOracle(RISK_ORACLE).isAuthorized(ROUTER), 'Router not authorized');
+    string[] memory types = IRiskOracle(RISK_ORACLE).getAllUpdateTypes();
     assertEq(types.length, 1, 'update types');
     assertEq(types[0], proposal.UPDATE_TYPE(), 'update type');
   }
@@ -654,11 +631,11 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   function _setUpRiskOracle() internal {
     address owner = IOwnable(RISK_ORACLE).owner();
     string memory updateType = proposal.UPDATE_TYPE();
-    if (IRiskOracleSetup(RISK_ORACLE).getAllUpdateTypes().length == 0) {
+    if (IRiskOracle(RISK_ORACLE).getAllUpdateTypes().length == 0) {
       vm.prank(owner);
       IRiskOracle(RISK_ORACLE).addUpdateType(updateType);
     }
-    if (!IRiskOracleSetup(RISK_ORACLE).isAuthorized(ROUTER)) {
+    if (!IRiskOracle(RISK_ORACLE).isAuthorized(ROUTER)) {
       vm.prank(owner);
       IRiskOracle(RISK_ORACLE).addAuthorizedSender(ROUTER);
     }
