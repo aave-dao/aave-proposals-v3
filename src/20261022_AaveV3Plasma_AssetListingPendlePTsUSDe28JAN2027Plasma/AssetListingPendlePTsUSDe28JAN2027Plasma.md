@@ -1,5 +1,5 @@
 ---
-title: "Asset Listing - Pendle PT-sUSDe-28JAN2027 Plasma"
+title: "Onboard Pendle PT-sUSDe-28JAN2027 to Aave V3 Plasma"
 author: "@TokenLogic"
 discussions: "https://governance.aave.com/t/direct-to-aip-onboard-pt-susde-28jan2027-to-aave-v3-plasma-instance/25902"
 ---
