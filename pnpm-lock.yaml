@@ -10,13 +10,13 @@ importers:
     dependencies:
       '@aave-dao/aave-address-book':
         specifier: ^4.71.0
-        version: 4.71.0(viem@2.50.4(zod@4.5.4))
+        version: 4.71.0(viem@2.50.4(zod@4.6.7))
       '@aave-dao/aave-helpers-js':
-        specifier: ^1.6.12
-        version: 1.6.12(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)
+        specifier: ^1.6.17
+        version: 1.6.17(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)
       '@aave-dao/toolbox':
         specifier: ^0.8.4
-        version: 0.8.4(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.5.4))
+        version: 0.8.4(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.6.7))
       '@inquirer/core':
         specifier: ^11.0.0
         version: 11.1.10(@types/node@25.9.1)
@@ -52,7 +52,7 @@ importers:
         version: 4.22.3
       viem:
         specifier: ^2.45.0
-        version: 2.50.4(zod@4.5.4)
+        version: 2.50.4(zod@4.6.7)
     devDependencies:
       '@types/node':
         specifier: ^25.0.0
@@ -80,13 +80,13 @@ packages:
     peerDependencies:
       viem: ^2.23.5
 
-  '@aave-dao/aave-address-book@4.79.0':
-    resolution: {integrity: sha512-7+Fbhi/Trf8KIEgXARPpIaj421BQUtRUqllLblZFzXOzgYmjgB9gxCWQBYGkFg6En2TYjx+gvyBtFatIRAx19Q==}
+  '@aave-dao/aave-address-book@4.81.9':
+    resolution: {integrity: sha512-zzp3OcdDQx2X043UbTnFLFHutGDl4VgPsxDnOKt/yXUl4HaEiqp/BHwRQ6hp5p6lx20rUYEFs6So36/BN2smsA==}
     peerDependencies:
       viem: ^2.23.5
 
-  '@aave-dao/aave-helpers-js@1.6.12':
-    resolution: {integrity: sha512-QSq7PRFmwE5A25/w9X64fhZ+sSAJVVtrf0QG0CKpix+yQoTdbXBspXg6vVmtBaXDUzzEdmiExLRYj3+GFpQF7w==}
+  '@aave-dao/aave-helpers-js@1.6.17':
+    resolution: {integrity: sha512-lQsnRFz8Yz2GlKdoRYU9Bskw6aauzXCm3BDSyHq5xy5fMXr7bl3ATsD+ZvI5nLAAIGA4khLpAthtQFNI2crofg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -963,6 +963,10 @@ packages:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
+    hasBin: true
+
   lint-staged@16.4.0:
     resolution: {integrity: sha512-lBWt8hujh/Cjysw5GYVmZpFHXDCgZzhrOm8vbcUdobADZNOK/bRshr2kM3DfgrrtR1DQhfupW9gnIXOfiFi+bw==}
     engines: {node: '>=20.17'}
@@ -1243,27 +1247,27 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
-  zod@4.5.4:
-    resolution: {integrity: sha512-sC95tT5iHHH9gtpj6A81kh+NEaRAUFN+qlUPDUbRfOMvNf5QCBqsb3WgvnpVtK5Y+4UfA6KqufotuTvMGiTlsA==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
-  '@aave-dao/aave-address-book@4.71.0(viem@2.50.4(zod@4.5.4))':
+  '@aave-dao/aave-address-book@4.71.0(viem@2.50.4(zod@4.6.7))':
     dependencies:
-      viem: 2.50.4(zod@4.5.4)
+      viem: 2.50.4(zod@4.6.7)
 
-  '@aave-dao/aave-address-book@4.79.0(viem@2.50.4(zod@4.5.4))':
+  '@aave-dao/aave-address-book@4.81.9(viem@2.50.4(zod@4.6.7))':
     dependencies:
-      viem: 2.50.4(zod@4.5.4)
+      viem: 2.50.4(zod@4.6.7)
 
-  '@aave-dao/aave-helpers-js@1.6.12(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)':
+  '@aave-dao/aave-helpers-js@1.6.17(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)':
     dependencies:
-      '@aave-dao/aave-address-book': 4.79.0(viem@2.50.4(zod@4.5.4))
-      '@aave-dao/toolbox': 0.7.0(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.5.4))
+      '@aave-dao/aave-address-book': 4.81.9(viem@2.50.4(zod@4.6.7))
+      '@aave-dao/toolbox': 0.7.0(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.6.7))
       commander: 14.0.3
       find-object-paths: 1.1.0
-      viem: 2.50.4(zod@4.5.4)
-      zod: 4.5.4
+      viem: 2.50.4(zod@4.6.7)
+      zod: 4.6.7
     transitivePeerDependencies:
       - bufferutil
       - prettier
@@ -1271,17 +1275,17 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@aave-dao/toolbox@0.7.0(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.5.4))':
+  '@aave-dao/toolbox@0.7.0(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.6.7))':
     dependencies:
       bs58: 6.0.0
       diff: 8.0.4
       eventsource: 4.1.1
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       prettier: 3.8.3
       prettier-plugin-solidity: 1.3.1(prettier@3.8.3)
-      viem: 2.50.4(zod@4.5.4)
+      viem: 2.50.4(zod@4.6.7)
 
-  '@aave-dao/toolbox@0.8.4(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.5.4))':
+  '@aave-dao/toolbox@0.8.4(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.6.7))':
     dependencies:
       bs58: 6.0.0
       diff: 8.0.4
@@ -1289,7 +1293,7 @@ snapshots:
       js-yaml: 4.3.2
       prettier: 3.8.3
       prettier-plugin-solidity: 1.3.1(prettier@3.8.3)
-      viem: 2.50.4(zod@4.5.4)
+      viem: 2.50.4(zod@4.6.7)
 
   '@adraffy/ens-normalize@1.11.1': {}
 
@@ -1737,9 +1741,9 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.1.0
 
-  abitype@1.2.3(zod@4.5.4):
+  abitype@1.2.3(zod@4.6.7):
     optionalDependencies:
-      zod: 4.5.4
+      zod: 4.6.7
 
   ansi-escapes@7.3.0:
     dependencies:
@@ -1909,6 +1913,10 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
+  js-yaml@4.3.3:
+    dependencies:
+      argparse: 2.0.1
+
   lint-staged@16.4.0:
     dependencies:
       commander: 14.0.3
@@ -1953,7 +1961,7 @@ snapshots:
     dependencies:
       mimic-function: 5.0.1
 
-  ox@0.14.22(zod@4.5.4):
+  ox@0.14.22(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
@@ -1961,7 +1969,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
-      abitype: 1.2.3(zod@4.5.4)
+      abitype: 1.2.3(zod@4.6.7)
       eventemitter3: 5.0.1
     transitivePeerDependencies:
       - zod
@@ -2087,15 +2095,15 @@ snapshots:
 
   undici-types@7.24.6: {}
 
-  viem@2.50.4(zod@4.5.4):
+  viem@2.50.4(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
       '@scure/bip32': 1.7.0
       '@scure/bip39': 1.6.0
-      abitype: 1.2.3(zod@4.5.4)
+      abitype: 1.2.3(zod@4.6.7)
       isows: 1.0.7(ws@8.20.1)
-      ox: 0.14.22(zod@4.5.4)
+      ox: 0.14.22(zod@4.6.7)
       ws: 8.20.1
     transitivePeerDependencies:
       - bufferutil
@@ -2178,4 +2186,4 @@ snapshots:
 
   yaml@2.9.0: {}
 
-  zod@4.5.4: {}
+  zod@4.6.7: {}
