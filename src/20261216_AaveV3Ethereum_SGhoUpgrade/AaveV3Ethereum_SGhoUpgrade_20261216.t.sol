@@ -159,6 +159,31 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     assertLt(indexLater * 10_000, indexNow * 10_451, 'yield is at or above 4.51% APY');
   }
 
+  function test_depositsKeepYieldIndex() public {
+    GovV3Helpers.executePayload(vm, address(proposal));
+    uint256 start = block.timestamp;
+    uint256 end = start + 365 days;
+
+    uint256 snapshot = vm.snapshotState();
+    vm.warp(end);
+    uint256 indexWithoutActivity = vault.convertToAssets(RAY);
+    vm.revertToState(snapshot);
+
+    address user = makeAddr('user');
+    deal(GhoEthereum.GHO_TOKEN, user, 52_000 ether);
+    vm.startPrank(user);
+    gho.approve(GhoEthereum.SGHO, 52_000 ether);
+    for (uint256 week = 1; week <= 52; ++week) {
+      vm.warp(start + week * 7 days);
+      uint256 shares = vault.deposit(1_000 ether, user);
+      vault.redeem(shares / 2, user, user);
+    }
+    vm.stopPrank();
+
+    vm.warp(end);
+    assertEq(vault.convertToAssets(RAY), indexWithoutActivity, 'index changed by activity');
+  }
+
   function test_rolesAfterExecution() public {
     uint256 afcAllowanceBefore = gho.allowance(collector, MiscEthereum.AFC_SAFE);
     assertGt(afcAllowanceBefore, 0, 'AFC allowance before');
