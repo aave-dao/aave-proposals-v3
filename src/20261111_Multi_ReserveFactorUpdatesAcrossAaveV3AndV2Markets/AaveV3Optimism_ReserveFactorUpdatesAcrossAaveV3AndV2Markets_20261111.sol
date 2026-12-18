@@ -18,7 +18,7 @@ contract AaveV3Optimism_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 is
   uint256 public constant USDCn_RF = 15_00;
   uint256 public constant WETH_RF = 20_00;
   uint256 public constant USDT_RF = 15_00;
-  uint256 public constant WBTC_RF = 100_00;
+  uint256 public constant WBTC_RF = 75_00;
   uint256 public constant wstETH_RF = 100_00;
 
   function borrowsUpdates()

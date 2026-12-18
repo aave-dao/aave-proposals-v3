@@ -21,13 +21,13 @@ contract AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Tes
   uint256 internal constant DAI_RF = 70_00;
   uint256 internal constant WETH_RF = 25_00;
   uint256 internal constant WPOL_RF = 50_00;
-  uint256 internal constant WBTC_RF = 100_00;
+  uint256 internal constant WBTC_RF = 75_00;
   uint256 internal constant wstETH_RF = 100_00;
 
   AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('polygon'), 97145514);
+    vm.createSelectFork(vm.rpcUrl('polygon'), 98861644);
     proposal = new AaveV3Polygon_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 

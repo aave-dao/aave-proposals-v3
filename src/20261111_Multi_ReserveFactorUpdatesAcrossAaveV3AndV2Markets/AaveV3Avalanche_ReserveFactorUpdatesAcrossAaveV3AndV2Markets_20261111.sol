@@ -20,8 +20,8 @@ contract AaveV3Avalanche_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 i
   uint256 public constant USDt_RF = 25_00;
   uint256 public constant DAIe_RF = 90_00;
   uint256 public constant WETHe_RF = 50_00;
-  uint256 public constant BTCb_RF = 100_00;
-  uint256 public constant WBTCe_RF = 100_00;
+  uint256 public constant BTCb_RF = 75_00;
+  uint256 public constant WBTCe_RF = 75_00;
 
   function borrowsUpdates()
     public

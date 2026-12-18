@@ -34,4 +34,15 @@ interface IRiskOracle {
    * @param sender Address to be authorized.
    */
   function addAuthorizedSender(address sender) external;
+
+  /**
+   * @notice Whether an address is authorized to publish updates.
+   * @param sender Address to check.
+   */
+  function isAuthorized(address sender) external view returns (bool);
+
+  /**
+   * @notice Returns every authorized update type.
+   */
+  function getAllUpdateTypes() external view returns (string[] memory);
 }

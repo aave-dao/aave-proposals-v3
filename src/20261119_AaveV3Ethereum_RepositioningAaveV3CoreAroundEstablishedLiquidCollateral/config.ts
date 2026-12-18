@@ -20,7 +20,7 @@ export const config: ConfigFile = {
       configs: {
         EMODES_UPDATES: [
           {
-            eModeCategory: 'AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx',
+            eModeCategory: 'AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx',
             ltv: '',
             liqThreshold: '',
             liqBonus: '',
@@ -31,21 +31,21 @@ export const config: ConfigFile = {
         EMODES_ASSETS: [
           {
             asset: 'wstETH',
-            eModeCategory: 'AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx',
+            eModeCategory: 'AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx',
             collateral: 'ENABLED',
             borrowable: 'DISABLED',
             ltvzero: 'KEEP_CURRENT',
           },
           {
             asset: 'weETH',
-            eModeCategory: 'AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx',
+            eModeCategory: 'AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx',
             collateral: 'ENABLED',
             borrowable: 'KEEP_CURRENT',
             ltvzero: 'KEEP_CURRENT',
           },
           {
             asset: 'cbETH',
-            eModeCategory: 'AaveV3EthereumEModes.rsETH__WETH_wstETH_ETHx',
+            eModeCategory: 'AaveV3EthereumEModes.wstETH_cbETH_weETH_rsETH__WETH_ETHx',
             collateral: 'ENABLED',
             borrowable: 'KEEP_CURRENT',
             ltvzero: 'KEEP_CURRENT',

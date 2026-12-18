@@ -16,7 +16,7 @@ import {AaveV3Base_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111} from '
 contract AaveV3Base_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test is
   ProtocolV3TestBase
 {
-  uint256 internal constant cbBTC_RF = 100_00;
+  uint256 internal constant cbBTC_RF = 75_00;
   uint256 internal constant cbETH_RF = 100_00;
   uint256 internal constant wstETH_RF = 100_00;
   uint256 internal constant weETH_RF = 100_00;
@@ -24,7 +24,7 @@ contract AaveV3Base_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111_Test i
   AaveV3Base_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111 internal proposal;
 
   function setUp() public {
-    vm.createSelectFork(vm.rpcUrl('base'), 56166750);
+    vm.createSelectFork(vm.rpcUrl('base'), 69037981);
     proposal = new AaveV3Base_ReserveFactorUpdatesAcrossAaveV3AndV2Markets_20261111();
   }
 
