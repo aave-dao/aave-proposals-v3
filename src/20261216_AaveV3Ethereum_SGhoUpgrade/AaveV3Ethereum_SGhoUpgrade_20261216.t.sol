@@ -151,12 +151,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     assertEq(pendingRate, 0, 'pending rate');
     assertEq(pendingAt, 0, 'pending effective time');
 
-    // A year later the index has grown by at least 4.50%, and by less than 4.51%
-    uint256 indexNow = vault.convertToAssets(RAY);
-    vm.warp(block.timestamp + 365 days);
-    uint256 indexLater = vault.convertToAssets(RAY);
-    assertGe(indexLater * 10_000, indexNow * 10_450, 'yield is below 4.50% APY');
-    assertLt(indexLater * 10_000, indexNow * 10_451, 'yield is at or above 4.51% APY');
+    _assertYearlyGrowth({minBps: 4_50, maxBps: 4_51});
   }
 
   function test_depositsKeepYieldIndex() public {
@@ -276,6 +271,7 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
     vm.warp(effectiveAt);
     assertEq(sgho.targetRate(), 450, 'scheduled rate took effect');
     assertEq(sgho.lastUpdate(), effectiveAt, 'scheduled rate start');
+    _assertYearlyGrowth({minBps: 4_60, maxBps: 4_61});
   }
 
   function test_councilSetsSupplyCap() public {
@@ -756,6 +752,19 @@ contract AaveV3Ethereum_SGhoUpgrade_20261216_Test is ProtocolV3TestBase {
 
   function _implementation(address proxy) internal view returns (address) {
     return address(uint160(uint256(vm.load(proxy, ERC1967Utils.IMPLEMENTATION_SLOT))));
+  }
+
+  /// @dev Asserts that the index grows by at least `minBps` and by less than `maxBps` over the next year
+  function _assertYearlyGrowth(uint256 minBps, uint256 maxBps) internal {
+    uint256 indexNow = vault.convertToAssets(RAY);
+    vm.warp(block.timestamp + 365 days);
+    uint256 indexLater = vault.convertToAssets(RAY);
+    assertGe(indexLater * 100_00, indexNow * (100_00 + minBps), 'yearly growth below minimum');
+    assertLt(
+      indexLater * 100_00,
+      indexNow * (100_00 + maxBps),
+      'yearly growth at or above maximum'
+    );
   }
 
   function _expectFundingAmountExceeded() internal {
