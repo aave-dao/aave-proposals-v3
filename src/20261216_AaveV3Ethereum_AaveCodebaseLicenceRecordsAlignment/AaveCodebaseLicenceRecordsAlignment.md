@@ -62,8 +62,8 @@ Aave Labs is presenting this proposal as a contributor to the Aave ecosystem, as
 
 ## References
 
-- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216.sol)
-- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216.t.sol)
+- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/7bbf523a4bd6d14254300e8af6ddcc3067018679/src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216.sol)
+- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/7bbf523a4bd6d14254300e8af6ddcc3067018679/src/20261216_AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment/AaveV3Ethereum_AaveCodebaseLicenceRecordsAlignment_20261216.t.sol)
 - [Snapshot](https://snapshot.org/#/s:aavedao.eth/proposal/0x6e0ca188b97294860f27ab9cc39b803d7d9d08287a4933380a8f7793d8fe716f)
 - [Discussion](https://governance.aave.com/t/arfc-aave-codebase-licence-records-alignment/26571)
 
