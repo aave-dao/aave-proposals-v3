@@ -289,7 +289,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   }
 
   /// @dev Current caps sit above debt plus one buffer, so cuts are due right after execution. The
-  ///      Router can apply them; any other caller is skipped.
+  ///      Router can apply them; any other caller is skipped. Each cut lands at debt plus one buffer.
   function test_e2eCutThroughRouter() public {
     executePayload(vm, address(proposal));
 
@@ -305,7 +305,11 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
     address[] memory markets = actions[0].markets;
     uint256[] memory capsBefore = new uint256[](markets.length);
-    for (uint256 i; i < markets.length; ++i) capsBefore[i] = _borrowCap(markets[i]);
+    uint256[] memory cutFloors = new uint256[](markets.length);
+    for (uint256 i; i < markets.length; ++i) {
+      capsBefore[i] = _borrowCap(markets[i]);
+      cutFloors[i] = IRvm(RVM).getReserveState(markets[i], IRvm.CapKind.BORROW).cutFloor;
+    }
 
     vm.prank(ROUTER);
     HUB.execute(actions);
@@ -313,7 +317,7 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     for (uint256 i; i < markets.length; ++i) {
       uint256 cap = _borrowCap(markets[i]);
       assertLt(cap, capsBefore[i], 'cap not cut');
-      assertGe(cap, _debtTokens(markets[i]), 'cap cut below debt');
+      assertEq(cap, cutFloors[i], 'cap not cut to debt plus one buffer');
     }
   }
 
@@ -400,7 +404,6 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
   function test_raiseAboveTheRuleIsRefused() public {
     executePayload(vm, address(proposal));
     _executeDueCuts();
-    _setUpRiskOracle();
 
     address weth = AaveV3EthereumAssets.WETH_UNDERLYING;
     address borrower = _fundBorrower();
@@ -427,8 +430,8 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertEq(_borrowCap(weth), state.raiseCap, 'cap not raised to debt plus one buffer');
   }
 
-  /// @dev The Risk Council raises the WETH cap and borrows for a delegating borrower in one call. The new cap
-  ///      stays within the hard maximum and the forwarder keeps nothing.
+  /// @dev Any caller but the Risk Council is refused. The Risk Council raises the WETH cap and borrows for a
+  ///      delegating borrower in one call. The new cap stays within the hard maximum and the forwarder keeps nothing.
   function test_forwarderRaiseCapAndBorrow() public {
     executePayload(vm, address(proposal));
     _executeDueCuts();
@@ -443,6 +446,11 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
 
     uint256 capBefore = _borrowCap(weth);
     uint256 debtBefore = debtToken.balanceOf(borrower);
+
+    address stranger = makeAddr('stranger');
+    vm.expectRevert(abi.encodeWithSelector(ICapsBorrowForwarder.NotCaller.selector, stranger));
+    vm.prank(stranger);
+    FORWARDER.raiseCapAndBorrow(weth, BORROW_AMOUNT, borrower);
 
     vm.prank(AaveV3Ethereum.RISK_COUNCIL);
     FORWARDER.raiseCapAndBorrow(weth, BORROW_AMOUNT, borrower);
@@ -624,21 +632,6 @@ contract AaveV3Ethereum_CapsRateLimiterActivation_20261209_Test is ProtocolV3Tes
     assertTrue(shouldExecute, 'no cut due after execution');
     vm.prank(ROUTER);
     HUB.execute(actions);
-  }
-
-  /// @dev Stands in for the operator setup still pending at the fork block: the RiskOracle owner adds the update
-  ///      type and authorizes the Router. A no-op once both are done on chain.
-  function _setUpRiskOracle() internal {
-    address owner = IOwnable(RISK_ORACLE).owner();
-    string memory updateType = proposal.UPDATE_TYPE();
-    if (IRiskOracle(RISK_ORACLE).getAllUpdateTypes().length == 0) {
-      vm.prank(owner);
-      IRiskOracle(RISK_ORACLE).addUpdateType(updateType);
-    }
-    if (!IRiskOracle(RISK_ORACLE).isAuthorized(ROUTER)) {
-      vm.prank(owner);
-      IRiskOracle(RISK_ORACLE).addAuthorizedSender(ROUTER);
-    }
   }
 
   /// @dev Publishes a raise for `asset` to `newCap` on the RiskOracle, as a routed CRE report would.
