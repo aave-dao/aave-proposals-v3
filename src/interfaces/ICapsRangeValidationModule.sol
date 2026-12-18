@@ -5,8 +5,8 @@ pragma solidity ^0.8.0;
  * @title ICapsRangeValidationModule
  * @author LlamaRisk
  * @notice Owner setters and getters of the LlamaGuard Caps range validation module
- *         (`CapsRangeValidationModuleV3`) used by the activation payload and its tests. Source:
- *         llama-risk/llamaguard-contracts, src/caps-oracle.
+ *         (`CapsRangeValidationModuleV3`) used by the activation payload and its tests.
+ * @dev Adapted from https://github.com/llama-risk/llamaguard-contracts/blob/148c22b109247fe8f457ee13dc9bc1ca5b26fabb/src/caps-oracle/interfaces/ICapsRangeValidationModule.sol
  */
 interface ICapsRangeValidationModule {
   enum CapKind {

@@ -5,7 +5,8 @@ pragma solidity ^0.8.0;
  * @title ICapsBorrowForwarder
  * @author LlamaRisk
  * @notice Getters and the borrow call of the LlamaGuard Caps borrow forwarder (`CapsBorrowForwarder`) used by the
- *         activation tests. Source: llama-risk/llamaguard-contracts, src/caps-oracle.
+ *         activation tests.
+ * @dev Adapted from https://github.com/llama-risk/llamaguard-contracts/blob/148c22b109247fe8f457ee13dc9bc1ca5b26fabb/src/caps-oracle/interfaces/ICapsBorrowForwarder.sol
  */
 interface ICapsBorrowForwarder {
   /// @notice `raiseCapAndBorrow` was called by an account outside the caller allowlist.
