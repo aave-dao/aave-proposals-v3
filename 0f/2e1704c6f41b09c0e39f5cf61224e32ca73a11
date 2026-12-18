@@ -1,0 +1,21 @@
+diffs/AaveV4Tempo_AaveV4TempoActivation_20261217_before_AaveV4Tempo_AaveV4TempoActivation_20261217_after.md
+  s_01e2846b334792::t_49d707a2e3e596 55-56,78,87,91
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivationTestBase.sol
+  s_01e2846b334792::t_316aacd3d0352e 23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0f2e1704c6f41b09c0e39f5cf61224e32ca73a11",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
