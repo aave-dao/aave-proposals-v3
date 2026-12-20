@@ -15,8 +15,8 @@ importers:
         specifier: ^4.71.0
         version: 4.71.0(viem@2.50.4(zod@4.5.4))
       '@aave-dao/aave-helpers-js':
-        specifier: ^1.6.12
-        version: 1.6.12(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)
+        specifier: ^1.6.19
+        version: 1.6.19(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)
       '@aave-dao/toolbox':
         specifier: ^0.8.4
         version: 0.8.4(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.5.4))
@@ -83,13 +83,13 @@ packages:
     peerDependencies:
       viem: ^2.23.5
 
-  '@aave-dao/aave-address-book@4.79.0':
-    resolution: {integrity: sha512-7+Fbhi/Trf8KIEgXARPpIaj421BQUtRUqllLblZFzXOzgYmjgB9gxCWQBYGkFg6En2TYjx+gvyBtFatIRAx19Q==}
+  '@aave-dao/aave-address-book@5.2.0':
+    resolution: {integrity: sha512-PTeR7QWGru53kt+D4uPiHx3cDeRaRRuMiXYj6heaInmh/i2tCv+OboRleSkxeUqt2QD0kDlv3q8/HZ9wX2tUmg==}
     peerDependencies:
       viem: ^2.23.5
 
-  '@aave-dao/aave-helpers-js@1.6.12':
-    resolution: {integrity: sha512-QSq7PRFmwE5A25/w9X64fhZ+sSAJVVtrf0QG0CKpix+yQoTdbXBspXg6vVmtBaXDUzzEdmiExLRYj3+GFpQF7w==}
+  '@aave-dao/aave-helpers-js@1.6.19':
+    resolution: {integrity: sha512-krRGzdlVLByTYyuXw39ydo2vb9rXLc+3+vp6FpkM3k5Rmp2ec5uIIpXV4kNF+RgtbqR3KsfZkZ7DTGsFiAVuyg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1255,13 +1255,13 @@ snapshots:
     dependencies:
       viem: 2.50.4(zod@4.5.4)
 
-  '@aave-dao/aave-address-book@4.79.0(viem@2.50.4(zod@4.5.4))':
+  '@aave-dao/aave-address-book@5.2.0(viem@2.50.4(zod@4.5.4))':
     dependencies:
       viem: 2.50.4(zod@4.5.4)
 
-  '@aave-dao/aave-helpers-js@1.6.12(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)':
+  '@aave-dao/aave-helpers-js@1.6.19(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)':
     dependencies:
-      '@aave-dao/aave-address-book': 4.79.0(viem@2.50.4(zod@4.5.4))
+      '@aave-dao/aave-address-book': 5.2.0(viem@2.50.4(zod@4.5.4))
       '@aave-dao/toolbox': 0.10.0(prettier-plugin-solidity@1.3.1(prettier@3.8.3))(prettier@3.8.3)(viem@2.50.4(zod@4.5.4))
       commander: 14.0.3
       find-object-paths: 1.1.0
