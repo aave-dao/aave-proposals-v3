@@ -22,7 +22,7 @@ import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4Te
  *      a call through the same Executor.
  */
 abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
-  uint256 internal constant FORK_BLOCK = 54423390;
+  uint256 internal constant FORK_BLOCK = 54800000;
 
   IHub internal constant HUB = AaveV4TempoHubs.CORE_HUB;
   ISpoke internal constant SPOKE = AaveV4TempoSpokes.MAIN_SPOKE;
