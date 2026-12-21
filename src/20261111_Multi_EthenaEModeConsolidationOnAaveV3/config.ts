@@ -341,7 +341,7 @@ export const config: ConfigFile = {
             ltv: '91',
             liqThreshold: '93',
             liqBonus: '2',
-            label: 'USDe Stablecoins',
+            label: 'USDe__Stablecoins',
             isolated: 'DISABLED',
             collateralAssets: ['USDe'],
             borrowableAssets: ['USDT0', 'USDC', 'AUSD', 'GHO'],

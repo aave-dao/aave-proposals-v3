@@ -1,10 +1,10 @@
 ## EMode changes
 
-### EMode: USDe Stablecoins (id: 7)
+### EMode: USDe__Stablecoins (id: 7)
 
 | description | value before | value after |
 | --- | --- | --- |
-| label | - | USDe Stablecoins |
+| label | - | USDe__Stablecoins |
 | ltv | - | 91 % |
 | liquidationThreshold | - | 93 % |
 | liquidationBonus | - | 2 % [10200] |
@@ -20,7 +20,7 @@
 | index | event |
 | --- | --- |
 | 0 | AssetLtvzeroInEModeChanged(asset: 0x9FC74f8Ed616B5BaF52a170caa97d6d3898602d1 (symbol: PT-AUSD-8OCT2026), categoryId: 5, ltvzero: true) |
-| 1 | EModeCategoryAdded(categoryId: 7, ltv: 9100, liquidationThreshold: 9300, liquidationBonus: 10200, oracle: 0x0000000000000000000000000000000000000000, label: USDe Stablecoins) |
+| 1 | EModeCategoryAdded(categoryId: 7, ltv: 9100, liquidationThreshold: 9300, liquidationBonus: 10200, oracle: 0x0000000000000000000000000000000000000000, label: USDe__Stablecoins) |
 | 2 | EModeCategoryIsolationChanged(categoryId: 7, isolated: false) |
 | 3 | AssetCollateralInEModeChanged(asset: 0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34 (symbol: USDe), categoryId: 7, collateral: true) |
 | 4 | AssetBorrowableInEModeChanged(asset: 0xe7cd86e13AC4309349F30B3435a9d337750fC82D (symbol: USDT0), categoryId: 7, borrowable: true) |
@@ -54,7 +54,7 @@
 | slot | previous value | new value |
 | --- | --- | --- |
 | 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40a | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x000000000000000000000000000000000000000000000000000427d82454238c |
-| 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40b | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x5553446520537461626c65636f696e7300000000000000000000000000000020 |
+| 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40b | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x555344655f5f537461626c65636f696e73000000000000000000000000000022 |
 | 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40c | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000000000000000000000000813 |
 | 0x50039cf134a124858bd88bbc9225ec3c537b89a0e9237ce39fe1813e6edf8259 | 0x0000000000000000000000000000000000000000000000000000000000000807 | 0x0000000000000000000000000000100000000000000000000000000000000807 |
 
@@ -71,7 +71,7 @@
         "collateralBitmap": "4",
         "eModeCategory": 7,
         "isolated": false,
-        "label": "USDe Stablecoins",
+        "label": "USDe__Stablecoins",
         "liquidationBonus": 10200,
         "liquidationThreshold": 9300,
         "ltv": 9100

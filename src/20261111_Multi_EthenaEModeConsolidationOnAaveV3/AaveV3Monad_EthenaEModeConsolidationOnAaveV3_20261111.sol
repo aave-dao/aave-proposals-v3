@@ -13,6 +13,12 @@ import {IAaveV3ConfigEngine} from 'aave-v3-origin/contracts/extensions/v3-config
  * - Discussion: https://governance.aave.com/t/direct-to-aip-ethena-e-mode-consolidation-on-aave-v3/26304
  */
 contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111 is AaveV3PayloadMonad {
+  string public constant USDe_EMODE_LABEL = 'USDe__Stablecoins';
+  uint256 public constant USDe_EMODE_LTV = 91_00;
+  uint256 public constant USDe_EMODE_LIQ_THRESHOLD = 93_00;
+  uint256 public constant USDe_EMODE_LIQ_BONUS = 2_00;
+  bool public constant USDe_EMODE_ISOLATED = false;
+
   function eModeCategoryCreations()
     public
     pure
@@ -32,11 +38,11 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111 is AaveV3PayloadM
     borrowableAssets_USDeStablecoins[3] = AaveV3MonadAssets.GHO_UNDERLYING;
 
     eModeCreations[0] = IAaveV3ConfigEngine.EModeCategoryCreation({
-      ltv: 91_00,
-      liqThreshold: 93_00,
-      liqBonus: 2_00,
-      label: 'USDe Stablecoins',
-      isolated: false,
+      ltv: USDe_EMODE_LTV,
+      liqThreshold: USDe_EMODE_LIQ_THRESHOLD,
+      liqBonus: USDe_EMODE_LIQ_BONUS,
+      label: USDe_EMODE_LABEL,
+      isolated: USDe_EMODE_ISOLATED,
       collaterals: collateralAssets_USDeStablecoins,
       borrowables: borrowableAssets_USDeStablecoins
     });

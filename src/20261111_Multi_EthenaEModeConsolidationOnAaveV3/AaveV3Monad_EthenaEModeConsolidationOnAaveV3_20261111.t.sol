@@ -48,7 +48,7 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111_Test is ProtocolV
 
   function test_eModeConfiguration() public {
     GovV3Helpers.executePayload(vm, address(proposal));
-    uint8 eMode_USDeStablecoins = _findEModeCategoryId('USDe Stablecoins');
+    uint8 eMode_USDeStablecoins = _findEModeCategoryId('USDe__Stablecoins');
     _assertEModeCollateralConfig({
       id: eMode_USDeStablecoins,
       ltv: 91_00,
@@ -78,7 +78,7 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111_Test is ProtocolV
   function test_eMode_USDeStablecoins_supplyAndBorrow() public {
     GovV3Helpers.executePayload(vm, address(proposal));
     _supplyAndBorrowInEMode(
-      'USDe Stablecoins',
+      'USDe__Stablecoins',
       AaveV3MonadAssets.USDe_UNDERLYING,
       AaveV3MonadAssets.USDT0_UNDERLYING
     );

@@ -44,7 +44,7 @@ Core #2, Plasma #2, Mantle #1 and Monad #2 already provide 90% LTV and 92% LT fo
 
 | Parameter             | Configuration          |
 | --------------------- | ---------------------- |
-| Label                 | USDe Stablecoins       |
+| Label                 | `USDe__Stablecoins`    |
 | Collateral            | USDe                   |
 | LTV                   | 91%                    |
 | Liquidation Threshold | 93%                    |
