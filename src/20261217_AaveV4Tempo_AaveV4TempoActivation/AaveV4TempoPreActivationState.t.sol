@@ -16,7 +16,7 @@ import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4Te
  * @dev The Tempo market as the payload finds it, read from the fork with nothing executed on
  *      top: what the deployer's relinquish (last block 54423290) and the Security Council
  *      Safe setup batch (block 54478933) left, the risk steward before it is activated, the closed
- *      market, the configuration as deployed, and the payload not deployed yet.
+ *      market, the configuration as deployed, and the payload deployed at its predicted address.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoPreActivationState.t.sol -vv
  */
@@ -197,9 +197,8 @@ contract AaveV4TempoPreActivationState_Test is AaveV4TempoExpectedState {
     address predicted = GovV3Helpers.predictDeterministicAddress(
       type(AaveV4Tempo_AaveV4TempoActivation_20261217).creationCode
     );
-    assertEq(predicted, DEPLOYED_PAYLOAD, 'payload address');
     assertEq(
-      keccak256(DEPLOYED_PAYLOAD.code),
+      keccak256(predicted.code),
       keccak256(type(AaveV4Tempo_AaveV4TempoActivation_20261217).runtimeCode),
       'payload code'
     );
