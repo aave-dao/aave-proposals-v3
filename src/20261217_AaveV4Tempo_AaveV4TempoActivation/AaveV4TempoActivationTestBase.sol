@@ -8,9 +8,9 @@ import {IAaveV4ConfigEngine as IConfigEngine, ISpoke, IHub, IAaveOracle, ITokeni
 import {EngineFlags} from 'aave-v4/config-engine/libraries/EngineFlags.sol';
 import {IRiskStewardV4} from 'src/interfaces/IRiskStewardV4.sol';
 
-import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoSpokes, AaveV4TempoTokenizationSpokes, AaveV4TempoPositionManagers, AaveV4TempoAssets} from './AaveV4Tempo.sol';
-import {MiscTempo} from './MiscTempo.sol';
-import {ProtocolV4TestBaseTempo} from './ProtocolV4TestBaseTempo.sol';
+import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoSpokes, AaveV4TempoTokenizationSpokes, AaveV4TempoPositionManagers, AaveV4TempoAssets} from 'aave-address-book/AaveV4Tempo.sol';
+import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
+import {ProtocolV4TestBaseTempo} from 'aave-helpers/src/v4-protocol-test/ProtocolV4TestBaseTempo.sol';
 import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4TempoActivation_20261217.sol';
 
 /**

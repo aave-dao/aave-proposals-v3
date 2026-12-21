@@ -5,7 +5,7 @@ import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
 import {IHub, ISpoke} from 'aave-address-book/AaveV4.sol';
 import {IPriceFeed} from 'aave-v4/spoke/interfaces/IPriceFeed.sol';
 
-import {AaveV4TempoSpokePriceFeeds} from './AaveV4Tempo.sol';
+import {AaveV4TempoSpokePriceFeeds} from 'aave-address-book/AaveV4Tempo.sol';
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**

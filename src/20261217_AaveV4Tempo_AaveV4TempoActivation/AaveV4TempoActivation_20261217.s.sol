@@ -4,13 +4,10 @@ pragma solidity ^0.8.0;
 import 'forge-std/console.sol';
 import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {IExecutor} from 'aave-address-book/governance-v3/IExecutor.sol';
-import {WithChainIdValidation, Create2Utils} from 'solidity-utils/contracts/utils/ScriptUtils.sol';
+import {TempoScript, Create2Utils} from 'solidity-utils/contracts/utils/ScriptUtils.sol';
 
-import {MiscTempo} from './MiscTempo.sol';
+import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
 import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4TempoActivation_20261217.sol';
-
-/// @dev Local until the solidity-utils this repository pins ships `TempoScript`.
-abstract contract TempoScript is WithChainIdValidation(4217) {}
 
 /**
  * @dev Deploy Tempo

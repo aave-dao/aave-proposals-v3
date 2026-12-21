@@ -8,7 +8,7 @@ import {IHub} from 'aave-address-book/AaveV4.sol';
 import {IAccessManaged} from 'aave-v4/dependencies/openzeppelin/IAccessManaged.sol';
 import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 
-import {MiscTempo} from './MiscTempo.sol';
+import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
 import {AaveV4TempoExpectedState} from './AaveV4TempoExpectedState.sol';
 import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4TempoActivation_20261217.sol';
 

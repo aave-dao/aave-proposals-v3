@@ -12,8 +12,8 @@ import {IRiskStewardV4} from 'src/interfaces/IRiskStewardV4.sol';
 import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 import {ISafe} from 'src/interfaces/ISafe.sol';
 
-import {AaveV4TempoSpokePriceFeeds, AaveV4TempoIRStrategies, AaveV4TempoPositionManagers, AaveV4TempoExternalLibraries, AaveV4TempoAssets} from './AaveV4Tempo.sol';
-import {MiscTempo} from './MiscTempo.sol';
+import {AaveV4TempoSpokePriceFeeds, AaveV4TempoIRStrategies, AaveV4TempoPositionManagers, AaveV4TempoExternalLibraries, AaveV4TempoAssets} from 'aave-address-book/AaveV4Tempo.sol';
+import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**

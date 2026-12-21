@@ -16,7 +16,7 @@ import {IHubConfigurator} from 'aave-v4/hub/interfaces/IHubConfigurator.sol';
 import {Roles} from 'aave-v4/deployments/utils/libraries/Roles.sol';
 import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 
-import {MiscTempo} from './MiscTempo.sol';
+import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**
@@ -32,6 +32,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
     bytes value;
   }
 
+  uint256 internal constant TEMPO_MAX_TX_GAS = 30_000_000;
   /// @dev 5% is the gas estimate multiplier the transaction is sent with.
   uint256 internal constant MAX_PAYLOAD_GAS = (TEMPO_MAX_TX_GAS * 100) / 105;
 

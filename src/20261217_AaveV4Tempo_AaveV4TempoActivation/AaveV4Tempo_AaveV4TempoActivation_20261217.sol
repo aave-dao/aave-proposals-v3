@@ -6,8 +6,8 @@ import {IHub} from 'aave-v4/hub/interfaces/IHub.sol';
 import {Roles} from 'aave-v4/deployments/utils/libraries/Roles.sol';
 import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 
-import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoTokenizationSpokes} from './AaveV4Tempo.sol';
-import {MiscTempo} from './MiscTempo.sol';
+import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoTokenizationSpokes} from 'aave-address-book/AaveV4Tempo.sol';
+import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
 
 /**
  * @title Aave V4 Tempo Activation
