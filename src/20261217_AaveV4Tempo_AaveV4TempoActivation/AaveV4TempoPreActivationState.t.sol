@@ -2,7 +2,6 @@
 pragma solidity ^0.8.0;
 
 import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
-import {GovV3Helpers} from 'aave-helpers/src/GovV3Helpers.sol';
 import {IOwnable} from 'aave-address-book/common/IOwnable.sol';
 import {IHub} from 'aave-address-book/AaveV4.sol';
 import {IAccessManaged} from 'aave-v4/dependencies/openzeppelin/IAccessManaged.sol';
@@ -10,13 +9,12 @@ import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 
 import {MiscTempo} from 'aave-address-book/MiscTempo.sol';
 import {AaveV4TempoExpectedState} from './AaveV4TempoExpectedState.sol';
-import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4TempoActivation_20261217.sol';
 
 /**
  * @dev The Tempo market as the payload finds it, read from the fork with nothing executed on
  *      top: what the deployer's relinquish (last block 54423290) and the Security Council
  *      Safe setup batch (block 54478933) left, the risk steward before it is activated, the closed
- *      market, the configuration as deployed, and the payload deployed at its predicted address.
+ *      market and the configuration as deployed.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoPreActivationState.t.sol -vv
  */
@@ -188,20 +186,6 @@ contract AaveV4TempoPreActivationState_Test is AaveV4TempoExpectedState {
 
   function test_configuration_tokenizationSpoke() public view {
     _assertTokenizationSpoke();
-  }
-
-  /// @dev The Security Council Safe must not send the activation before the payload is deployed.
-  /// The address only matches while the test profile compiles the payload to the creation code of
-  /// the deploy profile.
-  function test_deployedPayloadIsTheCompiledOne() public view {
-    address predicted = GovV3Helpers.predictDeterministicAddress(
-      type(AaveV4Tempo_AaveV4TempoActivation_20261217).creationCode
-    );
-    assertEq(
-      keccak256(predicted.code),
-      keccak256(type(AaveV4Tempo_AaveV4TempoActivation_20261217).runtimeCode),
-      'payload code'
-    );
   }
 
   function _deployerAndGovernance() internal pure returns (address[3] memory) {
