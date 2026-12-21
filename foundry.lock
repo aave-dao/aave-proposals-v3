@@ -1,6 +1,6 @@
 {
   "lib/aave-helpers": {
-    "rev": "9e682cd304e70cd0bc88f0e51c32673bc13e67a8"
+    "rev": "fae489bed6b603bd8d27ae340602a03ca5a5bc7d"
   },
   "lib/aave-umbrella": {
     "rev": "c279bf145eb58e013fd24f97b10e4bf6058236a1"

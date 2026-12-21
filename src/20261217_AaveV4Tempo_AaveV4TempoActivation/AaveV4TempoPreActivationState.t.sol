@@ -24,8 +24,6 @@ contract AaveV4TempoPreActivationState_Test is AaveV4TempoExpectedState {
   address internal constant GOVERNANCE_EXECUTOR_LVL_1 = 0x502fDdcC5586cf94BD0D313798f2006984D53DAF;
   address internal constant PAYLOADS_CONTROLLER = 0x63B16946b47B0B76d0819CaF05CDA3824ad4D98f;
 
-  address internal constant PREDICTED_PAYLOAD = 0x5e54215692e56C75C1c14448fdDa3eB9DbA7995E;
-
   address internal bob = makeAddr('bob');
 
   /// @dev The fork alone, so every read is the state the chain is in.
@@ -195,12 +193,16 @@ contract AaveV4TempoPreActivationState_Test is AaveV4TempoExpectedState {
   /// @dev The Security Council Safe must not send the activation before the payload is deployed.
   /// The address only matches while the test profile compiles the payload to the creation code of
   /// the deploy profile.
-  function test_payloadNotDeployedYet() public view {
+  function test_deployedPayloadIsTheCompiledOne() public view {
     address predicted = GovV3Helpers.predictDeterministicAddress(
       type(AaveV4Tempo_AaveV4TempoActivation_20261217).creationCode
     );
-    assertEq(predicted, PREDICTED_PAYLOAD, 'predicted payload');
-    assertEq(predicted.code.length, 0, 'payload already deployed');
+    assertEq(predicted, DEPLOYED_PAYLOAD, 'payload address');
+    assertEq(
+      keccak256(DEPLOYED_PAYLOAD.code),
+      keccak256(type(AaveV4Tempo_AaveV4TempoActivation_20261217).runtimeCode),
+      'payload code'
+    );
   }
 
   function _deployerAndGovernance() internal pure returns (address[3] memory) {

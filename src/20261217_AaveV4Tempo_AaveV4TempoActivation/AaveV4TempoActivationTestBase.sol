@@ -22,7 +22,8 @@ import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4Te
  *      it later with a call through the same Executor.
  */
 abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
-  uint256 internal constant FORK_BLOCK = 54800000;
+  uint256 internal constant FORK_BLOCK = 54920000;
+  address internal constant DEPLOYED_PAYLOAD = 0x5e54215692e56C75C1c14448fdDa3eB9DbA7995E;
 
   IHub internal constant HUB = AaveV4TempoHubs.CORE_HUB;
   ISpoke internal constant SPOKE = AaveV4TempoSpokes.MAIN_SPOKE;
@@ -62,7 +63,7 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
 
   function setUp() public virtual {
     vm.createSelectFork(vm.rpcUrl('tempo'), FORK_BLOCK);
-    proposal = new AaveV4Tempo_AaveV4TempoActivation_20261217();
+    proposal = AaveV4Tempo_AaveV4TempoActivation_20261217(DEPLOYED_PAYLOAD);
   }
 
   modifier activated() {

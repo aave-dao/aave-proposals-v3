@@ -4,6 +4,3 @@ minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - "@aave-dao/aave-helpers-js"
   - "@aave-dao/aave-address-book"
-# aave-helpers-js pins a toolbox without Tempo (4217), which its V4 snapshot diff needs
-overrides:
-  "@aave-dao/aave-helpers-js>@aave-dao/toolbox": "0.10.0"
