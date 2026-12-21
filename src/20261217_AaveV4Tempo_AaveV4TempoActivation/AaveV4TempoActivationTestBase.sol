@@ -4,22 +4,22 @@ pragma solidity ^0.8.0;
 import {Types} from 'aave-helpers/src/dependencies/v4/Types.sol';
 import {IExecutor} from 'aave-address-book/governance-v3/IExecutor.sol';
 import {IACLManager} from 'aave-address-book/Misc.sol';
-import {ISpoke, IHub, IAaveOracle, ITokenizationSpoke, IHubConfigurator, ISpokeConfigurator, IAccessManagerEnumerable} from 'aave-address-book/AaveV4.sol';
+import {IAaveV4ConfigEngine as IConfigEngine, ISpoke, IHub, IAaveOracle, ITokenizationSpoke, IHubConfigurator, ISpokeConfigurator, IAccessManagerEnumerable} from 'aave-address-book/AaveV4.sol';
+import {EngineFlags} from 'aave-v4/config-engine/libraries/EngineFlags.sol';
 import {IRiskStewardV4} from 'src/interfaces/IRiskStewardV4.sol';
 
-import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoSpokes, AaveV4TempoTokenizationSpokes, AaveV4TempoAssets} from './AaveV4Tempo.sol';
+import {AaveV4Tempo, AaveV4TempoHubs, AaveV4TempoSpokes, AaveV4TempoTokenizationSpokes, AaveV4TempoPositionManagers, AaveV4TempoAssets} from './AaveV4Tempo.sol';
 import {MiscTempo} from './MiscTempo.sol';
-import {AaveV4TempoPreActivation} from './AaveV4TempoPreActivation.sol';
 import {ProtocolV4TestBaseTempo} from './ProtocolV4TestBaseTempo.sol';
 import {AaveV4Tempo_AaveV4TempoActivation_20261217} from './AaveV4Tempo_AaveV4TempoActivation_20261217.sol';
 
 /**
- * @dev Shared fork setup for the Tempo activation tests. Forks Tempo with the market deployed,
- *      configured and halted, replays the deployer's relinquish and the Security Council Safe setup
- *      batch where the fork does not show them yet, and executes the payload the way it will be on
- *      chain: the Security Council Safe calls its Executor, which delegatecalls the payload. The
- *      payload leaves the OUSD TokenizationSpoke halted; the Security Council enables it later with
- *      a call through the same Executor.
+ * @dev Shared fork setup for the Tempo activation tests. Forks Tempo after the deployer's relinquish
+ *      and the Security Council Safe setup batch, with the market deployed, configured and halted:
+ *      AaveV4TempoPreActivationState.t.sol asserts that state. The payload is executed the way it
+ *      will be on chain: the Security Council Safe calls its Executor, which delegatecalls the
+ *      payload. The payload leaves the OUSD TokenizationSpoke halted; the Security Council enables
+ *      it later with a call through the same Executor.
  */
 abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
   uint256 internal constant FORK_BLOCK = 54800000;
@@ -39,7 +39,7 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
   address internal constant SECURITY_COUNCIL = MiscTempo.V4_SECURITY_COUNCIL;
   address internal constant EXECUTOR = MiscTempo.V4_SECURITY_COUNCIL_EXECUTOR;
   address internal constant RISK_COUNCIL = AaveV4Tempo.RISK_COUNCIL;
-  address internal constant DEPLOYER = AaveV4TempoPreActivation.DEPLOYER;
+  address internal constant DEPLOYER = 0x26D595DdDbAd81Bf976eF6f24686a12A800b141F;
 
   address internal constant CBBTC = AaveV4TempoAssets.cbBTC_UNDERLYING;
   address internal constant OUSD = AaveV4TempoAssets.OUSD_UNDERLYING;
@@ -49,6 +49,8 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
 
   bytes32 internal constant ERC1967_IMPLEMENTATION_SLOT =
     0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+  bytes32 internal constant ERC1967_ADMIN_SLOT =
+    0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103;
 
   uint256 internal constant ASSET_COUNT = 2;
   /// @dev TreasurySpoke and Main Spoke on both assets, plus the OUSD TokenizationSpoke.
@@ -60,7 +62,6 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
 
   function setUp() public virtual {
     vm.createSelectFork(vm.rpcUrl('tempo'), FORK_BLOCK);
-    AaveV4TempoPreActivation.replay();
     proposal = new AaveV4Tempo_AaveV4TempoActivation_20261217();
   }
 
@@ -181,6 +182,47 @@ abstract contract AaveV4TempoActivationTestBase is ProtocolV4TestBaseTempo {
 
   function _isTokenizationPair(uint256 assetId, address spoke) internal pure returns (bool) {
     return assetId == OUSD_ID && spoke == address(TOKENIZATION_SPOKE);
+  }
+
+  function _proxies() internal pure returns (address[4] memory) {
+    return [TREASURY_SPOKE, address(HUB), address(SPOKE), address(TOKENIZATION_SPOKE)];
+  }
+
+  /// @dev The ProxyAdmin of each of `_proxies()`, read from its ERC-1967 admin slot.
+  function _proxyAdmins() internal view returns (address[4] memory admins) {
+    address[4] memory proxies = _proxies();
+    for (uint256 i; i < proxies.length; ++i) {
+      admins[i] = address(uint160(uint256(vm.load(proxies[i], ERC1967_ADMIN_SLOT))));
+    }
+  }
+
+  function _twoStepOwnables() internal pure returns (address[5] memory) {
+    return [
+      TREASURY_SPOKE,
+      address(AaveV4TempoPositionManagers.SIGNATURE_GATEWAY),
+      address(AaveV4TempoPositionManagers.GIVER_POSITION_MANAGER),
+      address(AaveV4TempoPositionManagers.TAKER_POSITION_MANAGER),
+      address(AaveV4TempoPositionManagers.CONFIG_POSITION_MANAGER)
+    ];
+  }
+
+  /// @dev A Risk Council update of the OUSD caps on the Main Spoke, in whole tokens.
+  function _capsUpdate(
+    uint256 addCap,
+    uint256 drawCap
+  ) internal pure returns (IConfigEngine.SpokeConfigUpdate[] memory updates) {
+    updates = new IConfigEngine.SpokeConfigUpdate[](1);
+    updates[0] = IConfigEngine.SpokeConfigUpdate({
+      hubConfigurator: HUB_CONFIGURATOR,
+      hub: address(HUB),
+      underlying: OUSD,
+      spoke: address(SPOKE),
+      addCap: addCap,
+      drawCap: drawCap,
+      riskPremiumThreshold: EngineFlags.KEEP_CURRENT,
+      active: EngineFlags.KEEP_CURRENT,
+      halted: EngineFlags.KEEP_CURRENT
+    });
   }
 
   /// @dev Every role id of the aave-v4 `Roles` library. PUBLIC_ROLE is left out: the AccessManager

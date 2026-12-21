@@ -17,12 +17,12 @@ import {Roles} from 'aave-v4/deployments/utils/libraries/Roles.sol';
 import {IOwnable2Step} from 'src/interfaces/IOwnable2Step.sol';
 
 import {MiscTempo} from './MiscTempo.sol';
-import {AaveV4TempoPreActivation} from './AaveV4TempoPreActivation.sol';
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**
- * @dev Test for AaveV4Tempo_AaveV4TempoActivation_20261217: the state the payload needs, what it
- *      changes and nothing else, who can execute it and its gas.
+ * @dev Test for AaveV4Tempo_AaveV4TempoActivation_20261217: what the payload changes and nothing
+ *      else, what it needs to succeed, who can execute it and its gas. The state it finds is in
+ *      AaveV4TempoPreActivationState.t.sol.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo_AaveV4TempoActivation_20261217.t.sol -vv
  */
@@ -31,11 +31,6 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
     string label;
     bytes value;
   }
-
-  /// @dev keccak256(abi.encode((address to, bytes data)[])) over the eight transactions of aave-v4
-  /// `scripts/markets/tempo/docs/safe-1-setup.json`, in file order.
-  bytes32 internal constant SAFE_ROUND_1_CALLS_HASH =
-    0xcedeaf17fe4cbf03b662d8721d64629e328cc5cb676edc9572527d4157fa06b3;
 
   /// @dev 5% is the gas estimate multiplier the transaction is sent with.
   uint256 internal constant MAX_PAYLOAD_GAS = (TEMPO_MAX_TX_GAS * 100) / 105;
@@ -52,84 +47,6 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
       testPositionManagers: false,
       runSeatbelt: false
     });
-  }
-
-  /// @dev State the payload finds, after the relinquish and the Security Council Safe setup batch:
-  /// the end state but for the steward, with every pair halted.
-  function test_preconditions() public view {
-    _assertHalted({tokenizationPair: true, otherPairs: true});
-
-    assertEq(RISK_STEWARD.owner(), DEPLOYER, 'steward owner');
-    assertEq(RISK_STEWARD.pendingOwner(), EXECUTOR, 'steward pending owner');
-    uint64[10] memory roles = _allRoles();
-    for (uint256 i; i < roles.length; ++i) {
-      assertFalse(_hasRole(roles[i], address(RISK_STEWARD)), 'steward holds a role');
-      assertFalse(_hasRole(roles[i], DEPLOYER), 'deployer holds a role');
-    }
-    assertFalse(ACL_MANAGER.isRiskAdmin(address(RISK_STEWARD)), 'steward is risk admin');
-
-    _assertRoleMembers(Roles.ACCESS_MANAGER_ADMIN_ROLE, _list(SECURITY_COUNCIL, EXECUTOR));
-    _assertRoleMembers(Roles.HUB_DOMAIN_ADMIN_ROLE, _list());
-    _assertRoleMembers(
-      Roles.HUB_CONFIGURATOR_ROLE,
-      _list(address(HUB_CONFIGURATOR), SECURITY_COUNCIL)
-    );
-    _assertRoleMembers(Roles.HUB_FEE_MINTER_ROLE, _list(SECURITY_COUNCIL));
-    _assertRoleMembers(Roles.HUB_DEFICIT_ELIMINATOR_ROLE, _list(SECURITY_COUNCIL));
-    _assertRoleMembers(Roles.HUB_CONFIGURATOR_DOMAIN_ADMIN_ROLE, _list(EXECUTOR));
-    _assertRoleMembers(Roles.SPOKE_DOMAIN_ADMIN_ROLE, _list());
-    _assertRoleMembers(
-      Roles.SPOKE_CONFIGURATOR_ROLE,
-      _list(address(SPOKE_CONFIGURATOR), SECURITY_COUNCIL)
-    );
-    _assertRoleMembers(Roles.SPOKE_USER_POSITION_UPDATER_ROLE, _list(SECURITY_COUNCIL));
-    _assertRoleMembers(
-      Roles.SPOKE_CONFIGURATOR_DOMAIN_ADMIN_ROLE,
-      _list(EXECUTOR, SECURITY_COUNCIL)
-    );
-
-    address[4] memory admins = AaveV4TempoPreActivation.proxyAdmins();
-    for (uint256 i; i < admins.length; ++i) {
-      assertEq(IOwnable(admins[i]).owner(), SECURITY_COUNCIL, 'proxy admin owner');
-    }
-    address[5] memory ownables = AaveV4TempoPreActivation.twoStepOwnables();
-    for (uint256 i; i < ownables.length; ++i) {
-      assertEq(IOwnable2Step(ownables[i]).owner(), SECURITY_COUNCIL, 'owner');
-      assertEq(IOwnable2Step(ownables[i]).pendingOwner(), address(0), 'pending owner');
-    }
-    assertEq(IOwnable(EXECUTOR).owner(), SECURITY_COUNCIL, 'executor owner');
-
-    bytes32 defaultAdminRole = ACL_MANAGER.DEFAULT_ADMIN_ROLE();
-    assertTrue(ACL_MANAGER.hasRole(defaultAdminRole, SECURITY_COUNCIL), 'council ACL admin');
-    assertTrue(ACL_MANAGER.hasRole(defaultAdminRole, EXECUTOR), 'executor ACL admin');
-    assertTrue(ACL_MANAGER.isRiskAdmin(SECURITY_COUNCIL), 'council risk admin');
-    assertEq(
-      MiscTempo.POOL_ADDRESSES_PROVIDER.getACLManager(),
-      address(ACL_MANAGER),
-      'ACL manager of the addresses provider'
-    );
-  }
-
-  /// @dev A fork taken after the real relinquish and Safe batch shows their effect, and the deployer
-  /// can no longer make any of these calls: the replay must then send nothing.
-  function test_replaySendsNothingOnceDone() public {
-    vm.startStateDiffRecording();
-    AaveV4TempoPreActivation.replay();
-    Vm.AccountAccess[] memory accesses = vm.stopAndReturnStateDiff();
-    for (uint256 i; i < accesses.length; ++i) {
-      assertNotEq(accesses[i].accessor, DEPLOYER, 'replayed a deployer call');
-      assertNotEq(accesses[i].accessor, SECURITY_COUNCIL, 'replayed a Security Council call');
-      for (uint256 j; j < accesses[i].storageAccesses.length; ++j) {
-        assertFalse(accesses[i].storageAccesses[j].isWrite, 'replay wrote storage');
-      }
-    }
-  }
-
-  function test_safeRound1CallsMatchTheBatchFile() public pure {
-    assertEq(
-      keccak256(abi.encode(AaveV4TempoPreActivation.safeRound1Calls())),
-      SAFE_ROUND_1_CALLS_HASH
-    );
   }
 
   /// forge-config: default.isolate = true
@@ -437,11 +354,11 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
   }
 
   function _ownership() internal view returns (bytes memory state) {
-    address[4] memory admins = AaveV4TempoPreActivation.proxyAdmins();
+    address[4] memory admins = _proxyAdmins();
     for (uint256 i; i < admins.length; ++i) {
       state = abi.encode(state, admins[i], IOwnable(admins[i]).owner());
     }
-    address[5] memory ownables = AaveV4TempoPreActivation.twoStepOwnables();
+    address[5] memory ownables = _twoStepOwnables();
     for (uint256 i; i < ownables.length; ++i) {
       state = abi.encode(
         state,
@@ -449,12 +366,7 @@ contract AaveV4Tempo_AaveV4TempoActivation_20261217_Test is AaveV4TempoActivatio
         IOwnable2Step(ownables[i]).pendingOwner()
       );
     }
-    address[4] memory proxies = [
-      address(HUB),
-      address(SPOKE),
-      address(TOKENIZATION_SPOKE),
-      TREASURY_SPOKE
-    ];
+    address[4] memory proxies = _proxies();
     for (uint256 i; i < proxies.length; ++i) {
       state = abi.encode(state, vm.load(proxies[i], ERC1967_IMPLEMENTATION_SLOT));
     }

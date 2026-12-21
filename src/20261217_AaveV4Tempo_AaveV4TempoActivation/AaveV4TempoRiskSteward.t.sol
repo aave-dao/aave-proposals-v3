@@ -3,13 +3,13 @@ pragma solidity ^0.8.0;
 
 import {IAaveV4ConfigEngine as IConfigEngine, IHub} from 'aave-address-book/AaveV4.sol';
 import {EngineFlags} from 'aave-v4/config-engine/libraries/EngineFlags.sol';
-import {IAccessManaged} from 'aave-v4/dependencies/openzeppelin/IAccessManaged.sol';
 import {IRiskStewardV4} from 'src/interfaces/IRiskStewardV4.sol';
 
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**
- * @dev The Tempo risk steward: unusable before the payload, bounded for the Risk Council after it.
+ * @dev The Tempo risk steward once the payload has run: bounded for the Risk Council. That it is
+ *      unusable before the payload is in AaveV4TempoPreActivationState.t.sol.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoRiskSteward.t.sol -vv
  */
@@ -17,18 +17,6 @@ contract AaveV4TempoRiskSteward_Test is AaveV4TempoActivationTestBase {
   /// @dev OUSD caps on the Main Spoke, in whole tokens.
   uint256 internal constant ADD_CAP = 25_000_000;
   uint256 internal constant DRAW_CAP = 22_500_000;
-
-  function test_riskCouncilCannotUpdateCapsBeforeActivation() public {
-    vm.expectRevert(
-      abi.encodeWithSelector(
-        IAccessManaged.AccessManagedUnauthorized.selector,
-        address(RISK_STEWARD)
-      ),
-      address(HUB_CONFIGURATOR)
-    );
-    vm.prank(RISK_COUNCIL);
-    RISK_STEWARD.updateHubSpokeCaps(_capsUpdate({addCap: 2 * ADD_CAP, drawCap: 2 * DRAW_CAP}));
-  }
 
   /// @dev The steward lets a cap move by 100% of its value per update.
   function test_riskCouncilCanUpdateCapsWithinBounds() public activated {
@@ -103,23 +91,5 @@ contract AaveV4TempoRiskSteward_Test is AaveV4TempoActivationTestBase {
       vm.prank(others[i]);
       RISK_STEWARD.updateHubSpokeCaps(update);
     }
-  }
-
-  function _capsUpdate(
-    uint256 addCap,
-    uint256 drawCap
-  ) internal pure returns (IConfigEngine.SpokeConfigUpdate[] memory updates) {
-    updates = new IConfigEngine.SpokeConfigUpdate[](1);
-    updates[0] = IConfigEngine.SpokeConfigUpdate({
-      hubConfigurator: HUB_CONFIGURATOR,
-      hub: address(HUB),
-      underlying: OUSD,
-      spoke: address(SPOKE),
-      addCap: addCap,
-      drawCap: drawCap,
-      riskPremiumThreshold: EngineFlags.KEEP_CURRENT,
-      active: EngineFlags.KEEP_CURRENT,
-      halted: EngineFlags.KEEP_CURRENT
-    });
   }
 }

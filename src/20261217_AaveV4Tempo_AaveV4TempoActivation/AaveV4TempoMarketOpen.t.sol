@@ -9,8 +9,9 @@ import {AaveV4TempoSpokePriceFeeds} from './AaveV4Tempo.sol';
 import {AaveV4TempoActivationTestBase} from './AaveV4TempoActivationTestBase.sol';
 
 /**
- * @dev User flows on the Tempo market: closed before the payload, open after it on the Main Spoke.
- *      The OUSD TokenizationSpoke stays closed until the Security Council enables it.
+ * @dev User flows on the Tempo market once the payload has run: open on the Main Spoke, while the
+ *      OUSD TokenizationSpoke stays closed until the Security Council enables it. That the market
+ *      is closed before the payload is in AaveV4TempoPreActivationState.t.sol.
  * forge-config: default.networks.network = "tempo"
  * command: FOUNDRY_PROFILE=test forge test --match-path=src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoMarketOpen.t.sol -vv
  */
@@ -22,19 +23,6 @@ contract AaveV4TempoMarketOpen_Test is AaveV4TempoActivationTestBase {
   address internal bob = makeAddr('bob');
   address internal carol = makeAddr('carol');
   address internal liquidator = makeAddr('liquidator');
-
-  function test_marketIsClosedBeforeActivation() public {
-    deal2({asset: OUSD, user: bob, amount: 200e6});
-    vm.startPrank(bob);
-    IERC20(OUSD).approve(address(SPOKE), 100e6);
-    vm.expectRevert(IHub.SpokeHalted.selector, address(HUB));
-    SPOKE.supply({reserveId: OUSD_ID, amount: 100e6, onBehalfOf: bob});
-
-    IERC20(OUSD).approve(address(TOKENIZATION_SPOKE), 100e6);
-    vm.expectRevert(IHub.SpokeHalted.selector, address(HUB));
-    TOKENIZATION_SPOKE.deposit({assets: 100e6, receiver: bob});
-    vm.stopPrank();
-  }
 
   /// @dev Supply, borrow, repay and withdraw on the Main Spoke, and a liquidation after a cbBTC
   /// price drop.
