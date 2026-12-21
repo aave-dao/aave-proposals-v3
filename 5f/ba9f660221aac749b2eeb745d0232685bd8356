@@ -1,0 +1,31 @@
+diffs/AaveV4Tempo_AaveV4TempoActivation_20261217_before_AaveV4Tempo_AaveV4TempoActivation_20261217_after.md
+  s_01e2846b334792::t_d6d4b344c9f98d 49-50,71,80,84
+package.json
+  s_01e2846b334792::t_4039ec1ad1469d 42
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivationTestBase.sol
+  s_01e2846b334792::t_4039ec1ad1469d 25-26,66
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoPreActivationState.t.sol
+  s_01e2846b334792::t_4039ec1ad1469d 196,200-205
+foundry.lock
+  s_01e2846b334792::t_f0d1f017b02e8b 3
+lib/aave-helpers
+  s_01e2846b334792::t_e50e090608e15f 1
+pnpm-lock.yaml
+  s_01e2846b334792::t_e30a127c966ae3 15-16,88-89,591-593,1017-1027,1148-1158,1266-1277,1292,1294,1296,1298-1299,1302,1306-1307,1313,1321,1631-1634,1951-1954,2016-2029,2166-2181,2256-2257
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5fba9f660221aac749b2eeb745d0232685bd8356",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
