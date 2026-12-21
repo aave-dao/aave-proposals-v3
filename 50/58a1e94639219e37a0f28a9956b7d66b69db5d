@@ -1,0 +1,36 @@
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivationTestBase.sol
+  s_01e2846b334792::t_a65189f0674f7f 11-13
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo_AaveV4TempoActivation_20261217.sol
+  s_01e2846b334792::t_a65189f0674f7f 9-10
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo_AaveV4TempoActivation_20261217.t.sol
+  s_01e2846b334792::t_877647911bd6af 35
+  s_01e2846b334792::t_a65189f0674f7f 19
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoPreActivationState.t.sol
+  s_01e2846b334792::t_a65189f0674f7f 11
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoMarketOpen.t.sol
+  s_01e2846b334792::t_a65189f0674f7f 8
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivation_20261217.s.sol
+  s_01e2846b334792::t_a65189f0674f7f 7,9
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoExpectedState.sol
+  s_01e2846b334792::t_a65189f0674f7f 15-16
+foundry.lock
+  s_01e2846b334792::t_a3942e1a8b2811 3
+lib/aave-helpers
+  s_01e2846b334792::t_eb191c7be6536d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5058a1e94639219e37a0f28a9956b7d66b69db5d",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
