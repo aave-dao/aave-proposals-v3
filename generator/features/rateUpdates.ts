@@ -149,7 +149,7 @@ abstract contract ${RATE_CHECKS} is Test {
     ];
   }
 
-  /// @dev an expected value of EngineFlags.KEEP_CURRENT asserts the value before execution
+  /// @dev an expected value of EngineFlags.KEEP_CURRENT asserts the value is unchanged from before execution
   function _assertRates(
     IPoolDataProvider dataProvider,
     address asset,
