@@ -11,6 +11,7 @@ import {generateZkSyncScript} from './templates/zksync.script.template';
 import {generateAIP} from './templates/aip.template';
 import {finalizeV4Artifacts, finalizeV4EntityConstants} from './features/v4/bundleHelpers';
 import {snapshot as labelSnapshot} from './features/v4/labelRegistry';
+import {RATE_CHECKS, rateChecksSol, usesRateChecks} from './features/rateUpdates';
 
 const prettierSolCfg = await prettier.resolveConfig('foo.sol');
 const prettierMDCfg = await prettier.resolveConfig('foo.md');
@@ -85,13 +86,22 @@ export async function generateFiles(
     filepath: 'foo.md',
   });
 
+  const payloads = await Promise.all(
+    options.markets.map((market) => createPayloadAndTest(options, market)),
+  );
   return {
     jsonConfig,
     scripts,
     aip,
-    payloads: await Promise.all(
-      options.markets.map((market) => createPayloadAndTest(options, market)),
-    ),
+    ...(payloads.some(({test}) => usesRateChecks(test))
+      ? {
+          rateChecks: await prettier.format(rateChecksSol, {
+            ...prettierSolCfg,
+            filepath: 'foo.sol',
+          }),
+        }
+      : {}),
+    payloads,
   };
 }
 
@@ -114,7 +124,10 @@ async function askBeforeWrite(options: Options, path: string, content: string) {
  * @param options
  * @param param1
  */
-export async function writeFiles(options: Options, {jsonConfig, scripts, aip, payloads}: Files) {
+export async function writeFiles(
+  options: Options,
+  {jsonConfig, scripts, aip, rateChecks, payloads}: Files,
+) {
   const baseName = generateFolderName(options);
   const baseFolder = path.join(process.cwd(), 'src', baseName);
   const zkSyncBaseFolder = path.join(process.cwd(), 'zksync/src', baseName);
@@ -137,6 +150,9 @@ export async function writeFiles(options: Options, {jsonConfig, scripts, aip, pa
   // write aip
   if (options.markets.some((market) => !isWhitelabelMarket(market))) {
     await askBeforeWrite(options, path.join(baseFolder, `${options.shortName}.md`), aip);
+  }
+  if (rateChecks) {
+    await askBeforeWrite(options, path.join(baseFolder, `${RATE_CHECKS}.sol`), rateChecks);
   }
   // write scripts
   await askBeforeWrite(
