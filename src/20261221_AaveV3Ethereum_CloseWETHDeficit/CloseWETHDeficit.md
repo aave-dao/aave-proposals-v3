@@ -114,6 +114,8 @@ Create the following Allowance for Ahab to consolidate the Collector's BTC holdi
 
 Spender: Ahab `0xAA2461f0f0A3dE5fEAF3273eAe16DEF861cf594e`
 
+The Collector holds around 16.45 WBTC. The Allowance also covers around 9.5 WBTC arriving from other networks through the bridges under AIP 556, with the remainder as leeway.
+
 Terms:
 
 - The contribution is funded from ETH, BTC and stablecoins only. No AAVE is sold and no debt is raised.
@@ -122,6 +124,15 @@ Terms:
 - The contribution is voluntary and one-time, is made without admission of liability, and preserves every right and claim of the DAO against any party responsible for the incident.
 
 Balances and the deficit were read on chain on 16 December 2026 and converted at the Aave V3 Core oracle price of $1,344 per ETH.
+
+### Execution
+
+This AIP does not clear the deficit itself. Its payload wraps the Collector's ETH into WETH and creates the WBTC Allowance above. The deficit is then covered in the following steps:
+
+1. Ahab pulls the Collector's WETH and WBTC on its Allowances, and the BTC holdings are converted to WETH.
+2. The AFC and Ahab transfer the DAO's contribution of up to 39,639 ETH to DeFi United.
+3. Aave Labs submits a separate technical AIP that clears the WETH deficit on Aave V3 Core.
+4. A final accounting of every transfer is published once the deficit reads zero.
 
 ## Disclaimer
 
