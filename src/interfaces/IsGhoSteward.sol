@@ -9,6 +9,7 @@ import {IsGho} from './IsGho.sol';
  * @title IsGhoSteward Interface
  * @notice Interface for the sGHO steward contract, which manages the `targetRate` and `supplyCap` of the sGHO contract
  * and funds it with GHO from the collector.
+ * @dev Adapted from https://github.com/aave-dao/gho-origin/blob/4053331f13a2b76b254c47e2f1bfdb15609b400b/src/contracts/misc/interfaces/IsGhoSteward.sol
  */
 interface IsGhoSteward {
   /**
