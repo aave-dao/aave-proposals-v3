@@ -1,7 +1,7 @@
 ---
-title: "rsETH Incident: WETH Deficit Coverage on Aave V3 Ethereum Core"
+title: "Closing the WETH Deficit on Aave V3 Ethereum Core"
 author: "Aave Labs"
-discussions: "https://governance.aave.com/t/rseth-incident-report-april-20-2026/24580"
+discussions: "https://governance.aave.com/t/direct-to-aip-closing-the-weth-deficit-on-aave-v3-ethereum-core/26798"
 ---
 
 ## Incident Recap
@@ -24,27 +24,27 @@ Since the liquidation AIP, other liquidations created 0.0144 WETH of deficit on 
 
 The Recovery Guardian Safe first receives aWETH, at least the rsETH incident deficit plus 1 gwei, and holds it until execution. It then executes two payloads, each through a single `DELEGATECALL` Safe transaction:
 
-1. `AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208` covers 1 WETH of the deficit through Umbrella, to test the coverage flow with a small amount. The Recovery Guardian keeps its Umbrella admin role.
-2. `AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208` covers the remaining rsETH incident deficit, which puts the Umbrella WETH deficit offset back to its pre-incident value, and gives up the Recovery Guardian's Umbrella roles.
+1. `AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208` covers 0.1 WETH of the deficit through Umbrella, to test the coverage flow with a small amount. The Recovery Guardian keeps its Umbrella admin role.
+2. `AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208` covers the remaining 52,964.34 WETH of the rsETH incident deficit, which puts the Umbrella WETH deficit offset back to its pre-incident value, and gives up the Recovery Guardian's Umbrella roles. It reverts if the trial was not executed first.
 
 No AIP is needed. The 1 gwei buffer covers aToken rounding: each aWETH transfer can cost the Safe 1 wei more than the amount covered.
 
 ## Specification
 
-Both payloads revert unless they run at the Recovery Guardian address, and only use aWETH already held by the Safe: they never wrap ETH or supply to the Pool. Umbrella spends the whole aWETH allowance, so none is left. The payloads have no storage and only read constants, so the Safe's own storage (owners, threshold, modules, guard, fallback handler) is not touched.
+Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBase`, and cover a fixed amount. They revert unless they run at the Recovery Guardian address, and only use aWETH already held by the Safe: they never wrap ETH or supply to the Pool. Umbrella spends the whole aWETH allowance, so none is left. The payloads have no storage and only read constants, so the Safe's own storage (owners, threshold, modules, guard, fallback handler) is not touched.
 
 **Trial payload** `execute()`:
 
 1. Reads the WETH deficit `D`.
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
-3. Approves 1 aWETH to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, 1 WETH)`, which pulls the aWETH and calls `Pool.eliminateReserveDeficit`. Reverts unless the deficit is now `D - 1 WETH`. The deficit offset also decreases by 1 WETH.
+3. Approves 0.1 aWETH to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, 0.1 WETH)`, which pulls the aWETH and calls `Pool.eliminateReserveDeficit`. Reverts unless the deficit is now `D - 0.1 WETH`. The deficit offset also decreases by 0.1 WETH.
 4. Renounces `COVERAGE_MANAGER_ROLE` on Umbrella.
 
 **Full coverage payload** `execute()`:
 
-1. Reads the remaining rsETH incident deficit `I`, the Umbrella WETH deficit offset minus the pre-incident 77 WETH, and reverts if it is 0.
+1. Reads the WETH deficit `D`.
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
-3. Approves `I` aWETH to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, I)`, which lowers the deficit offset by `I`. Reverts unless the deficit offset is now 77 WETH.
+3. Approves `A` = 52,964.339525910725842244 aWETH, the incident deficit minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Reverts unless the deficit is now `D - A` and the deficit offset is 77 WETH.
 4. Renounces `COVERAGE_MANAGER_ROLE` and `DEFAULT_ADMIN_ROLE` on Umbrella.
 
 Any aWETH left above the incident deficit stays with the Safe. After execution, the Governance Executor Lvl1 remains the only Umbrella admin. The rsETH freeze, the Arbitrum deficits and the Arbitrum Recovery Guardian permissions are out of scope.
@@ -53,7 +53,7 @@ Any aWETH left above the incident deficit stays with the Safe. After execution, 
 
 - Implementation: [AaveV3Ethereum Trial](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208.sol), [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.sol)
 - Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.t.sol)
-- [Discussion](https://governance.aave.com/t/rseth-incident-report-april-20-2026/24580)
+- [Discussion](https://governance.aave.com/t/direct-to-aip-closing-the-weth-deficit-on-aave-v3-ethereum-core/26798)
 
 ## Copyright
 
