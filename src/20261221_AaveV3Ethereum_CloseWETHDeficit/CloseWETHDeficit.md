@@ -131,7 +131,7 @@ This AIP does not clear the deficit itself. Its payload wraps the Collector's ET
 
 1. Ahab pulls the Collector's WETH and WBTC on its Allowances, and the BTC holdings are converted to WETH.
 2. The AFC and Ahab transfer the DAO's contribution of up to 39,639 ETH to DeFi United.
-3. Aave Labs submits a separate technical AIP that clears the WETH deficit on Aave V3 Core.
+3. Aave Labs submits a separate technical payload to be executed by the Recovery Guardian that clears the WETH deficit on Aave V3 Core.
 4. A final accounting of every transfer is published once the deficit reads zero.
 
 ## Disclaimer
