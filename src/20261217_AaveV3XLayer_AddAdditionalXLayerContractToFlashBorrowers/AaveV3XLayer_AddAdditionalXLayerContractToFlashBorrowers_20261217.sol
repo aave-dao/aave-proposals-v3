@@ -5,7 +5,7 @@ import {AaveV3XLayer} from 'aave-address-book/AaveV3XLayer.sol';
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
 
 /**
- * @title Add Additional X Layer Contract to FlashBorrowers
+ * @title Add X Layer Margin Trading to FlashBorrowers on Aave V3
  * @author @TokenLogic
  * - Snapshot: direct-to-aip
  * - Discussion: https://governance.aave.com/t/direct-to-aip-add-additional-x-layer-contract-to-flashborrowers/26801

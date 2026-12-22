@@ -1,5 +1,5 @@
 ---
-title: "Add Additional X Layer Contract to FlashBorrowers"
+title: "Add X Layer Margin Trading to FlashBorrowers on Aave V3"
 author: "@TokenLogic"
 discussions: "https://governance.aave.com/t/direct-to-aip-add-additional-x-layer-contract-to-flashborrowers/26801"
 ---
