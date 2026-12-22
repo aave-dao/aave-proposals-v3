@@ -146,8 +146,8 @@ TokenLogic and associated entities have no undisclosed material conflicts of int
 
 ## References
 
-- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261221_AaveV3Ethereum_CloseWETHDeficit/AaveV3Ethereum_CloseWETHDeficit_20261221.sol)
-- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/main/src/20261221_AaveV3Ethereum_CloseWETHDeficit/AaveV3Ethereum_CloseWETHDeficit_20261221.t.sol)
+- Implementation: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/eb66d0cbbcfdfbdc81c524b1cc17c1046a593a60/src/20261221_AaveV3Ethereum_CloseWETHDeficit/AaveV3Ethereum_CloseWETHDeficit_20261221.sol)
+- Tests: [AaveV3Ethereum](https://github.com/aave-dao/aave-proposals-v3/blob/eb66d0cbbcfdfbdc81c524b1cc17c1046a593a60/src/20261221_AaveV3Ethereum_CloseWETHDeficit/AaveV3Ethereum_CloseWETHDeficit_20261221.t.sol)
 - [Discussion](https://governance.aave.com/t/direct-to-aip-closing-the-weth-deficit-on-aave-v3-ethereum-core/26798)
 
 ## Copyright
