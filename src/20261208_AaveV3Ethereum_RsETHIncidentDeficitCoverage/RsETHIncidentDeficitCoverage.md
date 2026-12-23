@@ -24,14 +24,14 @@ Since the liquidation AIP, other liquidations created 0.0144 WETH of deficit on 
 
 The Recovery Guardian Safe first receives aWETH, at least the rsETH incident deficit plus 1 gwei, and holds it until execution. It then executes two payloads, each through a single `DELEGATECALL` Safe transaction:
 
-1. `AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208` covers 0.1 WETH of the deficit through Umbrella, to test the coverage flow with a small amount. The Recovery Guardian keeps its Umbrella admin role.
+1. `AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208` covers 0.1 WETH of the deficit through Umbrella, to test the coverage flow with a small amount. The Recovery Guardian keeps its Umbrella admin role. It can only be executed once.
 2. `AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208` covers the remaining 52,964.34 WETH of the rsETH incident deficit, which puts the Umbrella WETH deficit offset back to its pre-incident value, and gives up the Recovery Guardian's Umbrella roles. It reverts if the trial was not executed first.
 
 No AIP is needed. The 1 gwei buffer covers aToken rounding: each aWETH transfer can cost the Safe 1 wei more than the amount covered.
 
 ## Specification
 
-Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBase`, and cover a fixed amount. They revert unless they run at the Recovery Guardian address, and only use aWETH already held by the Safe: they never wrap ETH or supply to the Pool. Umbrella spends the whole aWETH allowance, so none is left. The payloads have no storage and only read constants, so the Safe's own storage (owners, threshold, modules, guard, fallback handler) is not touched.
+Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBase`, and cover a fixed amount. They revert unless they run at the Recovery Guardian address, and only use aWETH already held by the Safe: they never wrap ETH or supply to the Pool. The aWETH allowance to Umbrella is reset to 0 after the coverage. The payloads have no storage and only read constants, so the Safe's own storage (owners, threshold, modules, guard, fallback handler) is not touched.
 
 **Trial payload** `execute()`:
 
@@ -39,6 +39,7 @@ Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBas
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
 3. Approves 0.1 aWETH to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, 0.1 WETH)`, which pulls the aWETH and calls `Pool.eliminateReserveDeficit`. Reverts unless the deficit is now `D - 0.1 WETH`. The deficit offset also decreases by 0.1 WETH.
 4. Renounces `COVERAGE_MANAGER_ROLE` on Umbrella.
+5. Reverts unless the deficit offset is now 53,041.339525910725842244 WETH, so the trial cannot be executed twice.
 
 **Full coverage payload** `execute()`:
 

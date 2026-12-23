@@ -38,6 +38,7 @@ abstract contract RsETHIncidentDeficitCoverageBase is IProposalGenericExecutor {
 
     IERC20(AaveV3EthereumAssets.WETH_A_TOKEN).approve(address(UmbrellaEthereum.UMBRELLA), amount);
     UmbrellaEthereum.UMBRELLA.coverDeficitOffset(weth, amount);
+    IERC20(AaveV3EthereumAssets.WETH_A_TOKEN).approve(address(UmbrellaEthereum.UMBRELLA), 0);
     require(
       AaveV3Ethereum.POOL.getReserveDeficit(weth) + amount == deficit,
       UnexpectedDeficitCovered()

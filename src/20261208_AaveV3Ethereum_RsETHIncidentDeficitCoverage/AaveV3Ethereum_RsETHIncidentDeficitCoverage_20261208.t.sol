@@ -89,6 +89,10 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
   function test_constants() public view {
     assertEq(trialPayload.RECOVERY_GUARDIAN(), RECOVERY_GUARDIAN);
     assertEq(trialPayload.TRIAL_COVERAGE_AMOUNT(), TRIAL_COVERAGE_AMOUNT);
+    assertEq(
+      trialPayload.WETH_DEFICIT_OFFSET_AFTER_TRIAL(),
+      NON_INCIDENT_WETH_DEFICIT_OFFSET + COVERAGE_AMOUNT
+    );
     assertEq(payload.RECOVERY_GUARDIAN(), RECOVERY_GUARDIAN);
     assertEq(payload.COVERAGE_AMOUNT(), COVERAGE_AMOUNT);
     assertEq(payload.NON_INCIDENT_WETH_DEFICIT_OFFSET(), NON_INCIDENT_WETH_DEFICIT_OFFSET);
@@ -117,6 +121,7 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
   }
 
   function test_trial() public {
+    vm.skip(_isTrialExecuted());
     _fundAWeth(TRIAL_COVERAGE_AMOUNT);
     uint256 ethBefore = RECOVERY_GUARDIAN.balance;
     uint256 stkWethAssetsBefore = UmbrellaEthereumAssets.STK_WA_WETH_V1.totalAssets();
@@ -351,11 +356,22 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
     assertTrue(UMBRELLA.hasRole(defaultAdminRole, RECOVERY_GUARDIAN), 'rg admin');
   }
 
+  function test_revert_trial_secondExecution() public {
+    _fundAWeth(incidentWethDeficit + ROUNDING_BUFFER);
+    _executeTrial();
+
+    _expectExecuteRevert(
+      address(trialPayload),
+      AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208.UnexpectedDeficitOffset.selector
+    );
+  }
+
   function test_revert_execute_withoutTrial() public {
     vm.skip(_isTrialExecuted());
     _fundAWeth(incidentWethDeficit + ROUNDING_BUFFER);
 
     _expectExecuteRevert(
+      address(payload),
       AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.DeficitNotFullyCovered.selector
     );
   }
@@ -363,10 +379,18 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
   function test_revert_execute_lessDeficitThanExpected() public {
     _fundAWeth(incidentWethDeficit * 2);
     _executeTrial();
-    // covers more of the deficit than the full payload expects, Umbrella then caps the amount to cover
-    assertTrue(_executeThroughSafe(address(trialPayload)), 'second trial execution');
+    // another coverage manager covers part of the deficit, Umbrella then caps the amount to cover
+    vm.prank(RECOVERY_GUARDIAN);
+    IERC20(A_WETH).transfer(GovernanceV3Ethereum.EXECUTOR_LVL_1, 1 ether);
+    vm.startPrank(GovernanceV3Ethereum.EXECUTOR_LVL_1);
+    IERC20(A_WETH).approve(address(UMBRELLA), 0.1 ether);
+    UMBRELLA.coverDeficitOffset(WETH, 0.1 ether);
+    vm.stopPrank();
 
-    _expectExecuteRevert(RsETHIncidentDeficitCoverageBase.UnexpectedDeficitCovered.selector);
+    _expectExecuteRevert(
+      address(payload),
+      RsETHIncidentDeficitCoverageBase.UnexpectedDeficitCovered.selector
+    );
   }
 
   function test_revert_ethAndWethNotUsed() public {
@@ -434,13 +458,10 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
     return incidentWethDeficit == COVERAGE_AMOUNT;
   }
 
-  function _expectExecuteRevert(bytes4 expectedError) internal {
+  function _expectExecuteRevert(address target, bytes4 expectedError) internal {
     _etchDelegateCaller();
     vm.expectRevert(expectedError);
-    DelegateCaller(RECOVERY_GUARDIAN).delegate(
-      address(payload),
-      abi.encodeCall(payload.execute, ())
-    );
+    DelegateCaller(RECOVERY_GUARDIAN).delegate(target, abi.encodeCall(payload.execute, ()));
   }
 
   function _assertFullyCovered() internal view {

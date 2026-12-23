@@ -2,6 +2,8 @@
 pragma solidity ^0.8.0;
 
 import {IProposalGenericExecutor} from 'aave-helpers/src/interfaces/IProposalGenericExecutor.sol';
+import {AaveV3EthereumAssets} from 'aave-address-book/AaveV3Ethereum.sol';
+import {UmbrellaEthereum} from 'aave-address-book/UmbrellaEthereum.sol';
 import {RsETHIncidentDeficitCoverageBase} from './RsETHIncidentDeficitCoverageBase.sol';
 
 /**
@@ -17,11 +19,24 @@ import {RsETHIncidentDeficitCoverageBase} from './RsETHIncidentDeficitCoverageBa
 contract AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208 is
   RsETHIncidentDeficitCoverageBase
 {
+  /// @notice Thrown when the WETH deficit offset is not `WETH_DEFICIT_OFFSET_AFTER_TRIAL` after the coverage.
+  error UnexpectedDeficitOffset();
+
   /// @notice The WETH deficit covered by this payload.
   uint256 public constant TRIAL_COVERAGE_AMOUNT = 0.1 ether;
 
+  /// @notice The Umbrella WETH deficit offset expected after this payload: the 53,041.439525910725842244 WETH set by
+  /// the rsETH liquidation AIP, minus `TRIAL_COVERAGE_AMOUNT`.
+  uint256 public constant WETH_DEFICIT_OFFSET_AFTER_TRIAL = 53_041.339525910725842244 ether;
+
   /// @inheritdoc IProposalGenericExecutor
+  /// @dev Reverts if already executed, as the full coverage payload expects the trial amount to be covered only once.
   function execute() external override {
     _coverDeficit(TRIAL_COVERAGE_AMOUNT);
+    require(
+      UmbrellaEthereum.UMBRELLA.getDeficitOffset(AaveV3EthereumAssets.WETH_UNDERLYING) ==
+        WETH_DEFICIT_OFFSET_AFTER_TRIAL,
+      UnexpectedDeficitOffset()
+    );
   }
 }
