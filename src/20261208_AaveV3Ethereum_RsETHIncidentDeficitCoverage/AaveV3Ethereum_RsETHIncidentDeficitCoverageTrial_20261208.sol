@@ -25,9 +25,12 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208 is
   /// @notice The WETH deficit covered by this payload.
   uint256 public constant TRIAL_COVERAGE_AMOUNT = 0.1 ether;
 
-  /// @notice The Umbrella WETH deficit offset expected after this payload: the 53,041.439525910725842244 WETH set by
-  /// the rsETH liquidation AIP, minus `TRIAL_COVERAGE_AMOUNT`.
-  uint256 public constant WETH_DEFICIT_OFFSET_AFTER_TRIAL = 53_041.339525910725842244 ether;
+  /// @notice The Umbrella WETH deficit offset set by the rsETH liquidation AIP.
+  uint256 public constant WETH_DEFICIT_OFFSET = 53_041.439525910725842244 ether;
+
+  /// @notice The Umbrella WETH deficit offset expected after this payload.
+  uint256 public constant WETH_DEFICIT_OFFSET_AFTER_TRIAL =
+    WETH_DEFICIT_OFFSET - TRIAL_COVERAGE_AMOUNT;
 
   /// @inheritdoc IProposalGenericExecutor
   /// @dev Reverts if already executed, as the full coverage payload expects the trial amount to be covered only once.

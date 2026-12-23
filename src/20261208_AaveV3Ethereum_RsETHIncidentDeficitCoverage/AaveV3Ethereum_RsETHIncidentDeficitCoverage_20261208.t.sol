@@ -90,6 +90,10 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
     assertEq(trialPayload.RECOVERY_GUARDIAN(), RECOVERY_GUARDIAN);
     assertEq(trialPayload.TRIAL_COVERAGE_AMOUNT(), TRIAL_COVERAGE_AMOUNT);
     assertEq(
+      trialPayload.WETH_DEFICIT_OFFSET(),
+      NON_INCIDENT_WETH_DEFICIT_OFFSET + INITIAL_INCIDENT_WETH_DEFICIT
+    );
+    assertEq(
       trialPayload.WETH_DEFICIT_OFFSET_AFTER_TRIAL(),
       NON_INCIDENT_WETH_DEFICIT_OFFSET + COVERAGE_AMOUNT
     );
