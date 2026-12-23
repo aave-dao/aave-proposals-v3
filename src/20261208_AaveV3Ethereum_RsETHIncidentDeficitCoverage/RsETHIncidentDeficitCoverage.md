@@ -22,7 +22,7 @@ Since the liquidation AIP, other liquidations created 0.0144 WETH of deficit on 
 
 ## Coverage Plan
 
-The Recovery Guardian Safe first receives aWETH, at least the rsETH incident deficit plus 1 gwei, and holds it until execution. It then executes two payloads, each through a single `DELEGATECALL` Safe transaction:
+The Recovery Guardian Safe first receives at least 52,964.439525910725842244 aWETH, the amount added to the deficit offset by the liquidation AIP, plus 1 gwei, and holds it until execution. It then executes two payloads, each through a single `DELEGATECALL` Safe transaction:
 
 1. `AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208` covers 0.1 WETH of the deficit through Umbrella, to test the coverage flow with a small amount. The Recovery Guardian keeps its Umbrella admin role. It can only be executed once.
 2. `AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208` covers the remaining 52,964.34 WETH of the rsETH incident deficit, which puts the Umbrella WETH deficit offset back to its pre-incident value, and gives up the Recovery Guardian's Umbrella roles. It reverts if the trial was not executed first.
@@ -45,7 +45,7 @@ Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBas
 
 1. Reads the WETH deficit `D`.
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
-3. Approves `A` = 52,964.339525910725842244 aWETH, the incident deficit minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Reverts unless the deficit is now `D - A` and the deficit offset is 77 WETH.
+3. Approves `A` = 52,964.339525910725842244 aWETH, the amount added to the deficit offset by the liquidation AIP minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Reverts unless the deficit is now `D - A` and the deficit offset is 77 WETH.
 4. Renounces `COVERAGE_MANAGER_ROLE` and `DEFAULT_ADMIN_ROLE` on Umbrella.
 
 Any aWETH left above the incident deficit stays with the Safe. After execution, the Governance Executor Lvl1 remains the only Umbrella admin. The rsETH freeze, the Arbitrum deficits and the Arbitrum Recovery Guardian permissions are out of scope.

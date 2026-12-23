@@ -38,7 +38,7 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
   IUmbrella internal constant UMBRELLA = UmbrellaEthereum.UMBRELLA;
 
   uint256 internal constant NON_INCIDENT_WETH_DEFICIT_OFFSET = 77e18;
-  // rsETH incident deficit created by the liquidation AIP, before any coverage
+  // amount added to the WETH deficit offset by the rsETH liquidation AIP, before any coverage
   uint256 internal constant INITIAL_INCIDENT_WETH_DEFICIT = 52_964.439525910725842244e18;
   uint256 internal constant TRIAL_COVERAGE_AMOUNT = 0.1 ether;
   uint256 internal constant COVERAGE_AMOUNT = INITIAL_INCIDENT_WETH_DEFICIT - TRIAL_COVERAGE_AMOUNT;

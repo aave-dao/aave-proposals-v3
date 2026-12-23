@@ -21,8 +21,8 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208 is RsETHIncidentDe
   /// @notice Thrown when the WETH deficit offset is not back to `NON_INCIDENT_WETH_DEFICIT_OFFSET` after the coverage.
   error DeficitNotFullyCovered();
 
-  /// @notice The WETH deficit covered by this payload: the 52,964.439525910725842244 WETH rsETH incident deficit,
-  /// minus the 0.1 WETH covered by the trial payload.
+  /// @notice The WETH deficit covered by this payload: the 52,964.439525910725842244 WETH added to the deficit offset
+  /// by the rsETH liquidation AIP, minus the 0.1 WETH covered by the trial payload.
   uint256 public constant COVERAGE_AMOUNT = 52_964.339525910725842244 ether;
 
   /// @notice The part of the Umbrella WETH deficit offset not tied to the rsETH bad debt: the offset before the
