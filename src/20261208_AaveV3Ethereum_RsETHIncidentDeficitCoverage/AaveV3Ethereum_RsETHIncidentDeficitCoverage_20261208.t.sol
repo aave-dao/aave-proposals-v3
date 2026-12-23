@@ -122,6 +122,7 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
       'executor admin'
     );
     assertEq(UMBRELLA.getRoleAdmin(coverageManagerRole), defaultAdminRole, 'role admin');
+    assertEq(IERC20(A_WETH).allowance(RECOVERY_GUARDIAN, address(UMBRELLA)), 0, 'aWETH allowance');
   }
 
   function test_trial() public {
