@@ -106,8 +106,10 @@ contract AaveV4TempoRiskSteward_Test is AaveV4TempoActivationTestBase {
       RISK_STEWARD.setConfig(config);
     }
 
+    config.hub.cap.addCap.minDelay += 1;
     vm.prank(EXECUTOR);
     RISK_STEWARD.setConfig(config);
+    assertEq(abi.encode(RISK_STEWARD.getConfig()), abi.encode(config), 'config');
   }
 
   function test_riskCouncilCanUpdateInterestRates() public activated {
