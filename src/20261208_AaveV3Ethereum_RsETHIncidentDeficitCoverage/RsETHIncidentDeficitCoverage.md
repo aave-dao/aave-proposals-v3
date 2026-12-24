@@ -45,8 +45,10 @@ Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBas
 
 1. Reads the WETH deficit `D`.
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
-3. Approves `A` = 52,964.339525910725842244 aWETH, the amount added to the deficit offset by the liquidation AIP minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Reverts unless the deficit is now `D - A` and the deficit offset is 77 WETH.
-4. Renounces `COVERAGE_MANAGER_ROLE` and `DEFAULT_ADMIN_ROLE` on Umbrella.
+3. Approves `A` = 52,964.339525910725842244 aWETH, the amount added to the deficit offset by the liquidation AIP minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Reverts unless the deficit is now `D - A`.
+4. Renounces `COVERAGE_MANAGER_ROLE` on Umbrella.
+5. Reverts unless the deficit offset is now 77 WETH.
+6. Renounces `DEFAULT_ADMIN_ROLE` on Umbrella.
 
 Any aWETH left above the incident deficit stays with the Safe. After execution, the Governance Executor Lvl1 remains the only Umbrella admin. The rsETH freeze, the Arbitrum deficits and the Arbitrum Recovery Guardian permissions are out of scope.
 

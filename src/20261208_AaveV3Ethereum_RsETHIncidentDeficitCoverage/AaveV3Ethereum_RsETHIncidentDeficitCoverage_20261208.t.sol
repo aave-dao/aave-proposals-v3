@@ -46,14 +46,9 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
   uint256 internal constant ROUNDING_BUFFER = 1 gwei;
 
   uint8 internal constant DELEGATECALL = 1;
+  // Safe 1.4.1 storage layout
   uint256 internal constant SAFE_THRESHOLD_SLOT = 4;
-  // Safe 1.4.1 storage layout: singleton, owner count, guard and fallback handler
-  uint256 internal constant SAFE_SINGLETON_SLOT = 0;
-  uint256 internal constant SAFE_OWNER_COUNT_SLOT = 3;
-  bytes32 internal constant SAFE_GUARD_SLOT =
-    0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8;
-  bytes32 internal constant SAFE_FALLBACK_HANDLER_SLOT =
-    0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5;
+  uint256 internal constant SAFE_NONCE_SLOT = 5;
 
   AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208 internal trialPayload;
   AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208 internal payload;
@@ -163,6 +158,7 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
 
   function test_execute() public {
     _fundAWeth(incidentWethDeficit + ROUNDING_BUFFER);
+    uint256 aWethBeforeTrial = IERC20(A_WETH).balanceOf(RECOVERY_GUARDIAN);
     _executeTrial();
     uint256 aWethBefore = IERC20(A_WETH).balanceOf(RECOVERY_GUARDIAN);
     uint256 ethBefore = RECOVERY_GUARDIAN.balance;
@@ -191,34 +187,17 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
       1,
       'rg aWETH spent'
     );
+    assertApproxEqAbs(
+      aWethBeforeTrial - IERC20(A_WETH).balanceOf(RECOVERY_GUARDIAN),
+      incidentWethDeficit,
+      3,
+      'rg total aWETH spent'
+    );
     assertEq(RECOVERY_GUARDIAN.balance, ethBefore, 'rg eth');
     assertEq(IERC20(WETH).balanceOf(RECOVERY_GUARDIAN), wethBefore, 'rg weth');
     assertEq(IERC20(A_WETH).balanceOf(address(UMBRELLA)), 0, 'umbrella aWETH');
     assertEq(POOL.getReserveNormalizedIncome(WETH), liquidityIndexBefore, 'liquidity index');
     assertEq(POOL.getConfiguration(WETH).data, configurationBefore, 'reserve configuration');
-  }
-
-  function test_trialThenExecute() public {
-    _fundAWeth(incidentWethDeficit + ROUNDING_BUFFER);
-    uint256 aWethBefore = IERC20(A_WETH).balanceOf(RECOVERY_GUARDIAN);
-
-    _executeTrial();
-
-    vm.expectEmit(address(POOL));
-    emit IPool.DeficitCovered(WETH, address(UMBRELLA), COVERAGE_AMOUNT);
-    vm.expectEmit(address(UMBRELLA));
-    emit IUmbrella.DeficitOffsetChanged(WETH, NON_INCIDENT_WETH_DEFICIT_OFFSET);
-    vm.expectEmit(address(UMBRELLA));
-    emit IUmbrella.DeficitOffsetCovered(WETH, COVERAGE_AMOUNT);
-    assertTrue(_executeThroughSafe(address(payload)), 'full execution');
-
-    _assertFullyCovered();
-    assertApproxEqAbs(
-      aWethBefore - IERC20(A_WETH).balanceOf(RECOVERY_GUARDIAN),
-      incidentWethDeficit,
-      3,
-      'rg aWETH spent'
-    );
   }
 
   function test_trialThenExecute_keepsNonIncidentDeficit() public {
@@ -245,7 +224,7 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
     }
   }
 
-  function test_trialAfterExecute() public {
+  function test_revert_trial_afterExecute() public {
     _fundAWeth(incidentWethDeficit + ROUNDING_BUFFER + TRIAL_COVERAGE_AMOUNT);
     _executeTrial();
     assertTrue(_executeThroughSafe(address(payload)));
@@ -295,19 +274,15 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
     _fundAWeth(incidentWethDeficit + ROUNDING_BUFFER);
     _executeTrial();
     _setSafeThresholdToOne();
-    ISafe safe = ISafe(RECOVERY_GUARDIAN);
-    address[] memory ownersBefore = safe.getOwners();
-    uint256 nonceBefore = safe.nonce();
-    bytes32[5] memory slotsBefore = _safeSlots();
+    uint256 nonceBefore = ISafe(RECOVERY_GUARDIAN).nonce();
 
+    vm.record();
     assertTrue(_execTransaction(address(payload)));
+    (, bytes32[] memory writes) = vm.accesses(RECOVERY_GUARDIAN);
 
-    assertEq(safe.getOwners(), ownersBefore, 'owners');
-    assertEq(safe.nonce(), nonceBefore + 1, 'nonce');
-    bytes32[5] memory slotsAfter = _safeSlots();
-    for (uint256 i; i < slotsBefore.length; ++i) {
-      assertEq(slotsAfter[i], slotsBefore[i], 'safe slot');
-    }
+    assertEq(writes.length, 1, 'safe writes');
+    assertEq(writes[0], bytes32(SAFE_NONCE_SLOT), 'safe nonce slot');
+    assertEq(ISafe(RECOVERY_GUARDIAN).nonce(), nonceBefore + 1, 'nonce');
   }
 
   function test_wethMarketUsableAfterwards() public {
@@ -403,9 +378,14 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
     deal(WETH, RECOVERY_GUARDIAN, wethDeficit * 2);
 
     assertFalse(_tryExecuteThroughSafe(address(trialPayload)), 'trial execution');
+    _assertNothingCovered();
+
+    _fundAWeth(TRIAL_COVERAGE_AMOUNT + ROUNDING_BUFFER);
+    _executeTrial();
+    uint256 deficitBefore = POOL.getReserveDeficit(WETH);
     assertFalse(_tryExecuteThroughSafe(address(payload)), 'full execution');
 
-    _assertNothingCovered();
+    assertEq(POOL.getReserveDeficit(WETH), deficitBefore, 'weth deficit');
     assertEq(RECOVERY_GUARDIAN.balance, wethDeficit * 2, 'rg eth');
     assertEq(IERC20(WETH).balanceOf(RECOVERY_GUARDIAN), wethDeficit * 2, 'rg weth');
   }
@@ -537,13 +517,5 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208_Test is Test {
 
   function _etchDelegateCaller() internal {
     vm.etch(RECOVERY_GUARDIAN, address(new DelegateCaller()).code);
-  }
-
-  function _safeSlots() internal view returns (bytes32[5] memory slots) {
-    slots[0] = vm.load(RECOVERY_GUARDIAN, bytes32(SAFE_SINGLETON_SLOT));
-    slots[1] = vm.load(RECOVERY_GUARDIAN, bytes32(SAFE_OWNER_COUNT_SLOT));
-    slots[2] = vm.load(RECOVERY_GUARDIAN, bytes32(SAFE_THRESHOLD_SLOT));
-    slots[3] = vm.load(RECOVERY_GUARDIAN, SAFE_GUARD_SLOT);
-    slots[4] = vm.load(RECOVERY_GUARDIAN, SAFE_FALLBACK_HANDLER_SLOT);
   }
 }
