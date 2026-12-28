@@ -57,11 +57,18 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111 is AaveV3PayloadM
     returns (IAaveV3ConfigEngine.AssetEModeUpdate[] memory)
   {
     IAaveV3ConfigEngine.AssetEModeUpdate[]
-      memory assetEModeUpdates = new IAaveV3ConfigEngine.AssetEModeUpdate[](1);
+      memory assetEModeUpdates = new IAaveV3ConfigEngine.AssetEModeUpdate[](2);
 
     assetEModeUpdates[0] = IAaveV3ConfigEngine.AssetEModeUpdate({
       asset: AaveV3MonadAssets.PT_AUSD_8OCT2026_UNDERLYING,
       eModeCategory: AaveV3MonadEModes.PT_AUSD_8OCT2026__USDT0_USDC_USDe_GHO,
+      borrowable: EngineFlags.KEEP_CURRENT,
+      collateral: EngineFlags.KEEP_CURRENT,
+      ltvzero: EngineFlags.ENABLED
+    });
+    assetEModeUpdates[1] = IAaveV3ConfigEngine.AssetEModeUpdate({
+      asset: AaveV3MonadAssets.PT_AUSD_17DEC2026_UNDERLYING,
+      eModeCategory: AaveV3MonadEModes.PT_AUSD_17DEC2026__USDT0_USDC_USDe_mUSD_GHO,
       borrowable: EngineFlags.KEEP_CURRENT,
       collateral: EngineFlags.KEEP_CURRENT,
       ltvzero: EngineFlags.ENABLED

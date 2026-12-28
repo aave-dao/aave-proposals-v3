@@ -145,14 +145,16 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111_Test is ProtocolV
   }
 
   function test_ltvzeroFlags() public {
-    address[] memory assets = new address[](1);
-    uint8[] memory eModes = new uint8[](1);
+    address[] memory assets = new address[](2);
+    uint8[] memory eModes = new uint8[](2);
     assets[0] = AaveV3MonadAssets.PT_AUSD_8OCT2026_UNDERLYING;
     eModes[0] = AaveV3MonadEModes.PT_AUSD_8OCT2026__USDT0_USDC_USDe_GHO;
+    assets[1] = AaveV3MonadAssets.PT_AUSD_17DEC2026_UNDERLYING;
+    eModes[1] = AaveV3MonadEModes.PT_AUSD_17DEC2026__USDT0_USDC_USDe_mUSD_GHO;
 
-    uint128[] memory collateralBefore = new uint128[](1);
-    uint128[] memory borrowableBefore = new uint128[](1);
-    for (uint256 i = 0; i < 1; i++) {
+    uint128[] memory collateralBefore = new uint128[](2);
+    uint128[] memory borrowableBefore = new uint128[](2);
+    for (uint256 i = 0; i < 2; i++) {
       uint128 bit = uint128(1) << AaveV3Monad.POOL.getReserveData(assets[i]).id;
       collateralBefore[i] = AaveV3Monad.POOL.getEModeCategoryCollateralBitmap(eModes[i]);
       borrowableBefore[i] = AaveV3Monad.POOL.getEModeCategoryBorrowableBitmap(eModes[i]);
@@ -166,7 +168,7 @@ contract AaveV3Monad_EthenaEModeConsolidationOnAaveV3_20261111_Test is ProtocolV
 
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    for (uint256 i = 0; i < 1; i++) {
+    for (uint256 i = 0; i < 2; i++) {
       uint128 bit = uint128(1) << AaveV3Monad.POOL.getReserveData(assets[i]).id;
       assertTrue(
         AaveV3Monad.POOL.getEModeCategoryLtvzeroBitmap(eModes[i]) & bit != 0,

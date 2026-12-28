@@ -68,12 +68,13 @@ PT-srUSDe-22OCT2026 in Core #47 and #48 was already flagged LTV zero by the [Rep
 
 ### Part C: Other Legacy Collateral
 
-| Market  | Asset             | E-Mode Categories | Treatment                                                    |
-| ------- | ----------------- | ----------------- | ------------------------------------------------------------ |
-| Monad   | PT-AUSD-8OCT2026  | 5                 | LTV-zero flag set; expired at 00:00 UTC on October 8, 2026.  |
-| X Layer | PT-USDG-29OCT2026 | 7, 8              | LTV-zero flag set; expired at 00:00 UTC on October 29, 2026. |
+| Market  | Asset             | E-Mode Categories | Treatment                                                     |
+| ------- | ----------------- | ----------------- | ------------------------------------------------------------- |
+| Monad   | PT-AUSD-8OCT2026  | 5                 | LTV-zero flag set; expired at 00:00 UTC on October 8, 2026.   |
+| Monad   | PT-AUSD-17DEC2026 | 6                 | LTV-zero flag set; expired at 00:00 UTC on December 17, 2026. |
+| X Layer | PT-USDG-29OCT2026 | 7, 8              | LTV-zero flag set; expired at 00:00 UTC on October 29, 2026.  |
 
-X Layer #9 is left unchanged so October PT positions can roll into the February PT, and its October PT is flagged by the next USDG rollover. Together, Parts B and C set 36 per-asset LTV-zero flags.
+X Layer #9 is left unchanged so October PT positions can roll into the February PT, and its October PT is flagged by the next USDG rollover. Together, Parts B and C set 37 per-asset LTV-zero flags.
 
 ### Future PT Rollovers
 

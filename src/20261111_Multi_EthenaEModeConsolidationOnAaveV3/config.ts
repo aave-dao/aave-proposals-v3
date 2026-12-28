@@ -355,6 +355,13 @@ export const config: ConfigFile = {
             borrowable: 'KEEP_CURRENT',
             ltvzero: 'ENABLED',
           },
+          {
+            asset: 'PT_AUSD_17DEC2026',
+            eModeCategory: 'AaveV3MonadEModes.PT_AUSD_17DEC2026__USDT0_USDC_USDe_mUSD_GHO',
+            collateral: 'KEEP_CURRENT',
+            borrowable: 'KEEP_CURRENT',
+            ltvzero: 'ENABLED',
+          },
         ],
       },
       cache: {blockNumber: 126800000},

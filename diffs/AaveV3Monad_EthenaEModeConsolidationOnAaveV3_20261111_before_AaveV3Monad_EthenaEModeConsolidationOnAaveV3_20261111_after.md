@@ -20,25 +20,26 @@
 | index | event |
 | --- | --- |
 | 0 | AssetLtvzeroInEModeChanged(asset: 0x9FC74f8Ed616B5BaF52a170caa97d6d3898602d1 (symbol: PT-AUSD-8OCT2026), categoryId: 5, ltvzero: true) |
-| 1 | EModeCategoryAdded(categoryId: 7, ltv: 9100, liquidationThreshold: 9300, liquidationBonus: 10200, oracle: 0x0000000000000000000000000000000000000000, label: USDe__Stablecoins) |
-| 2 | EModeCategoryIsolationChanged(categoryId: 7, isolated: false) |
-| 3 | AssetCollateralInEModeChanged(asset: 0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34 (symbol: USDe), categoryId: 7, collateral: true) |
-| 4 | AssetBorrowableInEModeChanged(asset: 0xe7cd86e13AC4309349F30B3435a9d337750fC82D (symbol: USDT0), categoryId: 7, borrowable: true) |
-| 5 | AssetBorrowableInEModeChanged(asset: 0x754704Bc059F8C67012fEd69BC8A327a5aafb603 (symbol: USDC), categoryId: 7, borrowable: true) |
-| 6 | AssetBorrowableInEModeChanged(asset: 0x00000000eFE302BEAA2b3e6e1b18d08D69a9012a (symbol: AUSD), categoryId: 7, borrowable: true) |
-| 7 | AssetBorrowableInEModeChanged(asset: 0xfc421aD3C883Bf9E7C4f42dE845C4e4405799e73 (symbol: GHO), categoryId: 7, borrowable: true) |
+| 1 | AssetLtvzeroInEModeChanged(asset: 0x8B562578b2f9Aa8C14cCda3c5d6CBCEaD3B06a57 (symbol: PT-AUSD-17DEC2026), categoryId: 6, ltvzero: true) |
+| 2 | EModeCategoryAdded(categoryId: 7, ltv: 9100, liquidationThreshold: 9300, liquidationBonus: 10200, oracle: 0x0000000000000000000000000000000000000000, label: USDe__Stablecoins) |
+| 3 | EModeCategoryIsolationChanged(categoryId: 7, isolated: false) |
+| 4 | AssetCollateralInEModeChanged(asset: 0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34 (symbol: USDe), categoryId: 7, collateral: true) |
+| 5 | AssetBorrowableInEModeChanged(asset: 0xe7cd86e13AC4309349F30B3435a9d337750fC82D (symbol: USDT0), categoryId: 7, borrowable: true) |
+| 6 | AssetBorrowableInEModeChanged(asset: 0x754704Bc059F8C67012fEd69BC8A327a5aafb603 (symbol: USDC), categoryId: 7, borrowable: true) |
+| 7 | AssetBorrowableInEModeChanged(asset: 0x00000000eFE302BEAA2b3e6e1b18d08D69a9012a (symbol: AUSD), categoryId: 7, borrowable: true) |
+| 8 | AssetBorrowableInEModeChanged(asset: 0xfc421aD3C883Bf9E7C4f42dE845C4e4405799e73 (symbol: GHO), categoryId: 7, borrowable: true) |
 
 #### 0xa9d0EAFF48cE1DF468f9eAeb7e628c413343F6A2 (AaveV3Monad.ACL_ADMIN, GovernanceV3Monad.EXECUTOR_LVL_1)
 
 | index | event |
 | --- | --- |
-| 8 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796065862, withDelegatecall: true, resultData: 0x) |
+| 9 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1796065862, withDelegatecall: true, resultData: 0x) |
 
 #### 0x442CA936e5E6Db875357d0A16481145c96dd9a82 (GovernanceV3Monad.PAYLOADS_CONTROLLER)
 
 | index | event |
 | --- | --- |
-| 9 | PayloadExecuted(payloadId: 13) |
+| 10 | PayloadExecuted(payloadId: 13) |
 
 ## Raw storage changes
 
@@ -53,6 +54,7 @@
 
 | slot | previous value | new value |
 | --- | --- | --- |
+| 0x01290583d43e205f46f8d824d1236df318521e471f570a5b36fa1844856e40d8 | 0x000000000000000000000000000000000000000000000000000000000000080f | 0x000000000000000000000000000020000000000000000000000000000000080f |
 | 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40a | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x000000000000000000000000000000000000000000000000000427d82454238c |
 | 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40b | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x555344655f5f537461626c65636f696e73000000000000000000000000000022 |
 | 0x1e4061ed12ce1f4439fe6c7922bd1dce45af754358ce2f94214f93749947e40c | 0x0000000000000000000000000000000000000000000000000000000000000000 | 0x0000000000000000000000000000000000000000000000000000000000000813 |
