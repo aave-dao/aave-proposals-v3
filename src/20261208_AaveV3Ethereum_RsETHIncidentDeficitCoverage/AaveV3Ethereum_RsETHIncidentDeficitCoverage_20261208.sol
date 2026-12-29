@@ -10,20 +10,25 @@ import {RsETHIncidentDeficitCoverageBase} from './RsETHIncidentDeficitCoverageBa
  * @title Closing the WETH Deficit on Aave V3 Ethereum Core
  * @author Aave Labs
  * @notice Covers the remaining WETH deficit created by the rsETH attacker liquidations on Aave V3
- * Ethereum Core through Umbrella, which brings the WETH deficit offset back to its pre-incident value,
- * and gives up the Umbrella roles held by the Recovery Guardian. The WETH deficit created by other
- * liquidations since the incident is left in place, under the pre-incident deficit offset.
+ * Ethereum Core through Umbrella, sets the WETH deficit offset back to its pre-incident value, and gives
+ * up the Umbrella roles held by the Recovery Guardian. The WETH deficit created by other liquidations
+ * since the incident is left in place, under the pre-incident deficit offset.
  * - Discussion: https://governance.aave.com/t/direct-to-aip-closing-the-weth-deficit-on-aave-v3-ethereum-core/26798
  * - To be executed by the Recovery Guardian Safe through a delegatecall, after
  * AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208
  */
 contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208 is RsETHIncidentDeficitCoverageBase {
-  /// @notice Thrown when the WETH deficit offset is not back to `NON_INCIDENT_WETH_DEFICIT_OFFSET` after the coverage.
+  /// @notice Thrown when the WETH deficit offset is not `WETH_DEFICIT_OFFSET_AFTER_COVERAGE` after the coverage.
   error DeficitNotFullyCovered();
 
-  /// @notice The WETH deficit covered by this payload: the 52,964.439525910725842244 WETH added to the deficit offset
-  /// by the rsETH liquidation AIP, minus the 0.1 WETH covered by the trial payload.
-  uint256 public constant COVERAGE_AMOUNT = 52_964.339525910725842244 ether;
+  /// @notice The WETH deficit covered by this payload: the 52,964.439525686295996779 WETH deficit created by the
+  /// rsETH liquidation AIP, minus the 0.1 WETH covered by the trial payload.
+  uint256 public constant COVERAGE_AMOUNT = 52_964.339525686295996779 ether;
+
+  /// @notice The Umbrella WETH deficit offset expected after the coverage, before it is set to
+  /// `NON_INCIDENT_WETH_DEFICIT_OFFSET`. It is higher because the rsETH liquidation AIP raised the deficit offset
+  /// by 0.000000224429845465 WETH more than the deficit it created.
+  uint256 public constant WETH_DEFICIT_OFFSET_AFTER_COVERAGE = 77.000000224429845465 ether;
 
   /// @notice The part of the Umbrella WETH deficit offset not tied to the rsETH bad debt: the offset before the
   /// rsETH liquidation AIP raised it, which also absorbs the WETH deficit created since by other liquidations.
@@ -36,8 +41,12 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208 is RsETHIncidentDe
     _coverDeficit(COVERAGE_AMOUNT);
     require(
       UmbrellaEthereum.UMBRELLA.getDeficitOffset(AaveV3EthereumAssets.WETH_UNDERLYING) ==
-        NON_INCIDENT_WETH_DEFICIT_OFFSET,
+        WETH_DEFICIT_OFFSET_AFTER_COVERAGE,
       DeficitNotFullyCovered()
+    );
+    UmbrellaEthereum.UMBRELLA.setDeficitOffset(
+      AaveV3EthereumAssets.WETH_UNDERLYING,
+      NON_INCIDENT_WETH_DEFICIT_OFFSET
     );
 
     UmbrellaEthereum.UMBRELLA.renounceRole(
