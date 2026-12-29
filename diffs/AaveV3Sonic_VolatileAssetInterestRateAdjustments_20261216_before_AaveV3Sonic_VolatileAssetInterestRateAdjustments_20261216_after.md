@@ -1,0 +1,99 @@
+## Reserve changes
+
+### Reserves altered
+
+| optimalUsageRatio | 80 % | 35 % |
+| maxVariableBorrowRate | 89 % | 100 % |
+| baseVariableBorrowRate | 5 % | 30 % |
+| variableRateSlope1 | 4 % | 5 % |
+| variableRateSlope2 | 80 % | 65 % |
+| interestRate | <pre lang="mermaid">xychart-beta&#13;title "Interest Rate Model"&#13;x-axis "Utilization (%)" [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]&#13;y-axis "Rate (%)"&#13;line [5, 5.25, 5.5, 5.75, 6, 6.25, 6.5, 6.75, 7, 7.25, 7.5, 7.75, 8, 8.25, 8.5, 8.75, 9, 29, 49, 69, 89]&#13;</pre> | <pre lang="mermaid">xychart-beta&#13;title "Interest Rate Model"&#13;x-axis "Utilization (%)" [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]&#13;y-axis "Rate (%)"&#13;line [30, 30.714285714285715, 31.428571428571427, 32.142857142857146, 32.857142857142854, 33.57142857142857, 34.285714285714285, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]&#13;</pre> |
+
+
+## Event logs
+
+#### 0xdFf435BCcf782f11187D3a4454d96702eD78e092 (AaveV3Sonic.ASSETS.WETH.INTEREST_RATE_STRATEGY, AaveV3Sonic.ASSETS.USDC.INTEREST_RATE_STRATEGY, AaveV3Sonic.ASSETS.wS.INTEREST_RATE_STRATEGY, AaveV3Sonic.ASSETS.stS.INTEREST_RATE_STRATEGY)
+
+| index | event |
+| --- | --- |
+| 0 | RateDataUpdate(reserve: 0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38 (symbol: wS), optimalUsageRatio: 3500, baseVariableBorrowRate: 3000, variableRateSlope1: 500, variableRateSlope2: 6500) |
+
+#### 0x50c70FEB95aBC1A92FC30b9aCc41Bd349E5dE2f0 (AaveV3Sonic.POOL_CONFIGURATOR)
+
+| index | event |
+| --- | --- |
+| 1 | ReserveInterestRateDataChanged(asset: 0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38 (symbol: wS), strategy: 0xdFf435BCcf782f11187D3a4454d96702eD78e092, data: 0x0000000000000000000000000000000000000000000000000000000000000dac0000000000000000000000000000000000000000000000000000000000000bb800000000000000000000000000000000000000000000000000000000000001f40000000000000000000000000000000000000000000000000000000000001964) |
+
+#### 0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3 (AaveV3Sonic.POOL)
+
+| index | event |
+| --- | --- |
+| 2 | ReserveDataUpdated(reserve: 0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38 (symbol: wS), liquidityRate: 429878682440573561541844, stableBorrowRate: 0, variableBorrowRate: 319237908332698558540276777, liquidityIndex: 1.0157 [1015735441953513016067227104, 27 decimals], variableBorrowIndex: 1.0588 [1058818913659127079282679720, 27 decimals]) |
+
+#### 0x7b62461a3570c6AC8a9f8330421576e417B71EE7 (AaveV3Sonic.ACL_ADMIN, GovernanceV3Sonic.EXECUTOR_LVL_1)
+
+| index | event |
+| --- | --- |
+| 3 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1797420540, withDelegatecall: true, resultData: 0x) |
+
+#### 0x0846C28Dd54DEA4Fd7Fb31bcc5EB81673D68c695 (GovernanceV3Sonic.PAYLOADS_CONTROLLER)
+
+| index | event |
+| --- | --- |
+| 4 | PayloadExecuted(payloadId: 21) |
+
+## Raw storage changes
+
+### 0x0846c28dd54dea4fd7fb31bcc5eb81673d68c695 (GovernanceV3Sonic.PAYLOADS_CONTROLLER)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0x94f2575c7592b1dfd5a8846a17482da7b0e38fb10c93880d74916c5f16792464 | 0x006b2275fb000000000002000000000000000000000000000000000000000000 | 0x006b2275fb000000000003000000000000000000000000000000000000000000 |
+| 0x94f2575c7592b1dfd5a8846a17482da7b0e38fb10c93880d74916c5f16792465 | 0x000000000000000000093a800000000000006b509a7c00000000000000000000 | 0x000000000000000000093a800000000000006b509a7c0000000000006b2275fc |
+
+### 0x5362dbb1e601abf3a4c14c22ffeda64042e5eaa3 (AaveV3Sonic.POOL)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0x1c6109d2bbfbdadfc462a8d70dd8be07bf59af5d98a33599fd824b82f078f1ae | 0x000000000000102ce6c7949f19411cd9000000000348324f01fb4df500980640 | 0x0000000000005b07c52354d42a8b14d40000000003483258a44eb7c82309fde0 |
+| 0x1c6109d2bbfbdadfc462a8d70dd8be07bf59af5d98a33599fd824b82f078f1af | 0x00000000002eed9392d68fb0cc988f2400000000036bb87e019ecf8be98945a8 | 0x0000000001081141b00d3d13f6e3e42900000000036bd5a052a977a2d7601fa8 |
+| 0x1c6109d2bbfbdadfc462a8d70dd8be07bf59af5d98a33599fd824b82f078f1b0 | 0x0000000000000000000002006b215bd2000000000000009a2e81b6086c9355e0 | 0x0000000000000000000002006b2275fc000000000000009a2e81b6086c9355e0 |
+| 0x1c6109d2bbfbdadfc462a8d70dd8be07bf59af5d98a33599fd824b82f078f1b5 | 0x0000000000242d56259ad38be4547e9500000000000000000000000000000000 | 0x0000000000242d56259ad38be4547e95000000000000002eba69fd6637f1f153 |
+
+### 0xdff435bccf782f11187d3a4454d96702ed78e092 (AaveV3Sonic.ASSETS.WETH.INTEREST_RATE_STRATEGY, AaveV3Sonic.ASSETS.USDC.INTEREST_RATE_STRATEGY, AaveV3Sonic.ASSETS.wS.INTEREST_RATE_STRATEGY, AaveV3Sonic.ASSETS.stS.INTEREST_RATE_STRATEGY)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0x6c25d4659e21d12be9149fe56708ccaa64adf240a47e26b06a5deef01e2dddf2 | 0x00000000000000000000000000000000000000001f4000000190000001f41f40 | 0x00000000000000000000000000000000000000001964000001f400000bb80dac |
+
+
+## Raw diff
+
+```json
+{
+  "strategies": {
+    "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38": {
+      "baseVariableBorrowRate": {
+        "from": "50000000000000000000000000",
+        "to": "300000000000000000000000000"
+      },
+      "maxVariableBorrowRate": {
+        "from": "890000000000000000000000000",
+        "to": "1000000000000000000000000000"
+      },
+      "optimalUsageRatio": {
+        "from": "800000000000000000000000000",
+        "to": "350000000000000000000000000"
+      },
+      "variableRateSlope1": {
+        "from": "40000000000000000000000000",
+        "to": "50000000000000000000000000"
+      },
+      "variableRateSlope2": {
+        "from": "800000000000000000000000000",
+        "to": "650000000000000000000000000"
+      }
+    }
+  }
+}
+```

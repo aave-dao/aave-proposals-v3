@@ -8,6 +8,9 @@ pragma solidity ^0.8.0;
  *         activation tests. Source: llama-risk/llamaguard-contracts, src/caps-oracle.
  */
 interface ICapsBorrowForwarder {
+  /// @notice `raiseCapAndBorrow` was called by an account outside the caller allowlist.
+  error NotCaller(address caller);
+
   function POOL() external view returns (address);
 
   function CONFIG_ENGINE() external view returns (address);

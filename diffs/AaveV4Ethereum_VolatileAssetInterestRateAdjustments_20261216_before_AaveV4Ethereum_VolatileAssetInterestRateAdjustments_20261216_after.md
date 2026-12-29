@@ -1,0 +1,88 @@
+## Hub Asset Changes
+
+### cirBTC (assetId: 17) on Hub [0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9](https://etherscan.io/address/0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9)
+
+| description | value before | value after |
+| --- | --- | --- |
+| optimalUsageRatio | 80.00 % [8000] | 60.00 % [6000] |
+| baseDrawnRate | 0.25 % [25] | 1.00 % [100] |
+| rateGrowthAfterOptimal | 60.00 % [6000] | 45.00 % [4500] |
+| maxDrawnRate | 64.25 % [6425] | 50.00 % [5000] |
+
+## Event logs
+
+#### 0xAD88791B0F81D1FA242f637eB05bee0cbc53fe2f (AaveV4Ethereum.IR_STRATEGIES.CORE_WETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_wstETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_weETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_rsETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_USDT_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_USDC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_GHO_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_RLUSD_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_USDG_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_frxUSD_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_EURC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_WBTC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_cbBTC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_LBTC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_XAUt_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_AAVE_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_LINK_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_cirBTC_IR_STRATEGY)
+
+| index | event |
+| --- | --- |
+| 0 | UpdateInterestRateData(hub: 0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9, assetId: 17, optimalUsageRatio: 6000, baseDrawnRate: 100, rateGrowthBeforeOptimal: 400, rateGrowthAfterOptimal: 4500) |
+
+#### 0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9 (AaveV4Ethereum.ALL_HUBS[0], AaveV4Ethereum.HUBS.CORE_HUB)
+
+| index | event |
+| --- | --- |
+| 1 | UpdateAsset(assetId: 17, drawnIndex: 1000142033680250003522988153, drawnRate: 10003211921829701870317039, accruedFees: 7) |
+
+#### 0x5300A1a15135EA4dc7aD5a167152C01EFc9b192A (AaveV2Ethereum.POOL_ADMIN, AaveV2EthereumAMM.POOL_ADMIN, AaveV3Ethereum.ACL_ADMIN, AaveV3EthereumEtherFi.ACL_ADMIN, AaveV3EthereumHorizon.ACL_ADMIN, AaveV3EthereumLido.ACL_ADMIN, GovernanceV3Ethereum.EXECUTOR_LVL_1)
+
+| index | event |
+| --- | --- |
+| 2 | ExecutedAction(target: 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f, value: 0, signature: execute(), data: 0x, executionTime: 1797420527, withDelegatecall: true, resultData: 0x) |
+
+#### 0xdAbad81aF85554E9ae636395611C58F7eC1aAEc5 (GovernanceV3Ethereum.PAYLOADS_CONTROLLER)
+
+| index | event |
+| --- | --- |
+| 3 | PayloadExecuted(payloadId: 517) |
+
+## Raw storage changes
+
+### 0xad88791b0f81d1fa242f637eb05bee0cbc53fe2f (AaveV4Ethereum.IR_STRATEGIES.CORE_WETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_wstETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_weETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_rsETH_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_USDT_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_USDC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_GHO_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_RLUSD_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_USDG_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_frxUSD_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_EURC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_WBTC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_cbBTC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_LBTC_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_XAUt_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_AAVE_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_LINK_IR_STRATEGY, AaveV4Ethereum.IR_STRATEGIES.CORE_cirBTC_IR_STRATEGY)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0xa29f2962b8badecbf4d3036e28fcd7dcf22db126f130193790f7698ee4d3dd84 | 0x0000000000000000000000000000000000000000177000000190000000191f40 | 0x0000000000000000000000000000000000000000119400000190000000641770 |
+
+### 0xcca852bc40e560adc3b1cc58ca5b55638ce826c9 (AaveV4Ethereum.ALL_HUBS[0], AaveV4Ethereum.HUBS.CORE_HUB)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0xc8d233a0ebef7c9a17d2b0b17eea62cca39002a128ccf419119b4a1a1f1e7428 | 0x000800000000000000000000000000000600000000000000000000032b61c911 | 0x000800000000000000000000000000000700000000000000000000032b61c911 |
+| 0xc8d233a0ebef7c9a17d2b0b17eea62cca39002a128ccf419119b4a1a1f1e742c | 0x006b20c037000211e7dbfdad991eda91a6000000033b4a6e32f89127e385fdfd | 0x006b2275ef0008464334729fe7b0ae6def000000033b4c5049172ced23162879 |
+
+### 0xdabad81af85554e9ae636395611c58f7ec1aaec5 (GovernanceV3Ethereum.PAYLOADS_CONTROLLER)
+
+| slot | previous value | new value |
+| --- | --- | --- |
+| 0x83f58fe690680107f3f6dd25bab66bbbd83273a72602b8c5db6819d3ff5bfbbd | 0x006b2275ee000000000002000000000000000000000000000000000000000000 | 0x006b2275ee000000000003000000000000000000000000000000000000000000 |
+| 0x83f58fe690680107f3f6dd25bab66bbbd83273a72602b8c5db6819d3ff5bfbbe | 0x000000000000000000093a800000000000006b509a6f00000000000000000000 | 0x000000000000000000093a800000000000006b509a6f0000000000006b2275ef |
+
+
+## Raw diff
+
+```json
+{
+  "hubAssets": {
+    "0xCca852Bc40e560adC3b1Cc58CA5b55638ce826c9": {
+      "17": {
+        "baseDrawnRate": {
+          "from": 25,
+          "to": 100
+        },
+        "maxDrawnRate": {
+          "from": "6425",
+          "to": "5000"
+        },
+        "optimalUsageRatio": {
+          "from": 8000,
+          "to": 6000
+        },
+        "rateGrowthAfterOptimal": {
+          "from": 6000,
+          "to": 4500
+        }
+      }
+    }
+  }
+}
+```

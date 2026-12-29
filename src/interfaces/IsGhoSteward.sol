@@ -1,142 +1,241 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.0;
+
+import {IERC20} from 'openzeppelin-contracts/contracts/token/ERC20/IERC20.sol';
+import {ICollector} from 'aave-v3-origin/contracts/treasury/ICollector.sol';
+import {IsGho} from './IsGho.sol';
 
 /**
  * @title IsGhoSteward Interface
- * @notice Interface for the sGHO steward contract, which manages the `targetRate` and `supplyCap` of the sGHO contract.
+ * @notice Interface for the sGHO steward contract, which manages the `targetRate` and `supplyCap` of the sGHO contract
+ * and funds it with GHO from the collector.
  */
 interface IsGhoSteward {
   /**
-   * @notice Formula for the `targetRate` (taking into account integer math) is:
-   *         `targetRate = amplification * floatRate / AMPLIFICATION_DENOMINATOR + fixedRate`,
-   *         where `AMPLIFICATION_DENOMINATOR` is 100_00,
-   *         `amplification`, `floatRate` and `fixedRate` are `uint16`
+   * @notice Emitted when a `targetRate` update is scheduled.
+   * @param caller Message sender, who initiated the update
+   * @param targetRate Target rate scheduled in `sGHO`, in basis points
+   * @param effectiveAt Timestamp at which the target rate takes effect on `sGHO`
    */
-  struct RateConfig {
-    /// @notice Amplification factor
-    uint16 amplification;
-    /// @notice Representative of market conditions
-    uint16 floatRate;
-    /// @notice Nominal Amount
-    uint16 fixedRate;
-  }
+  event TargetRateScheduled(address indexed caller, uint16 targetRate, uint40 effectiveAt);
 
   /**
-   * @dev Event is emitted whenever the `rateConfig` is updated.
-   * @param caller Message sender, who initiated the update
-   * @param targetRate Target rate set in `sGHO` after update
-   * @param amplification Amplification factor used to calculate `targetRate`
-   * @param floatRate Float rate used to calculate `targetRate`
-   * @param fixedRate Fixed rate used to calculate `targetRate`
+   * @notice Emitted when a scheduled `targetRate` update is cancelled.
+   * @param caller Message sender, who initiated the cancellation
    */
-  event RateConfigUpdated(
-    address indexed caller,
-    uint16 targetRate,
-    uint16 amplification,
-    uint16 floatRate,
-    uint16 fixedRate
-  );
+  event TargetRateCancelled(address indexed caller);
 
   /**
-   * @dev Event is emitted whenever the `supplyCap` is updated.
+   * @notice Emitted when the `supplyCap` is updated.
    * @param caller Message sender, who initiated the update
-   * @param supplyCap Supply Cap set in `sGHO` after update
+   * @param supplyCap Supply Cap set in `sGHO` after update, in whole assets (not scaled by decimals)
    */
   event SupplyCapUpdated(address indexed caller, uint256 supplyCap);
 
   /**
-   * @dev Attempted to set zero address.
+   * @notice Emitted when `sGHO` is funded with GHO from the collector.
+   * @param caller Message sender, who initiated the funding
+   * @param source Token taken from the collector: GHO, a GHO aToken or a GHO ERC4626 vault share
+   * @param ghoAmount Amount of GHO sent to `sGHO`, expressed in asset units
+   */
+  event SGhoFunded(address indexed caller, address indexed source, uint256 ghoAmount);
+
+  /**
+   * @notice Emitted when the maximum funding amount is updated.
+   * @param caller Message sender, who initiated the update
+   * @param maxFundingAmount New maximum amount of GHO per funding, expressed in asset units
+   */
+  event MaxFundingAmountUpdated(address indexed caller, uint256 maxFundingAmount);
+
+  /**
+   * @notice Thrown when a zero address is provided.
    */
   error ZeroAddress();
 
   /**
-   * @dev Attempted to set rate greater than `MAX_RATE` defined in `sGHO`.
+   * @notice Thrown when the funding amount is zero.
    */
-  error MaxRateExceeded();
+  error InvalidAmount();
 
   /**
-   * @dev Attempted to set the same rate, which is already set.
+   * @notice Thrown when an update is made before its minimum delay has passed since the last one.
+   */
+  error DebounceNotRespected();
+
+  /**
+   * @notice Thrown when a target rate update is scheduled less than `MINIMUM_RATE_DELAY` ahead.
+   */
+  error EffectiveTimestampTooSoon();
+
+  /**
+   * @notice Thrown when an update exceeds its maximum allowed change.
+   */
+  error UpdateNotInRange();
+
+  /**
+   * @notice Thrown when the funding amount exceeds the maximum funding amount.
+   * @param maxFundingAmount The maximum amount of GHO per funding, expressed in asset units
+   */
+  error FundingAmountExceeded(uint256 maxFundingAmount);
+
+  /**
+   * @notice Thrown when the aToken or vault does not redeem for GHO, or is `sGHO` itself.
+   */
+  error InvalidFundingSource();
+
+  /**
+   * @notice Thrown when `sGHO` receives less GHO than the amount funded.
+   */
+  error FundingNotReceived();
+
+  /**
+   * @notice Thrown when the aToken or vault burns more than the collector sent to this contract.
+   */
+  error FundingSourceOverdrawn();
+
+  /**
+   * @notice Thrown when the maximum funding amount is already set to the given value.
+   */
+  error MaxFundingAmountUnchanged();
+
+  /**
+   * @notice Thrown when the given target rate is already the current target rate.
    */
   error RateUnchanged();
 
   /**
-   * @dev Attempted to set the same supplyCap, which is already set.
+   * @notice Thrown when the supply cap is already set to the given value.
    */
   error SupplyCapUnchanged();
 
   /**
-   * @notice Updates `targetRate` on `sGHO` and `rateConfig` inside the steward using new values.
-   * @dev `rateConfig_` must be different from the current `rateConfig`, otherwise the function will revert.
-   *
-   * If the value specified in the `rateConfig_` is identical to the current one, then the `msg.sender` role check will be skipped.
-   * Otherwise, it will be assumed that `msg.sender` is trying to update the variable and role check will be performed.
-   *
-   * For example, `msg.sender` could have 2 roles out of 3, but this does not prevent it from using
-   * this function and performing updates to the corresponding variables.
-   *
-   * To update all parameters at once the caller must have three roles:
-   *   - `AMPLIFICATION_MANAGER_ROLE`
-   *   - `FLOAT_RATE_MANAGER_ROLE`
-   *   - `FIXED_RATE_MANAGER_ROLE`
-   *
-   * @param rateConfig_ Set of parameters for calculating `targetRate`
-   * @return targetRate `targetRate` set in `sGHO`
+   * @notice Updates `targetRate` on `sGHO`, effective at `effectiveAt`.
+   * @dev Only callable by `RATE_MANAGER_ROLE`.
+   * @dev Reverts with `RateUnchanged` if `targetRate` is already the current target rate.
+   * @dev Reverts with `EffectiveTimestampTooSoon` if `effectiveAt` is less than `MINIMUM_RATE_DELAY` ahead.
+   * @dev Overwrites a scheduled update that is not yet effective.
+   * @param targetRate New annual rate, in basis points
+   * @param effectiveAt Timestamp at which the rate takes effect
    */
-  function setRateConfig(RateConfig calldata rateConfig_) external returns (uint16);
+  function setTargetRate(uint16 targetRate, uint40 effectiveAt) external;
+
+  /**
+   * @notice Cancels the scheduled `targetRate` update on `sGHO`.
+   * @dev Only callable by `RATE_MANAGER_ROLE`.
+   * @dev Reverts if no update is scheduled or it is already effective.
+   */
+  function cancelTargetRate() external;
 
   /**
    * @notice Updates `supplyCap` on `sGHO`.
-   * @dev Could be updated to any `uint160` value, reverts otherwise.
-   * Only callable by `SUPPLY_CAP_MANAGER_ROLE`.
-   * @param supplyCap_ New `supplyCap` to set.
+   * @dev Only callable by `SUPPLY_CAP_MANAGER_ROLE`.
+   * @dev Reverts with `SupplyCapUnchanged` if the supply cap is already set to the given value.
+   * @dev Reverts with `DebounceNotRespected` if called within `MINIMUM_SUPPLY_CAP_DELAY` of the last supply cap update.
+   * @dev Reverts with `UpdateNotInRange` if the change exceeds `MAX_SUPPLY_CAP_PERCENT_CHANGE` of the current supply cap.
+   * @param supplyCap_ New `supplyCap` to set, in whole assets (not scaled by decimals).
    */
   function setSupplyCap(uint256 supplyCap_) external;
 
   /**
-   * @notice Calculates `targetRate` using `rateConfig_` struct.
-   * @dev Reverts if new `targetRate` exceeds `MAX_RATE`.
-   * @param rateConfig_ Set of parameters for calculating `targetRate`
-   * @return targetRate result `targetRate`
+   * @notice Sends GHO held by the collector to `sGHO`.
+   * @dev Only callable by `FUNDING_MANAGER_ROLE`.
+   * @dev This contract needs `FUNDS_ADMIN_ROLE` on the collector.
+   * @dev Reverts with `DebounceNotRespected` if called within `MINIMUM_FUNDING_DELAY` of the last funding.
+   * @dev Reverts with `FundingAmountExceeded` if `ghoAmount` exceeds the maximum funding amount.
+   * @param ghoAmount Amount of GHO to send, expressed in asset units
    */
-  function previewTargetRate(RateConfig calldata rateConfig_) external view returns (uint16);
+  function fundSGho(uint256 ghoAmount) external;
 
   /**
-   * @notice Returns current `rateConfig`.
+   * @notice Withdraws GHO from an Aave pool using an aToken held by the collector, and sends it to `sGHO`.
+   * @dev Same access and limits as `fundSGho`.
+   * @dev Reverts with `InvalidFundingSource` if `aToken` is not the GHO aToken of its own `POOL`.
+   * @dev Any unused `aToken` is returned to the collector.
+   * @param aToken GHO aToken held by the collector
+   * @param ghoAmount Amount of GHO to send, expressed in asset units
    */
-  function getRateConfig() external view returns (RateConfig memory);
+  function fundSGhoFromAToken(address aToken, uint256 ghoAmount) external;
 
   /**
-   * @notice Returns `sGHO` address.
+   * @notice Withdraws GHO from an ERC4626 vault using shares held by the collector, and sends it to `sGHO`.
+   * @dev Same access and limits as `fundSGho`.
+   * @dev Reverts with `InvalidFundingSource` if `vault` does not have GHO as its `asset`, or is `sGHO`.
+   * @dev Any unused shares are returned to the collector.
+   * @param vault ERC4626 vault with GHO as its `asset`, such as a static aToken or a tokenization spoke
+   * @param ghoAmount Amount of GHO to send, expressed in asset units
    */
-  function sGHO() external view returns (address);
+  function fundSGhoFromVault(address vault, uint256 ghoAmount) external;
 
   /**
-   * @notice Returns the max `targetRate` that can be set.
+   * @notice Updates the maximum amount of GHO per funding.
+   * @dev Only callable by `DEFAULT_ADMIN_ROLE`.
+   * @dev Reverts with `MaxFundingAmountUnchanged` if the value is already set.
+   * @param maxFundingAmount New maximum amount of GHO per funding, expressed in asset units
    */
-  function MAX_RATE() external view returns (uint16);
+  function setMaxFundingAmount(uint256 maxFundingAmount) external;
 
   /**
-   * @notice Returns constant, on which `amplification` is divided by in the formula for calculating `targetRate`.
+   * @notice Returns the maximum amount of GHO per funding, expressed in asset units.
    */
-  function AMPLIFICATION_DENOMINATOR() external view returns (uint16);
+  function getMaxFundingAmount() external view returns (uint256);
 
   /**
-   * @notice Returns role that can update the `amplification` parameter.
+   * @notice Returns the timestamp of the last funding.
    */
-  function AMPLIFICATION_MANAGER_ROLE() external view returns (bytes32);
+  function getLastFundingTimestamp() external view returns (uint256);
 
   /**
-   * @notice Returns role that can update the `floatRate` parameter.
+   * @notice Returns the timestamp of the last supply cap update.
    */
-  function FLOAT_RATE_MANAGER_ROLE() external view returns (bytes32);
+  function getLastSupplyCapUpdateTimestamp() external view returns (uint256);
 
   /**
-   * @notice Returns role that can update the `fixedRate` parameter.
+   * @notice Returns the collector funding `sGHO`.
    */
-  function FIXED_RATE_MANAGER_ROLE() external view returns (bytes32);
+  function COLLECTOR() external view returns (ICollector);
 
   /**
-   * @notice Returns role that can update the `supplyCap` parameter.
+   * @notice Returns the `sGHO` contract.
+   */
+  function SGHO() external view returns (IsGho);
+
+  /**
+   * @notice Returns the GHO token.
+   */
+  function GHO() external view returns (IERC20);
+
+  /**
+   * @notice Returns the identifier of the role that can update the `targetRate`.
+   */
+  function RATE_MANAGER_ROLE() external view returns (bytes32);
+
+  /**
+   * @notice Returns the identifier of the role that can update the `supplyCap`.
    */
   function SUPPLY_CAP_MANAGER_ROLE() external view returns (bytes32);
+
+  /**
+   * @notice Returns the identifier of the role that can fund `sGHO` from the collector.
+   */
+  function FUNDING_MANAGER_ROLE() external view returns (bytes32);
+
+  /**
+   * @notice Returns the minimum delay between two fundings, in seconds.
+   */
+  function MINIMUM_FUNDING_DELAY() external view returns (uint256);
+
+  /**
+   * @notice Returns the minimum delay between scheduling a target rate update and its effective timestamp, in seconds.
+   */
+  function MINIMUM_RATE_DELAY() external view returns (uint256);
+
+  /**
+   * @notice Returns the minimum delay between two supply cap updates, in seconds.
+   */
+  function MINIMUM_SUPPLY_CAP_DELAY() external view returns (uint256);
+
+  /**
+   * @notice Returns the maximum supply cap change per update, relative to the current supply cap, in basis points.
+   */
+  function MAX_SUPPLY_CAP_PERCENT_CHANGE() external view returns (uint256);
 }
