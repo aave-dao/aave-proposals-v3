@@ -1,0 +1,20 @@
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoRiskSteward.t.sol
+  s_01e2846b334792::t_4b26b14bb5d59e 99-112
+  s_01e2846b334792::t_b539791971cedf 4,6,12-15,98,113-463
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53b28e04bbe8dc4e75db457a79bd1c8a2517ba77",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}

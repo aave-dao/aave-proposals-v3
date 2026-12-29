@@ -1,0 +1,31 @@
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoExpectedState.sol
+  s_01e2846b334792::t_2614860286dab3 1-452
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoActivationTestBase.sol
+  s_01e2846b334792::t_d605bbfa7c9590 7-8,11,17-22,42,52-53,187-227
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoEndState.t.sol
+  s_01e2846b334792::t_56f61fb5eccedf 8,17,28,32,36-40,44,50,59,67,71,81,85,89,93,97,101,105,109,113
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoMarketOpen.t.sol
+  s_01e2846b334792::t_678de7bc93214d 12-14
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoPreActivationState.t.sol
+  s_01e2846b334792::t_d480bd2ac21e9c 4-5,7-8,12-13,16-21,23-25,27,29,31-34,36-37,40-49,51,53-74,76,78-79,82-83,86-98,101-103,106-116,120-207,210-216
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4TempoRiskSteward.t.sol
+  s_01e2846b334792::t_6dc1994f5b72fe 11-12
+src/20261217_AaveV4Tempo_AaveV4TempoActivation/AaveV4Tempo_AaveV4TempoActivation_20261217.t.sol
+  s_01e2846b334792::t_fd365d57f38cde 23-25,357,361,369
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9927f1fde5dad80e7ba43ea45385be0771dbe8f4",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
