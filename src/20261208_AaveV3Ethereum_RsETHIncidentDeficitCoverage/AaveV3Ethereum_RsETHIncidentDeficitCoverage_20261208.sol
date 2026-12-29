@@ -24,9 +24,6 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208 is RsETHIncidentDe
   /// @notice The WETH deficit created by the rsETH liquidation AIP.
   uint256 public constant INCIDENT_WETH_DEFICIT = 52_964.439525686295996779 ether;
 
-  /// @notice The WETH deficit covered by the trial payload.
-  uint256 public constant TRIAL_COVERAGE_AMOUNT = 0.1 ether;
-
   /// @notice The WETH deficit covered by this payload.
   uint256 public constant COVERAGE_AMOUNT = INCIDENT_WETH_DEFICIT - TRIAL_COVERAGE_AMOUNT;
 

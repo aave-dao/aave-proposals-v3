@@ -23,6 +23,9 @@ abstract contract RsETHIncidentDeficitCoverageBase is IProposalGenericExecutor {
   /// @notice The Recovery Guardian Safe, granted Umbrella `DEFAULT_ADMIN_ROLE` by the rsETH liquidation AIP.
   address public constant RECOVERY_GUARDIAN = 0x53cb4BB8F61fa45405dC75F476FaDAd801e653D9;
 
+  /// @notice The WETH deficit covered by the trial payload.
+  uint256 public constant TRIAL_COVERAGE_AMOUNT = 0.1 ether;
+
   /// @dev Covers `amount` of the WETH deficit with the aWETH held by the Recovery Guardian through
   /// `Umbrella.coverDeficitOffset`, which pulls the aWETH, calls `Pool.eliminateReserveDeficit` and lowers
   /// the deficit offset by the same amount. Umbrella caps the amount to the deficit it can cover instead of
