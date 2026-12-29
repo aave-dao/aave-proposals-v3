@@ -1,0 +1,24 @@
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.sol
+  s_91df98d1fbf504::t_3f3054c582c97b 13-15,21,24-31,44,47-50
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.t.sol
+  s_91df98d1fbf504::t_027321e3d44578 41-50,66,69,78-82,86,100,104,108,112-125,149-167,218,221-222,269-273,413-415,417,419-420,429-500,560-586,588,602
+  s_91df98d1fbf504::t_4608f8ad27cb9f 587,600-601,603-604
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/RsETHIncidentDeficitCoverage.md
+  s_91df98d1fbf504::t_cae258b25c7df4 17,25,28,48,50-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4f90abea6ac0340382a7ba0718550023a821f307",
+  "prompts": {},
+  "sessions": {
+    "s_91df98d1fbf504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1314db12-9e83-474f-b482-fee8cc2a2792",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  }
+}
