@@ -37,7 +37,7 @@ Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBas
 
 1. Reads the WETH deficit `D`.
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
-3. Approves 0.1 aWETH to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, 0.1 WETH)`, which pulls the aWETH and calls `Pool.eliminateReserveDeficit`. Reverts unless the deficit is now `D - 0.1 WETH`. The deficit offset also decreases by 0.1 WETH.
+3. Approves 0.1 aWETH to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, 0.1 WETH)`, which pulls the aWETH and calls `Pool.eliminateReserveDeficit`. Resets the aWETH allowance to Umbrella to 0. Reverts unless the deficit is now `D - 0.1 WETH`. The deficit offset also decreases by 0.1 WETH.
 4. Renounces `COVERAGE_MANAGER_ROLE` on Umbrella.
 5. Reverts unless the deficit offset is now 53,041.339525910725842244 WETH, so the trial cannot be executed twice.
 
@@ -45,7 +45,7 @@ Both payloads share the same coverage logic, in `RsETHIncidentDeficitCoverageBas
 
 1. Reads the WETH deficit `D`.
 2. Grants itself `COVERAGE_MANAGER_ROLE` on Umbrella.
-3. Approves `A` = 52,964.339525686295996779 aWETH, the deficit created by the liquidation AIP minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Reverts unless the deficit is now `D - A`.
+3. Approves `A` = 52,964.339525686295996779 aWETH, the deficit created by the liquidation AIP minus the trial amount, to Umbrella and calls `Umbrella.coverDeficitOffset(WETH, A)`, which lowers the deficit offset by `A`. Resets the aWETH allowance to Umbrella to 0. Reverts unless the deficit is now `D - A`.
 4. Renounces `COVERAGE_MANAGER_ROLE` on Umbrella.
 5. Reverts unless the deficit offset is now 77.000000224429845465 WETH.
 6. Calls `Umbrella.setDeficitOffset(WETH, 77 WETH)`, which removes the 0.000000224429845465 WETH left above the pre-incident value. Umbrella reverts if the WETH deficit left is above 77 WETH plus the pending deficit.
