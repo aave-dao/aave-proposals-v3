@@ -67,14 +67,24 @@ contract AaveV3XLayer_AddAdditionalXLayerContractToFlashBorrowers_20261217_Test 
     assertEq(
       AaveV3XLayer.ACL_MANAGER.isFlashBorrower(proposal.MARGIN_TRADING()),
       false,
-      'contract should not be a flash borrower before execution'
+      'margin trading contract should not be a flash borrower before execution'
+    );
+    assertEq(
+      AaveV3XLayer.ACL_MANAGER.isFlashBorrower(proposal.LOOP_TOOL()),
+      false,
+      'loop tool contract should not be a flash borrower before execution'
     );
 
     GovV3Helpers.executePayload(vm, address(proposal));
     assertEq(
       AaveV3XLayer.ACL_MANAGER.isFlashBorrower(proposal.MARGIN_TRADING()),
       true,
-      'contract should be whitelisted as flash borrower'
+      'margin trading contract should be whitelisted as flash borrower'
+    );
+    assertEq(
+      AaveV3XLayer.ACL_MANAGER.isFlashBorrower(proposal.LOOP_TOOL()),
+      true,
+      'loop tool contract should be whitelisted as flash borrower'
     );
   }
 
@@ -83,11 +93,21 @@ contract AaveV3XLayer_AddAdditionalXLayerContractToFlashBorrowers_20261217_Test 
     uint256 expectedPremium = (amount * AaveV3XLayer.POOL.FLASHLOAN_PREMIUM_TOTAL()) / 100_00;
     assertGt(expectedPremium, 0, 'flash loan premium is zero');
 
-    assertEq(_premiumPaidBy(proposal.MARGIN_TRADING(), amount), expectedPremium, 'premium before');
+    assertEq(
+      _premiumPaidBy(proposal.MARGIN_TRADING(), amount),
+      expectedPremium,
+      'margin trading premium before'
+    );
+    assertEq(
+      _premiumPaidBy(proposal.LOOP_TOOL(), amount),
+      expectedPremium,
+      'loop tool premium before'
+    );
 
     GovV3Helpers.executePayload(vm, address(proposal));
 
-    assertEq(_premiumPaidBy(proposal.MARGIN_TRADING(), amount), 0, 'premium after');
+    assertEq(_premiumPaidBy(proposal.MARGIN_TRADING(), amount), 0, 'margin trading premium after');
+    assertEq(_premiumPaidBy(proposal.LOOP_TOOL(), amount), 0, 'loop tool premium after');
   }
 
   function _premiumPaidBy(address initiator, uint256 amount) internal returns (uint256) {

@@ -3,7 +3,7 @@ export const config: ConfigFile = {
   rootOptions: {
     configFile: 'src/20261217_AaveV3XLayer_AddAdditionalXLayerContractToFlashBorrowers/config.ts',
     markets: ['AaveV3XLayer'],
-    title: 'Add X Layer Margin Trading to FlashBorrowers on Aave V3',
+    title: 'Add X Layer Loop Tool & Margin Trading to FlashBorrowers on Aave V3',
     shortName: 'AddAdditionalXLayerContractToFlashBorrowers',
     date: '20261217',
     author: '@TokenLogic',
