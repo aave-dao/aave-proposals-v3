@@ -1,0 +1,21 @@
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.sol
+  s_91df98d1fbf504::t_e7a5ff3db3b8c8 24-31
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.t.sol
+  s_91df98d1fbf504::t_962ecef75e3300 107-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "213e0a5c160fd6f107cb2d938b73176e4226fa1a",
+  "prompts": {},
+  "sessions": {
+    "s_91df98d1fbf504": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1314db12-9e83-474f-b482-fee8cc2a2792",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  }
+}
