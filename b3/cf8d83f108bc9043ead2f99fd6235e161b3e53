@@ -1,0 +1,16 @@
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/AaveV3Ethereum_RsETHIncidentDeficitCoverage_20261208.t.sol
+  h_0f977de3f043fc 108
+src/20261208_AaveV3Ethereum_RsETHIncidentDeficitCoverage/RsETHIncidentDeficitCoverageBase.sol
+  h_0f977de3f043fc 26-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b3cf8d83f108bc9043ead2f99fd6235e161b3e53",
+  "prompts": {},
+  "humans": {
+    "h_0f977de3f043fc": {
+      "author": "Alexandru Niculae <43644109+avniculae@users.noreply.github.com>"
+    }
+  }
+}
