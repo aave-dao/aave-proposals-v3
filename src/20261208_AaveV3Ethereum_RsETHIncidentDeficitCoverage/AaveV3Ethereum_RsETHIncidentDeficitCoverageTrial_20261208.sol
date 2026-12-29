@@ -22,9 +22,6 @@ contract AaveV3Ethereum_RsETHIncidentDeficitCoverageTrial_20261208 is
   /// @notice Thrown when the WETH deficit offset is not `WETH_DEFICIT_OFFSET_AFTER_TRIAL` after the coverage.
   error UnexpectedDeficitOffset();
 
-  /// @notice The WETH deficit covered by this payload.
-  uint256 public constant TRIAL_COVERAGE_AMOUNT = 0.1 ether;
-
   /// @notice The Umbrella WETH deficit offset set by the rsETH liquidation AIP.
   uint256 public constant WETH_DEFICIT_OFFSET = 53_041.439525910725842244 ether;
 
