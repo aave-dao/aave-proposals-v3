@@ -19,7 +19,7 @@ The two contracts serve distinct purposes:
 
 This proposal extends the existing flashloan fee exemption to both additional contracts, maintaining the same objective of reducing execution costs for users and encouraging greater borrowing activity on Aave V3 X Layer.
 
-Consistent with the original proposal, the intended scope of the exemption excludes use by OKX's or X Layer's own liquidation bots to avoid introducing an unfair competitive advantage over independent liquidators.
+Consistent with the original proposal, the additional contracts will not be used by OKX's or X Layer's own liquidation bots, ensuring that no unfair competitive advantage is introduced over independent liquidators.
 
 The flashloan fee exemption is limited to the two specified contracts, with no changes to existing reserve or risk parameters.
 
