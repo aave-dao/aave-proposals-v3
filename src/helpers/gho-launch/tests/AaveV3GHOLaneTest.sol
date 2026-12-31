@@ -479,13 +479,4 @@ abstract contract AaveV3GHOLaneTest is ProtocolV3TestBase {
   function _min(uint256 a, uint256 b) internal view virtual returns (uint256) {
     return a < b ? a : b;
   }
-
-  function assertEq(
-    IRateLimiter.TokenBucket memory bucket,
-    IRateLimiter.Config memory config
-  ) internal view virtual {
-    assertEq(bucket.isEnabled, config.isEnabled);
-    assertEq(bucket.capacity, config.capacity);
-    assertEq(bucket.rate, config.rate);
-  }
 }
