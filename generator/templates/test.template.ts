@@ -52,7 +52,8 @@ export const testTemplate = (
       .filter((f): f is string => f !== undefined),
   ).join('\n\n');
 
-  const testBaseImports = [testBase, 'ReserveConfig'];
+  const testBaseImports = [testBase];
+  if (/\bReserveConfig\b/.test(functions)) testBaseImports.push('ReserveConfig');
   if (testBase === 'ProtocolV3TestBase' && functions.includes('ExpectedListing')) {
     testBaseImports.push('ExpectedListing');
   }
