@@ -169,7 +169,7 @@ import {AaveV4Ethereum_V4HubSpokeConfigUpdateTest_20260521} from './AaveV4Ethere
 
 /**
  * @dev Deploy Ethereum
- * deploy-command: make deploy-ledger contract=src/20260521_AaveV4Ethereum_V4HubSpokeConfigUpdateTest/V4HubSpokeConfigUpdateTest_20260521.s.sol:DeployEthereum chain=mainnet
+ * deploy-command: make deploy-account contract=src/20260521_AaveV4Ethereum_V4HubSpokeConfigUpdateTest/V4HubSpokeConfigUpdateTest_20260521.s.sol:DeployEthereum chain=mainnet
  * verify-command: FOUNDRY_PROFILE=deploy npx catapulta-verify -b broadcast/V4HubSpokeConfigUpdateTest_20260521.s.sol/1/run-latest.json
  */
 contract DeployEthereum is EthereumScript {
@@ -191,7 +191,7 @@ contract DeployEthereum is EthereumScript {
 
 /**
  * @dev Create Proposal
- * command: make deploy-ledger contract=src/20260521_AaveV4Ethereum_V4HubSpokeConfigUpdateTest/V4HubSpokeConfigUpdateTest_20260521.s.sol:CreateProposal chain=mainnet
+ * command: make deploy-account contract=src/20260521_AaveV4Ethereum_V4HubSpokeConfigUpdateTest/V4HubSpokeConfigUpdateTest_20260521.s.sol:CreateProposal chain=mainnet
  */
 contract CreateProposal is EthereumScript {
   function run() external {
