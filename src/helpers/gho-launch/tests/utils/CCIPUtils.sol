@@ -131,13 +131,14 @@ library CCIPUtils {
     // The OnRamp emits the FeeQuoter-converted extraArgs (e.g. with `allowOutOfOrderExecution`
     // forced on for lanes that enforce it), not the raw user supplied args. The same flag also
     // drives the emitted nonce: out-of-order lanes emit nonce 0 instead of an ordered nonce.
-    (, bool isOutOfOrderExecution, bytes memory convertedExtraArgs) = feeQuoter.processMessageArgs(
-      params.destChainSelector,
-      params.message.feeToken,
-      params.feeTokenAmount,
-      params.message.extraArgs,
-      params.message.receiver
-    );
+    (, bool isOutOfOrderExecution, bytes memory convertedExtraArgs, ) = feeQuoter
+      .processMessageArgs(
+        params.destChainSelector,
+        params.message.feeToken,
+        params.feeTokenAmount,
+        params.message.extraArgs,
+        params.message.receiver
+      );
 
     uint64 nonce = 0;
     if (!isOutOfOrderExecution) {

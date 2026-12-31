@@ -4,6 +4,7 @@ pragma solidity ^0.8.19;
 /**
  * @title IsGho
  * @notice Interface for sGHO
+ * @dev Copied from https://github.com/aave-dao/gho-origin/blob/4053331f13a2b76b254c47e2f1bfdb15609b400b/src/contracts/sgho/interfaces/IsGho.sol
  */
 interface IsGho {
   /**
