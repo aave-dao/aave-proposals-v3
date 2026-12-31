@@ -9,6 +9,7 @@ import {
 import {Options, MarketConfig, MarketIdentifier} from '../types';
 import {prefixWithPragma} from '../utils/constants';
 import {prefixWithImports} from '../utils/importsResolver';
+import {RATE_CHECKS, usesRateChecks} from '../features/rateUpdates';
 
 /// Two features asking for the exact same test emit it once. Two features emitting the
 /// same test name with different bodies means they configure the same entity in
@@ -57,6 +58,10 @@ export const testTemplate = (
     testBaseImports.push('ExpectedListing');
   }
   const testBasePath = isZkSync ? 'zksync/src/' : 'src/';
+  const rateChecks = usesRateChecks(functions);
+  const rateChecksImport = rateChecks
+    ? `\nimport {${RATE_CHECKS}} from '${isZkSync ? `../../../src/${folderName}/` : './'}${RATE_CHECKS}.sol';`
+    : '';
 
   const testBaseImport = v4
     ? `import {${testBase}} from 'aave-helpers/src/v4-protocol-test/${testBase}.sol';`
@@ -120,13 +125,13 @@ export const testTemplate = (
   let template = `
 import 'forge-std/Test.sol';
 ${testBaseImport}
-import {${contractName}} from './${contractName}.sol';
+import {${contractName}} from './${contractName}.sol';${rateChecksImport}
 
 /**
  * @dev Test for ${contractName}${baseTestConfig}
  * command: FOUNDRY_PROFILE=${chain === 'ZkSync' ? 'zksync' : 'test'} forge test ${chain === 'ZkSync' ? '--zksync --match-path=zksync/src/' : '--match-path=src/'}${folderName}/${contractName}.t.sol -vv
  */
-contract ${contractName}_Test is ${testBase} {
+contract ${contractName}_Test is ${testBase}${rateChecks ? `, ${RATE_CHECKS}` : ''} {
   ${contractName} internal proposal;
 
   function setUp() public ${chain === 'ZkSync' ? 'override' : ''} {

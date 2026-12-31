@@ -309,5 +309,7 @@ export type Files = {
   jsonConfig: string;
   scripts: Scripts;
   aip: string;
+  /// the shared RateChecks.sol, present when a generated test uses it
+  rateChecks?: string;
   payloads: {market: MarketIdentifier; payload: string; test: string; contractName: string}[];
 };

@@ -2,6 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import type {Files} from '../types';
+import {RATE_CHECKS} from '../features/rateUpdates';
 
 export function compileGeneratedFiles(files: Files) {
   const tempDir = mkdtempSync(path.join(process.cwd(), '.generator-compile-'));
@@ -18,6 +19,10 @@ export function compileGeneratedFiles(files: Files) {
       writeFileSync(testPath, test);
       sources.push(testPath);
     });
+
+    if (files.rateChecks) {
+      writeFileSync(path.join(fixtureDir, `${RATE_CHECKS}.sol`), files.rateChecks);
+    }
 
     const scriptPath = path.join(fixtureDir, 'Generated.s.sol');
     writeFileSync(scriptPath, files.scripts.defaultScript);
